@@ -1,38 +1,27 @@
-/* Neumorphic theme */
-:root {
-  --bg: #292d34;
-  --pn: #30353e;
-  --field: #2c3139;
-  --tx: #f0f2f5;
-  --t2: #aab2bf;
-  --ac: #a9d5c8;
-  --on: #25312f;
-  --dark-shadow: #22262c;
-  --light-shadow: #383e48;
-  --raised: 8px 8px 16px var(--dark-shadow), -8px -8px 16px var(--light-shadow);
-  --raised-small:
-    5px 5px 10px var(--dark-shadow), -5px -5px 10px var(--light-shadow);
-  --pressed:
-    inset 5px 5px 10px var(--dark-shadow),
-    inset -5px -5px 10px var(--light-shadow);
-  --focus: 0 0 0 3px color-mix(in srgb, var(--ac) 32%, transparent);
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/Inter-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
 }
-[data-theme="light"] {
-  --bg: #e8edf3;
-  --pn: #e8edf3;
-  --field: #e8edf3;
-  --tx: #303946;
-  --t2: #758091;
-  --ac: #72ae9e;
-  --on: #f7fbfa;
-  --dark-shadow: #c6ccd4;
-  --light-shadow: #fff;
-  --raised: 8px 8px 16px var(--dark-shadow), -8px -8px 16px var(--light-shadow);
-  --raised-small:
-    5px 5px 10px var(--dark-shadow), -5px -5px 10px var(--light-shadow);
-  --pressed:
-    inset 5px 5px 10px var(--dark-shadow),
-    inset -5px -5px 10px var(--light-shadow);
+:root {
+  color-scheme: dark;
+  --bg: #292b2f;
+  --pn: #33363b;
+  --field: #191b1e;
+  --tx: #f2f3f4;
+  --t2: #b6bac1;
+  --ac: #f4c542;
+  --on: #191b1e;
+  --shadow-panel: 0 14px 30px rgb(0 0 0 / 24%), 0 3px 8px rgb(0 0 0 / 16%);
+  --shadow-control: 0 5px 14px rgb(0 0 0 / 18%), 0 1px 3px rgb(0 0 0 / 12%);
+  --shadow-active: 0 1px 3px rgb(0 0 0 / 20%);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--ac) 38%, transparent);
 }
 * {
   box-sizing: border-box;
@@ -44,10 +33,12 @@ body {
   background: var(--bg);
   color: var(--tx);
   font:
-    16px/1.45 system-ui,
+    16px/1.45 "Inter",
+    system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif;
+  font-size-adjust: from-font;
   overflow-x: clip;
 }
 body {
@@ -69,7 +60,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible {
   outline: none;
-  box-shadow: var(--focus), var(--raised-small);
+  box-shadow: var(--focus), var(--shadow-control);
 }
 [hidden] {
   display: none !important;
@@ -83,10 +74,10 @@ select:focus-visible {
 .card {
   background: var(--pn);
   border: 0;
-  border-radius: 20px;
+  border-radius: 14px;
   padding: 16px;
   margin: 16px 0 16px 0;
-  box-shadow: var(--raised);
+  box-shadow: var(--shadow-panel);
 }
 input,
 select {
@@ -95,10 +86,10 @@ select {
   min-height: 46px;
   padding: 10px 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--field);
   color: var(--tx);
-  box-shadow: var(--pressed);
+  box-shadow: none;
   transition:
     box-shadow 0.18s,
     background 0.18s;
@@ -110,7 +101,7 @@ input::placeholder {
 input:focus,
 select:focus {
   outline: none;
-  box-shadow: var(--focus), var(--pressed);
+  box-shadow: var(--focus);
 }
 input:disabled,
 select:disabled {
@@ -162,11 +153,11 @@ label select {
   margin: 0 8px 8px 0;
   padding: 9px 16px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--pn);
   color: var(--tx);
   font-weight: 650;
-  box-shadow: var(--raised-small);
+  box-shadow: none;
   transition:
     transform 0.16s,
     box-shadow 0.16s,
@@ -180,12 +171,12 @@ label select {
 .btn:active,
 .btn:focus {
   transform: translateY(0);
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-control);
 }
 .btn.pri {
   background: var(--ac);
   color: var(--on);
-  box-shadow: var(--raised-small);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 24%);
   max-width: fit-content;
 }
 .btn.pri:hover {
@@ -271,7 +262,7 @@ thead th {
 }
 tbody tr {
   background: var(--pn);
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
 }
 tbody td:first-child {
   border-radius: 12px 0 0 12px;
@@ -290,8 +281,8 @@ tbody td:last-child {
   font-weight: 650;
 }
 .tag.warn {
-  background: #a87535;
-  color: #fff0d5;
+  background: var(--ac);
+  color: var(--on);
 }
 #login {
   display: grid;
@@ -355,8 +346,8 @@ aside {
   left: 0;
   z-index: 5;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  background: var(--pn);
-  box-shadow: 0 -5px 16px var(--dark-shadow);
+  background: var(--field);
+  box-shadow: 0 -6px 20px rgb(0 0 0 / 24%);
 }
 nav {
   display: flex;
@@ -369,11 +360,12 @@ nav button {
   min-width: 64px;
   min-height: 44px;
   padding: 8px 12px;
+  border: 0;
   border-radius: 13px;
   background: var(--pn);
   color: var(--t2);
   font-size: 0.8rem;
-  box-shadow: var(--raised-small);
+  box-shadow: none;
   transition:
     color 0.15s,
     box-shadow 0.15s;
@@ -382,9 +374,9 @@ nav button:hover {
   color: var(--tx);
 }
 nav button.on {
+  background: var(--field);
   color: var(--ac);
   font-weight: 700;
-  box-shadow: var(--pressed);
 }
 dialog {
   width: min(92vw, 460px);
@@ -393,7 +385,7 @@ dialog {
   border-radius: 22px;
   background: var(--pn);
   color: var(--tx);
-  box-shadow: var(--raised);
+  box-shadow: var(--shadow-panel);
 }
 dialog::backdrop {
   background: #10141acc;
@@ -417,7 +409,7 @@ dialog .btns {
   border-radius: 14px;
   background: var(--pn);
   color: var(--tx);
-  box-shadow: var(--raised);
+  box-shadow: var(--shadow-panel);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -461,7 +453,7 @@ dialog .btns {
   border-radius: 14px;
   background: var(--pn);
   color: var(--tx);
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
   transition:
     box-shadow 0.15s,
     color 0.15s;
@@ -476,7 +468,7 @@ dialog .btns {
 }
 .week-arrow:active,
 .week-today:active {
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-active);
 }
 .week-today {
   font-size: 0.85rem;
@@ -514,7 +506,7 @@ dialog .btns {
 }
 .payroll tbody tr:not(.payroll-section) {
   background: var(--pn);
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
 }
 .payroll tbody tr:not(.payroll-section):hover {
   background: var(--field);
@@ -526,13 +518,19 @@ dialog .btns {
 .payroll tbody tr:not(.payroll-section) td:last-child {
   border-radius: 0 14px 14px 0;
 }
+.payroll tbody tr.payroll-section {
+  background: transparent;
+  box-shadow: none;
+}
 .payroll-section th {
   padding: 18px 10px 7px;
-  background: transparent;
+  border-radius: 10px;
+  background: var(--pn);
   color: var(--ac);
   text-align: left;
   font-size: 0.8rem;
   letter-spacing: 0.1em;
+  box-shadow: var(--shadow-control);
 }
 .payroll [data-col="total"] b {
   display: inline-block;
@@ -571,8 +569,8 @@ dialog .btns {
     left: 0;
     width: 216px;
     padding: 22px 14px;
-    border-radius: 0 24px 24px 0;
-    box-shadow: 8px 0 18px var(--dark-shadow);
+    border-radius: 0 14px 14px 0;
+    box-shadow: 8px 0 22px rgb(0 0 0 / 24%);
   }
   .logo {
     display: block;
@@ -717,7 +715,10 @@ dialog .btns {
     padding: 0;
   }
   .payroll-section th {
+    background: transparent;
+    border-radius: 0;
     color: #333 !important;
+    box-shadow: none;
   }
 }
 
@@ -744,14 +745,14 @@ dialog .btns {
   background: var(--pn);
   color: var(--tx);
   text-align: left;
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
 }
 .dropdown-trigger:hover {
   color: var(--ac);
 }
 .dropdown-trigger:active,
 .dropdown-trigger[aria-expanded="true"] {
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-active);
 }
 .dropdown-trigger:disabled {
   opacity: 0.55;
@@ -783,7 +784,7 @@ dialog .btns {
   border: 0;
   border-radius: 16px;
   background: var(--pn);
-  box-shadow: var(--raised);
+  box-shadow: var(--shadow-panel);
 }
 .dropdown-menu[hidden] {
   display: none !important;
@@ -806,12 +807,12 @@ dialog .btns {
 .dropdown-option:hover {
   background: var(--field);
   color: var(--ac);
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
 }
 .dropdown-option.selected {
   background: var(--field);
   color: var(--ac);
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-active);
 }
 .item {
   min-height: 68px;
@@ -1092,13 +1093,12 @@ dialog .btns {
 .week-arrow:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-active);
 }
 
 /* Give payroll column headings stronger contrast and hierarchy. */
 .payroll thead th {
   background: color-mix(in srgb, var(--ac) 13%, var(--pn));
-  border-bottom: 2px solid color-mix(in srgb, var(--ac) 58%, var(--pn));
   color: var(--tx);
   font-size: 0.78rem;
   font-weight: 800;
@@ -1159,7 +1159,7 @@ dialog .btns {
   color: var(--on);
   font-size: 0.72rem;
   font-weight: 750;
-  box-shadow: var(--raised-small);
+  box-shadow: var(--shadow-control);
 }
 .payroll-detail {
   max-height: min(78dvh, 720px);
@@ -1183,7 +1183,7 @@ dialog .btns {
   padding: 11px;
   border-radius: 12px;
   background: var(--field);
-  box-shadow: var(--pressed);
+  box-shadow: var(--shadow-active);
 }
 .payroll-detail-grid span {
   color: var(--t2);
@@ -1249,6 +1249,33 @@ dialog .btns {
     font-size: 0.65rem;
   }
 }
+
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --pn: Canvas;
+    --field: Field;
+    --tx: CanvasText;
+    --t2: CanvasText;
+    --ac: Highlight;
+    --on: HighlightText;
+    --shadow-panel: none;
+    --shadow-control: none;
+    --shadow-active: none;
+    --focus: none;
+  }
+  input,
+  select {
+    color: FieldText;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  .mov-heading:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
 .mov-heading {
   display: flex;
   cursor: pointer;
@@ -1290,11 +1317,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 .payroll tbody tr.payroll-paid {
-  background: color-mix(in srgb, #49a879 24%, var(--pn));
+  background: color-mix(in srgb, var(--ac) 12%, var(--pn));
 }
 .payroll .paid-tag {
-  background: #286947;
-  color: #e5fff0;
+  background: var(--ac);
+  color: var(--on);
 }
 
 .week-arrow {
@@ -1346,8 +1373,7 @@ table tbody td {
 .payroll tbody tr:not(.payroll-section) {
   background: transparent;
   box-shadow: none;
-  filter: drop-shadow(5px 5px 10px var(--dark-shadow))
-    drop-shadow(-5px -5px 10px var(--light-shadow));
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 18%));
 }
 .payroll tbody tr:not(.payroll-section) td {
   background: var(--pn);
@@ -1356,7 +1382,7 @@ table tbody td {
   background: var(--field);
 }
 .payroll tbody tr.payroll-paid td {
-  background: color-mix(in srgb, #49a879 24%, var(--pn));
+  background: color-mix(in srgb, var(--ac) 12%, var(--pn));
 }
 .payroll tbody tr:not(.payroll-section) td {
   transition: background-color 80ms ease-out;
@@ -1379,7 +1405,7 @@ table tbody td {
   }
   .payroll tbody tr.payroll-paid td[data-col="name"],
   .payroll tbody tr.payroll-paid td[data-col="details"] {
-    background: color-mix(in srgb, #49a879 24%, var(--pn));
+    background: color-mix(in srgb, var(--ac) 12%, var(--pn));
   }
 }
 @media (min-width: 641px) and (max-width: 1100px) {
@@ -1596,5 +1622,18 @@ table tbody td {
     padding: 5px 7px;
     font-size: 0.64rem;
     white-space: nowrap;
+  }
+}
+
+@media (min-width: 641px) {
+  .payroll-page .payroll thead th[data-col="total"] {
+    border-radius: 0 10px 10px 0;
+  }
+  .payroll-page
+    .payroll
+    tbody
+    tr:not(.payroll-section)
+    td[data-col="total"] {
+    border-radius: 0 14px 14px 0;
   }
 }

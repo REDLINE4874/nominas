@@ -115,18 +115,6 @@ const run =
   };
 const isAdmin = () => S.authenticated;
 const canManageStaff = () => S.authenticated;
-const setTheme = (t) => {
-  document.documentElement.dataset.theme = t;
-  localStorage.setItem("theme", t);
-};
-setTheme(
-  localStorage.getItem("theme") ||
-    (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark"),
-);
-$("#themeBtn").onclick = () =>
-  setTheme(
-    document.documentElement.dataset.theme === "dark" ? "light" : "dark",
-  );
 const online = () => {
   $("#net").textContent = navigator.onLine ? "En línea" : "Sin conexión";
   $("#net").className = navigator.onLine ? "" : "off";
