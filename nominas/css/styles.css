@@ -9,23 +9,38 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
     U+FFFD;
 }
+
+/* ==========================================================
+   SISTEMA DE DISEÑO — NEOBRUTALISMO GRAFITO & AZUL COBALTO
+   Paleta: Grises Grafito (#262626 / #323232 / #3E3E3E),
+         Bordes y Sombras #171717, Acento Principal #1c2b8c
+   ========================================================== */
+
 :root {
   color-scheme: dark;
-  --bg: #292b2f;
-  --pn: #33363b;
-  --field: #191b1e;
-  --tx: #f2f3f4;
-  --t2: #b6bac1;
-  --ac: #f4c542;
-  --on: #191b1e;
-  --shadow-panel: 0 14px 30px rgb(0 0 0 / 24%), 0 3px 8px rgb(0 0 0 / 16%);
-  --shadow-control: 0 5px 14px rgb(0 0 0 / 18%), 0 1px 3px rgb(0 0 0 / 12%);
-  --shadow-active: 0 1px 3px rgb(0 0 0 / 20%);
-  --focus: 0 0 0 3px color-mix(in srgb, var(--ac) 38%, transparent);
+  --bg: #262626;
+  --pn: #323232;
+  --field: #3E3E3E;
+  --tx: #F5F5F5;
+  --t2: #A3A3A3;
+  --ac: #1c2b8c;
+  --ac-hover: #2639B3;
+  --ac-soft: #9FB1FF;
+  --on: #FFFFFF;
+  --paid: #2D6A4F;
+  --paid-bright: #4ADE80;
+  --border-color: #171717;
+  --shadow-color: #171717;
+  --shadow-panel: 5px 5px 0px #171717;
+  --shadow-control: 3px 3px 0px #171717;
+  --shadow-active: 1px 1px 0px #171717;
+  --focus: 3px 3px 0px var(--ac);
 }
+
 * {
   box-sizing: border-box;
 }
+
 html,
 body {
   margin: 0;
@@ -40,273 +55,456 @@ body {
     sans-serif;
   font-size-adjust: from-font;
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
+
 body {
   transition:
     background-color 0.2s,
     color 0.2s;
 }
+
 button,
 input,
 select {
   font: inherit;
   color: inherit;
 }
+
 button {
-  border: 0;
+  border: 1.5px solid var(--border-color);
   cursor: pointer;
 }
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: none;
-  box-shadow: var(--focus), var(--shadow-control);
+  outline: 2px solid var(--ac-soft);
+  outline-offset: 2px;
 }
+
 [hidden] {
   display: none !important;
 }
+
 .muted {
   color: var(--t2);
 }
+
 .err {
-  color: #ff8585;
+  color: #F87171;
 }
+
 .card {
   background: var(--pn);
-  border: 0;
-  border-radius: 14px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 6px;
   padding: 16px;
-  margin: 16px 0 16px 0;
+  margin: 16px 0;
   box-shadow: var(--shadow-panel);
 }
+
 input,
 select {
   display: block;
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 10px 14px;
-  border: 0;
-  border-radius: 9px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
   background: var(--field);
   color: var(--tx);
-  box-shadow: none;
+  font-weight: 600;
+  box-shadow: var(--shadow-control);
   transition:
-    box-shadow 0.18s,
-    background 0.18s;
+    box-shadow 0.14s ease,
+    background-color 0.14s ease,
+    border-color 0.14s ease;
 }
+
+input:hover:not(:disabled),
+select:hover:not(:disabled) {
+  background: #474747;
+}
+
 input::placeholder {
   color: var(--t2);
-  opacity: 0.8;
+  opacity: 0.78;
 }
+
 input:focus,
 select:focus {
   outline: none;
+  border-color: var(--ac-soft);
+  background: #474747;
   box-shadow: var(--focus);
 }
+
 input:disabled,
 select:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
+
 select {
   appearance: none;
   padding-right: 42px;
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--t2) 50%),
-    linear-gradient(135deg, var(--t2) 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--tx) 50%),
+    linear-gradient(135deg, var(--tx) 50%, transparent 50%);
   background-position:
-    calc(100% - 18px) 21px,
-    calc(100% - 13px) 21px;
+    calc(100% - 18px) 20px,
+    calc(100% - 13px) 20px;
   background-size: 5px 5px;
   background-repeat: no-repeat;
   cursor: pointer;
 }
+
 select option {
   background: var(--pn);
   color: var(--tx);
 }
+
 input[type="number"] {
   appearance: textfield;
+  font-variant-numeric: tabular-nums;
 }
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
 label {
   display: block;
   margin: 0 0 10px;
   color: var(--t2);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
+
 label input,
 label select {
   margin-top: 6px;
 }
+
 .btn {
   display: inline-flex;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 42px;
+  min-width: 42px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin: 0 8px 8px 0;
   padding: 9px 16px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--pn);
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--field);
   color: var(--tx);
-  font-weight: 650;
-  box-shadow: none;
-  transition:
-    transform 0.16s,
-    box-shadow 0.16s,
-    color 0.16s,
-    background 0.16s;
-}
-.btn:hover {
-  color: var(--ac);
-  transform: translateY(-1px);
-}
-.btn:active,
-.btn:focus {
-  transform: translateY(0);
+  font-weight: 700;
   box-shadow: var(--shadow-control);
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
 }
+
+.btn:hover:not(:disabled) {
+  background: #484848;
+  color: var(--tx);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-color);
+}
+
+.btn:active:not(:disabled),
+.btn:focus {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-active);
+}
+
 .btn.pri {
+  border-color: var(--border-color);
   background: var(--ac);
   color: var(--on);
-  box-shadow: 0 5px 14px rgb(0 0 0 / 24%);
+  box-shadow: var(--shadow-control);
   max-width: fit-content;
 }
-.btn.pri:hover {
-  filter: brightness(1.05);
+
+.btn.pri:hover:not(:disabled) {
+  background: var(--ac-hover);
   color: var(--on);
 }
+
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
 }
+
 .row {
   display: flex;
   gap: 12px;
   align-items: end;
   flex-wrap: wrap;
 }
+
 .row > * {
   flex: 1 1 140px;
 }
+
 .btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
+
 .btns .btn,
 .row .btn {
   flex: 0 0 auto;
 }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
 }
+
 #lst {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
+
 #lst > .item {
   min-width: 0;
   margin: 0;
 }
+
 .stat b {
   display: block;
   margin-top: 5px;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
+
+.dashboard-section + .dashboard-section {
+  margin-top: 24px;
+}
+
+.dashboard-section > h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dashboard-stat {
+  display: flex;
+  min-width: 0;
+  min-height: 96px;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 14px;
+  border-left: 4px solid var(--ac-soft);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+}
+
+.dashboard-stat > span {
+  color: var(--t2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dashboard-stat b {
+  margin-top: 8px;
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-section--people .dashboard-stat {
+  border-left-color: #60A5FA;
+}
+
+.dashboard-section--sales .dashboard-stat {
+  border-left-color: #FACC15;
+}
+
+.dashboard-section--payroll .dashboard-stat {
+  border-left-color: #A78BFA;
+}
+
+.dashboard-stat--featured {
+  border: 1.5px solid color-mix(in srgb, #4ADE80 45%, var(--border-color));
+  border-left: 4px solid #4ADE80;
+  background: color-mix(in srgb, #4ADE80 8%, var(--pn));
+}
+
+.dashboard-stat--featured b {
+  color: #4ADE80;
+}
+
+@media (min-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-stat--featured {
+    grid-column: auto;
+  }
+}
+
 .item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  border: 1.5px solid var(--border-color);
+  box-shadow: 4px 4px 0px var(--shadow-color);
 }
+
 .f4 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
   margin: 12px 0;
 }
+
 .scroll {
   overflow-x: auto;
   margin-bottom: 14px;
 }
+
 table {
   width: 100%;
   min-width: 640px;
   border-collapse: separate;
-  border-spacing: 0 6px;
+  border-spacing: 0 8px;
 }
+
 th,
 td {
-  padding: 10px 12px;
+  padding: 11px 12px;
   text-align: left;
   white-space: nowrap;
-  border: 0;
 }
+
 thead th {
-  color: var(--t2);
-  font-size: 0.78rem;
-  font-weight: 650;
+  background: var(--ac);
+  color: var(--on);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-top: 1.5px solid var(--border-color);
+  border-bottom: 1.5px solid var(--border-color);
 }
+
+thead th:first-child {
+  border-left: 1.5px solid var(--border-color);
+  border-radius: 5px 0 0 5px;
+}
+
+thead th:last-child {
+  border-right: 1.5px solid var(--border-color);
+  border-radius: 0 5px 5px 0;
+}
+
 tbody tr {
   background: var(--pn);
   box-shadow: var(--shadow-control);
 }
+
+tbody td {
+  border-top: 1.5px solid var(--border-color);
+  border-bottom: 1.5px solid var(--border-color);
+}
+
 tbody td:first-child {
-  border-radius: 12px 0 0 12px;
+  border-left: 1.5px solid var(--border-color);
+  border-radius: 5px 0 0 5px;
 }
+
 tbody td:last-child {
-  border-radius: 0 12px 12px 0;
+  border-right: 1.5px solid var(--border-color);
+  border-radius: 0 5px 5px 0;
 }
+
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--ac) 20%, var(--pn));
-  color: var(--ac);
-  font-size: 0.78rem;
-  font-weight: 650;
+  padding: 3px 9px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ac) 35%, var(--pn));
+  color: var(--tx);
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--shadow-color);
 }
+
 .tag.warn {
   background: var(--ac);
   color: var(--on);
 }
+
 #login {
   display: grid;
   min-height: 100dvh;
   place-items: center;
   padding: 18px;
 }
+
 #login form {
   width: min(100%, 390px);
   padding: 26px;
 }
+
+.brand-logo {
+  display: block;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.login-logo {
+  width: min(100%, 230px);
+  margin: 0 auto 22px;
+}
+
+.app-mobile-logo {
+  width: 112px;
+  margin-right: auto;
+}
+
 #login h2 {
   margin: 0 0 22px;
   font-size: 1.5rem;
+  font-weight: 800;
 }
+
 #login .btn {
   width: 100%;
-  margin-top: 8px;
+  max-width: none;
+  margin-top: 10px;
 }
+
 #app {
   min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
+
 header {
   display: flex;
   align-items: center;
@@ -314,31 +512,48 @@ header {
   justify-content: flex-end;
   flex-wrap: wrap;
   padding: 14px 18px;
+  border-bottom: 1.5px solid var(--border-color);
+  background: #2B2B2B;
 }
+
 header span {
   margin-right: auto;
   color: var(--t2);
   font-size: 0.88rem;
+  font-weight: 600;
 }
+
 header #net {
   margin: 0;
-  color: var(--ac);
+  padding: 4px 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--pn);
+  color: #4ADE80;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--shadow-color);
 }
+
 #net.off {
-  color: #ff8585;
+  color: #F87171;
 }
+
 header .btn {
   margin: 0;
 }
+
 main {
   width: 100%;
   max-width: 1700px;
   margin: 0 auto;
-  padding: 0 18px 18px;
+  padding: 12px 18px 18px;
 }
+
 .logo {
   display: none;
 }
+
 aside {
   position: fixed;
   right: 0;
@@ -346,58 +561,71 @@ aside {
   left: 0;
   z-index: 5;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  background: var(--field);
-  box-shadow: 0 -6px 20px rgb(0 0 0 / 24%);
+  border-top: 1.5px solid var(--border-color);
+  background: #2B2B2B;
 }
+
 nav {
   display: flex;
   gap: 8px;
   overflow-x: auto;
   padding: 4px;
 }
+
 nav button {
   flex: 1 0 auto;
   min-width: 64px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 8px 12px;
-  border: 0;
-  border-radius: 13px;
-  background: var(--pn);
-  color: var(--t2);
-  font-size: 0.8rem;
-  box-shadow: none;
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--tx);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-control);
   transition:
-    color 0.15s,
-    box-shadow 0.15s;
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
+
 nav button:hover {
+  background: #484848;
   color: var(--tx);
 }
+
 nav button.on {
-  background: var(--field);
-  color: var(--ac);
+  background: var(--ac);
+  color: var(--on);
   font-weight: 700;
 }
+
 dialog {
   width: min(92vw, 460px);
-  padding: 20px;
-  border: 0;
-  border-radius: 22px;
+  padding: 22px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 6px;
   background: var(--pn);
   color: var(--tx);
-  box-shadow: var(--shadow-panel);
+  box-shadow: 6px 6px 0px var(--shadow-color);
 }
+
 dialog::backdrop {
-  background: #10141acc;
-  backdrop-filter: blur(4px);
+  background: rgba(15, 15, 15, 0.78);
 }
+
 dialog form h3 {
   margin: 0 0 18px;
+  font-weight: 800;
 }
+
 dialog .btns {
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: 14px;
 }
+
 #toast {
   position: fixed;
   left: 50%;
@@ -406,20 +634,27 @@ dialog .btns {
   max-width: 90vw;
   padding: 12px 18px;
   transform: translateX(-50%);
-  border-radius: 14px;
+  border: 1.5px solid var(--border-color);
+  border-left: 5px solid var(--ac);
+  border-radius: 5px;
   background: var(--pn);
   color: var(--tx);
+  font-weight: 600;
   box-shadow: var(--shadow-panel);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
 }
+
 #toast.show {
   opacity: 1;
 }
+
 #toast.err {
-  color: #ff8585;
+  border-left-color: #F87171;
+  color: #F87171;
 }
+
 .week-picker {
   display: flex;
   align-items: center;
@@ -428,52 +663,70 @@ dialog .btns {
   flex-wrap: wrap;
   padding: 15px 18px;
 }
+
 .week-current {
   display: grid;
   gap: 3px;
   margin-right: auto;
 }
+
 .week-current span {
-  color: var(--t2);
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 7px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--ac);
+  color: var(--on);
   font-size: 0.68rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
+
 .week-current b {
   font-size: 1.08rem;
+  font-weight: 800;
 }
+
 .week-arrow,
 .week-today {
   display: grid;
-  min-width: 46px;
-  min-height: 46px;
+  min-width: 44px;
+  min-height: 44px;
   place-items: center;
   padding: 8px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--pn);
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--field);
   color: var(--tx);
   box-shadow: var(--shadow-control);
   transition:
-    box-shadow 0.15s,
-    color 0.15s;
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    background-color 120ms ease;
 }
-.week-arrow span {
-  font-size: 1.8rem;
-  line-height: 1;
+
+
+
+.week-arrow:hover:not(:disabled),
+.week-today:hover:not(:disabled) {
+  background: var(--ac);
+  color: var(--on);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--shadow-color);
 }
-.week-arrow:hover,
-.week-today:hover {
-  color: var(--ac);
-}
-.week-arrow:active,
-.week-today:active {
+
+.week-arrow:active:not(:disabled),
+.week-today:active:not(:disabled) {
+  transform: translate(2px, 2px);
   box-shadow: var(--shadow-active);
 }
+
 .week-today {
   font-size: 0.85rem;
-  font-weight: 650;
+  font-weight: 700;
 }
+
 .payroll-title,
 .payroll-total {
   display: flex;
@@ -482,134 +735,172 @@ dialog .btns {
   gap: 12px;
   flex-wrap: wrap;
 }
+
 .payroll-title h2 {
   margin: 8px 0;
+  font-weight: 800;
 }
+
 .payroll {
   overflow-x: auto;
   margin-bottom: 14px;
 }
+
 .payroll table {
   min-width: 1050px;
   border-spacing: 0 8px;
 }
+
 .payroll thead th {
-  padding: 8px 10px;
-  background: transparent;
-  color: var(--t2);
-  font-size: 0.75rem;
+  padding: 10px;
+  background: var(--ac);
+  color: var(--on);
+  font-size: 0.76rem;
+  font-weight: 800;
   letter-spacing: 0.06em;
 }
+
 .payroll th,
 .payroll td {
   padding: 12px 10px;
 }
+
 .payroll tbody tr:not(.payroll-section) {
   background: var(--pn);
   box-shadow: var(--shadow-control);
 }
+
 .payroll tbody tr:not(.payroll-section):hover {
   background: var(--field);
 }
+
 .payroll tbody tr:not(.payroll-section) td:first-child {
-  border-radius: 14px 0 0 14px;
+  border-radius: 5px 0 0 5px;
   color: var(--t2);
+  font-weight: 700;
 }
+
 .payroll tbody tr:not(.payroll-section) td:last-child {
-  border-radius: 0 14px 14px 0;
+  border-radius: 0 5px 5px 0;
 }
+
 .payroll tbody tr.payroll-section {
   background: transparent;
   box-shadow: none;
 }
+
 .payroll-section th {
-  padding: 18px 10px 7px;
-  border-radius: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-color);
+  border-left: 5px solid var(--ac);
+  border-radius: 5px;
   background: var(--pn);
-  color: var(--ac);
+  color: var(--tx);
   text-align: left;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   box-shadow: var(--shadow-control);
 }
+
 .payroll [data-col="total"] b {
   display: inline-block;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ac) 18%, var(--pn));
-  color: var(--ac);
+  padding: 5px 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--ac);
+  color: var(--on);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 2px 2px 0px var(--shadow-color);
 }
+
 .payroll-total {
-  border-radius: 18px;
+  border-radius: 6px;
 }
+
 .payroll-total b {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #4ADE80;
 }
+
 .payroll-total span {
   color: var(--t2);
+  font-weight: 600;
 }
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  background: var(--t2);
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--field);
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg);
 }
+
 @media (min-width: 900px) {
   #app {
     padding: 0 0 0 232px;
   }
+
   aside {
     top: 0;
     bottom: 0;
     left: 0;
-    width: 216px;
+    width: 224px;
     padding: 22px 14px;
-    border-radius: 0 14px 14px 0;
-    box-shadow: 8px 0 22px rgb(0 0 0 / 24%);
+    border-top: 0;
+    border-right: 1.5px solid var(--border-color);
+    border-radius: 0;
+    background: #2B2B2B;
   }
+
   .logo {
-    display: block;
-    margin: 2px 8px 22px;
-    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 4px 22px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 800;
   }
+
+  .logo .brand-logo {
+    width: 160px;
+  }
+
+  .app-mobile-logo {
+    display: none;
+  }
+
   nav {
     flex-direction: column;
+    gap: 8px;
   }
+
   nav button {
     flex: 0 0 auto;
     text-align: left;
     padding: 0 14px;
-    font-size: 0.96rem;
-  }
-}
-@media screen and (max-width: 640px) {
-  .week-picker {
-    gap: 9px;
-    padding: 12px;
-  }
-  .week-current {
-    flex: 1 1 125px;
-  }
-  .week-current b {
     font-size: 0.94rem;
   }
-  .week-today {
-    min-height: 42px;
-    padding: 6px 10px;
-    font-size: 0.78rem;
-  }
-  .week-arrow {
-    min-width: 42px;
-    min-height: 42px;
-  }
+}
+
+@media screen and (max-width: 640px) {
+
+
   .payroll {
     overflow-x: hidden;
   }
+
   .payroll table {
     min-width: 0;
     width: 100%;
@@ -617,6 +908,7 @@ dialog .btns {
     border-spacing: 0 6px;
     font-size: 0.72rem;
   }
+
   .payroll th,
   .payroll td {
     padding: 8px 3px;
@@ -624,11 +916,13 @@ dialog .btns {
     white-space: normal;
     overflow-wrap: anywhere;
   }
+
   .payroll thead th {
     font-size: 0.62rem;
     letter-spacing: 0;
-    padding: 5px 2px;
+    padding: 6px 2px;
   }
+
   .payroll [data-col="shift"],
   .payroll [data-col="base"],
   .payroll [data-col="rate"],
@@ -637,46 +931,60 @@ dialog .btns {
   .payroll [data-col="excess"] {
     display: none;
   }
+
   .payroll [data-col="number"] {
     width: 7%;
   }
+
   .payroll [data-col="name"] {
     width: 34%;
     text-align: left;
   }
+
   .payroll [data-col="bonus"] {
     width: 14%;
   }
+
   .payroll [data-col="absence"],
   .payroll [data-col="tardy"] {
     width: 10%;
   }
+
   .payroll [data-col="sales"] {
     width: 10%;
   }
+
   .payroll [data-col="total"] {
     width: 15%;
   }
+
   .payroll [data-col="total"] b {
     padding: 4px;
-    border-radius: 7px;
+    border-radius: 4px;
     font-size: 0.72rem;
+    box-shadow: none;
   }
+
   .payroll tbody tr:not(.payroll-section) td:first-child {
-    border-radius: 10px 0 0 10px;
+    border-radius: 5px 0 0 5px;
   }
+
   .payroll tbody tr:not(.payroll-section) td:last-child {
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 5px 5px 0;
   }
+
   .payroll .tag {
     font-size: 0.58rem;
     padding: 1px 4px;
+    box-shadow: none;
   }
+
   .payroll-section th {
     font-size: 0.72rem;
-    padding: 14px 4px 6px;
+    padding: 10px 6px;
   }
 }
+
 @media print {
   aside,
   header,
@@ -687,92 +995,116 @@ dialog .btns {
   .payroll-title .btn {
     display: none !important;
   }
+
   #app {
     padding: 0;
   }
+
   body {
     background: #fff;
     color: #000;
   }
+
   .card {
+    border: 1px solid #ccc;
     box-shadow: none;
   }
+
   .payroll table {
     min-width: 0;
     font-size: 10px;
   }
+
   .payroll th,
   .payroll td {
     padding: 4px;
+    border: 1px solid #ddd !important;
   }
+
   .payroll tbody tr:not(.payroll-section) {
     box-shadow: none;
     background: #fff;
   }
+
   .payroll [data-col="total"] b {
     background: none;
+    border: 0;
+    box-shadow: none;
     color: #000;
     padding: 0;
   }
+
   .payroll-section th {
     background: transparent;
+    border: 0;
     border-radius: 0;
     color: #333 !important;
     box-shadow: none;
   }
 }
 
-/* Fully custom dropdowns: the operating-system option popup is never opened. */
+/* Fully custom dropdowns */
 .custom-dropdown {
   position: relative;
   z-index: 3;
   min-width: 180px;
   width: 100%;
 }
+
 .custom-dropdown:has(.dropdown-menu:not([hidden])) {
   z-index: 20;
 }
+
 .dropdown-trigger {
   display: flex;
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--pn);
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--field);
   color: var(--tx);
+  font-weight: 600;
   text-align: left;
   box-shadow: var(--shadow-control);
 }
+
 .dropdown-trigger:hover {
-  color: var(--ac);
+  background: #474747;
+  color: var(--tx);
 }
+
 .dropdown-trigger:active,
 .dropdown-trigger[aria-expanded="true"] {
-  box-shadow: var(--shadow-active);
+  border-color: var(--ac-soft);
+  box-shadow: var(--focus);
 }
+
 .dropdown-trigger:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
+
 .dropdown-caret {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   flex: none;
-  border-right: 2px solid var(--t2);
-  border-bottom: 2px solid var(--t2);
+  border-right: 2px solid var(--tx);
+  border-bottom: 2px solid var(--tx);
   transform: rotate(45deg) translateY(-2px);
   transition: transform 0.16s;
 }
+
 .dropdown-trigger[aria-expanded="true"] .dropdown-caret {
   transform: rotate(225deg) translate(-2px, -1px);
 }
+
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 9px);
+  top: calc(100% + 6px);
   left: 0;
   z-index: 30;
   display: grid;
@@ -780,51 +1112,61 @@ dialog .btns {
   max-height: 260px;
   gap: 5px;
   overflow-y: auto;
-  padding: 9px;
-  border: 0;
-  border-radius: 16px;
+  padding: 8px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 6px;
   background: var(--pn);
   box-shadow: var(--shadow-panel);
 }
+
 .dropdown-menu[hidden] {
   display: none !important;
 }
+
 .dropdown-option {
   width: 100%;
-  min-height: 40px;
+  min-height: 38px;
   padding: 8px 11px;
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
   background: transparent;
   color: var(--tx);
+  font-weight: 600;
   text-align: left;
   box-shadow: none;
   transition:
-    background 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
+    background-color 0.12s,
+    color 0.12s;
 }
+
 .dropdown-option:hover {
   background: var(--field);
-  color: var(--ac);
-  box-shadow: var(--shadow-control);
+  color: var(--tx);
 }
+
 .dropdown-option.selected {
-  background: var(--field);
-  color: var(--ac);
-  box-shadow: var(--shadow-active);
+  border: 1.5px solid var(--border-color);
+  background: var(--ac);
+  color: var(--on);
+  font-weight: 700;
 }
+
 .item {
   min-height: 68px;
   padding: 12px 16px;
-  border-radius: 16px;
+  border-radius: 6px;
 }
+
 .mov {
-  margin-bottom: 11px;
-  padding: 13px 16px;
-  border-radius: 16px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--pn);
+  box-shadow: 4px 4px 0px var(--shadow-color);
   max-width: 650px;
 }
+
 .mov-heading {
   display: flex;
   align-items: center;
@@ -832,47 +1174,64 @@ dialog .btns {
   gap: 10px;
   min-height: 22px;
 }
+
 .mov-heading > b {
   overflow: hidden;
   text-overflow: ellipsis;
+  font-weight: 700;
 }
+
 .mov-role {
   flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--field);
   color: var(--t2);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
+  font-weight: 600;
 }
+
 .mov .f4 {
   grid-template-columns: repeat(4, minmax(145px, 190px));
   justify-content: start;
   gap: 10px;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
 }
+
 .mov .f4 label {
   margin: 0;
   font-size: 0.74rem;
 }
+
 .mov .f4 input {
   width: 100%;
   min-width: 0;
   min-height: 40px;
   padding: 7px 10px;
-  border-radius: 11px;
-  font-size: 20px;
+  border-radius: 5px;
+  font-size: 19px;
+  font-weight: 700;
   text-align: center;
 }
+
 .capture-group h3 {
   margin: 22px 2px 10px;
+  font-weight: 800;
 }
+
 .capture-group {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: 14px;
 }
+
 .capture-group > h3,
 .capture-group > .muted {
   grid-column: 1 / -1;
 }
+
 .capture-group > .mov {
   margin: 0;
   max-width: none;
@@ -884,56 +1243,72 @@ dialog .btns {
   z-index: 39;
   display: flex;
   width: 100%;
+  max-width: none;
   min-height: 52px;
   justify-content: center;
   margin: 18px 0;
   padding: 13px;
-  border-radius: 16px;
+  border-radius: 6px;
 }
+
 .save-all span {
   display: grid;
-  min-width: 27px;
-  height: 27px;
+  min-width: 26px;
+  height: 26px;
   place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--on) 12%, transparent);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--on);
   font-size: 0.82rem;
+  font-weight: 800;
 }
+
 @media (max-width: 760px) {
   .mov .f4 {
     grid-template-columns: repeat(2, minmax(0, 190px));
     gap: 9px;
   }
 }
+
 @media (max-width: 600px) {
   .custom-dropdown {
     min-width: 0;
   }
+
   .mov {
     padding: 11px 12px;
   }
+
   .mov .f4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
+
   .mov .f4 label {
     font-size: 0.7rem;
   }
+
   .mov .f4 input {
     min-height: 40px;
   }
+
   .mov-heading > b {
     font-size: 0.9rem;
   }
+
   .capture-group {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .capture-executives {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .mov-role {
     font-size: 0.7rem;
   }
+
   .item {
     min-height: 60px;
     padding: 10px 12px;
@@ -943,30 +1318,37 @@ dialog .btns {
 .field {
   margin: 0 0 10px;
 }
+
 .capture-executives {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: 14px;
 }
+
 @media (max-width: 600px) {
   .capture-executives {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
 .capture-executives > h3,
 .capture-executives > .muted {
   grid-column: 1 / -1;
 }
+
 .capture-executives > .mov {
   margin: 0;
 }
+
 .field-label {
   display: block;
   margin: 0 0 6px;
   color: var(--t2);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
+
 @media (max-width: 380px) {
   .mov .f4 {
     grid-template-columns: minmax(0, 1fr);
@@ -980,17 +1362,20 @@ dialog .btns {
   z-index: 40;
   isolation: isolate;
 }
+
 .payroll-total {
   position: sticky;
   bottom: 14px;
   z-index: 39;
   isolation: isolate;
 }
+
 @media (max-width: 899px) {
   .payroll-total,
   .save-all {
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
+
   .capture-page {
     padding-bottom: calc(180px + env(safe-area-inset-bottom));
   }
@@ -1004,11 +1389,13 @@ dialog .btns {
   .payroll:not(.has-actions) {
     overflow-x: hidden;
   }
+
   .payroll:not(.has-actions) table {
     min-width: 0;
     width: 100%;
     table-layout: fixed;
   }
+
   .payroll:not(.has-actions) [data-col="shift"],
   .payroll:not(.has-actions) [data-col="base"],
   .payroll:not(.has-actions) [data-col="rate"],
@@ -1017,14 +1404,17 @@ dialog .btns {
   .payroll:not(.has-actions) [data-col="excess"] {
     display: none;
   }
+
   .payroll:not(.has-actions) [data-col="name"] {
     width: 34%;
     white-space: normal;
   }
+
   .payroll:not(.has-actions) [data-col="total"] {
     width: 15%;
   }
 }
+
 .capture-page {
   padding-bottom: 110px;
 }
@@ -1034,41 +1424,143 @@ dialog .btns {
     padding-bottom: calc(180px + env(safe-area-inset-bottom));
   }
 }
+
 #main.payroll-page {
   max-width: 1700px;
 }
+
 .payroll-page .payroll {
   width: 100%;
 }
+
 .payroll-page .payroll table {
   width: 100%;
 }
 
-@media (max-width: 420px) {
-  .week-picker {
-    display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) 42px;
+@media (max-width: 640px) {
+  .login-logo {
+    width: min(100%, 190px);
+    margin-bottom: 18px;
+  }
+
+  .app-mobile-logo {
+    width: 96px;
+  }
+
+  main {
+    padding: 8px 12px 16px;
+  }
+
+  header {
+    padding: 10px 12px;
     gap: 8px;
   }
+
+  header span {
+    font-size: 0.8rem;
+  }
+
+  header .btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .card {
+    padding: 12px;
+    margin: 12px 0;
+    box-shadow: 4px 4px 0px var(--shadow-color);
+  }
+
+  /* Selector de semana limpio en 2 filas para cualquier celular (<=640px) */
+  .week-picker {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 12px;
+  }
+
   .week-picker .week-current {
     grid-column: 2;
     grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     margin: 0;
     text-align: center;
   }
+
+  .week-picker .week-current span {
+    font-size: 0.64rem;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .week-picker .week-current b {
+    font-size: 0.96rem;
+    line-height: 1.2;
+  }
+
   .week-picker #wkprev {
     grid-column: 1;
     grid-row: 1;
+    width: 44px;
+    height: 44px;
   }
+
   .week-picker #wknext {
     grid-column: 3;
     grid-row: 1;
+    width: 44px;
+    height: 44px;
   }
+
   .week-picker .week-today {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: center;
+    width: 100%;
     min-height: 38px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  .payroll-title {
+    gap: 8px;
+  }
+
+  .payroll-title h2 {
+    font-size: 1.15rem;
+  }
+
+  .payroll-title .btn {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .payroll-total {
+    padding: 10px 14px;
+  }
+
+  .payroll-total b {
+    font-size: 1.1rem;
+  }
+
+  dialog {
+    width: calc(100vw - 24px);
+    padding: 16px;
+  }
+
+  #login {
+    padding: 12px;
+  }
+
+  #login form {
+    padding: 20px 16px;
   }
 }
 
@@ -1076,10 +1568,12 @@ dialog .btns {
   #lst {
     grid-template-columns: minmax(0, 1fr);
   }
+
   nav {
     gap: 5px;
     padding: 3px;
   }
+
   nav button {
     flex: 1 1 0;
     min-width: 0;
@@ -1087,6 +1581,7 @@ dialog .btns {
     font-size: 0.68rem;
     line-height: 1.15;
     white-space: normal;
+    box-shadow: none;
   }
 }
 
@@ -1096,26 +1591,27 @@ dialog .btns {
   box-shadow: var(--shadow-active);
 }
 
-/* Give payroll column headings stronger contrast and hierarchy. */
+/* Encabezados de tabla de nómina con acento #1c2b8c */
 .payroll thead th {
-  background: color-mix(in srgb, var(--ac) 13%, var(--pn));
-  color: var(--tx);
+  background: var(--ac);
+  color: var(--on);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.045em;
   text-transform: uppercase;
-}
-.payroll thead th:first-child {
-  border-radius: 10px 0 0 10px;
-}
-.payroll thead th:last-child {
-  border-radius: 0 10px 10px 0;
-}
-.payroll thead th {
   position: sticky;
   top: 0;
   z-index: 4;
 }
+
+.payroll thead th:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.payroll thead th:last-child {
+  border-radius: 0 5px 5px 0;
+}
+
 @media (max-width: 640px) {
   .payroll thead th {
     padding: 7px 2px;
@@ -1125,11 +1621,12 @@ dialog .btns {
   }
 }
 
-/* Keep Personal and History filters readable on narrow screens. */
+/* Filtros de Personal e Historial */
 .staff-filters > .custom-dropdown,
 .history-filters > .custom-dropdown {
   min-width: 0;
 }
+
 @media (max-width: 600px) {
   .staff-filters,
   .history-filters {
@@ -1137,11 +1634,13 @@ dialog .btns {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+
   .staff-filters > *,
   .history-filters > * {
     width: 100%;
     min-width: 0;
   }
+
   .staff-filters .btn {
     margin: 0;
   }
@@ -1150,53 +1649,64 @@ dialog .btns {
 .payroll [data-col="details"] {
   display: none;
 }
+
 .payroll-detail-btn {
   min-height: 36px;
-  padding: 6px 9px;
-  border: 0;
-  border-radius: 10px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 4px;
   background: var(--ac);
   color: var(--on);
   font-size: 0.72rem;
-  font-weight: 750;
-  box-shadow: var(--shadow-control);
+  font-weight: 700;
+  box-shadow: 2px 2px 0px var(--shadow-color);
 }
+
 .payroll-detail {
   max-height: min(78dvh, 720px);
   overflow-y: auto;
 }
+
 .payroll-detail h2 {
   margin: 0 0 16px;
   font-size: 1.15rem;
   overflow-wrap: anywhere;
 }
+
 .payroll-detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
+
 .payroll-detail-grid > div {
   display: grid;
   gap: 4px;
   min-width: 0;
   padding: 11px;
-  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 5px;
   background: var(--field);
-  box-shadow: var(--shadow-active);
+  box-shadow: 3px 3px 0px var(--shadow-color);
 }
+
 .payroll-detail-grid span {
   color: var(--t2);
   font-size: 0.76rem;
 }
+
 .payroll-detail-grid b {
   overflow-wrap: anywhere;
   font-size: 0.92rem;
 }
+
 .payroll-detail > .btn {
   width: 100%;
+  max-width: none;
   margin: 0;
 }
+
 @media (max-width: 640px) {
   .payroll [data-col="number"],
   .payroll [data-col="shift"],
@@ -1211,38 +1721,48 @@ dialog .btns {
   .payroll [data-col="excess"] {
     display: none;
   }
+
   .payroll [data-col="name"] {
     width: auto;
     text-align: left;
   }
+
   .payroll [data-col="total"] {
     width: 28%;
   }
+
   .payroll [data-col="details"] {
     display: table-cell;
     width: 22%;
   }
+
   .payroll thead [data-col="details"] {
     font-size: 0;
   }
+
   .payroll:not(.has-actions) [data-col="name"] {
     width: 50%;
   }
+
   .payroll:not(.has-actions) [data-col="total"] {
     width: 28%;
   }
+
   .payroll:not(.has-actions) [data-col="details"] {
     width: 22%;
   }
+
   .payroll-detail-btn {
     min-height: 34px;
     padding: 5px 7px;
     font-size: 0.68rem;
   }
+
   .payroll-detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+
   .payroll [data-col="actions"] .btn {
     margin: 2px;
     padding: 5px 7px;
@@ -1264,10 +1784,12 @@ dialog .btns {
     --shadow-active: none;
     --focus: none;
   }
+
   input,
   select {
     color: FieldText;
   }
+
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
@@ -1276,72 +1798,92 @@ dialog .btns {
     outline-offset: 2px;
   }
 }
+
 .mov-heading {
   display: flex;
   cursor: pointer;
   list-style: none;
   align-items: center;
 }
+
 .mov-heading::-webkit-details-marker {
   display: none;
 }
+
 .mov-heading::after {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   flex: none;
   margin: 0 4px 4px 12px;
-  border-right: 2px solid var(--t2);
-  border-bottom: 2px solid var(--t2);
+  border-right: 2px solid var(--tx);
+  border-bottom: 2px solid var(--tx);
   content: "";
   transform: rotate(45deg);
   transition: transform 0.16s;
 }
+
 .mov[open] > .mov-heading::after {
   margin-bottom: 0;
   transform: rotate(225deg);
 }
+
 .mov-heading:focus-visible {
   outline: none;
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: var(--focus);
 }
+
 @media (max-width: 640px) {
   .payroll tbody tr:not(.payroll-section) td {
     padding: 10px 2.5px;
   }
+
   .payroll thead th {
     padding: 8px 6px;
   }
 }
+
 button {
   -webkit-tap-highlight-color: transparent;
 }
+
 .payroll tbody tr.payroll-paid {
-  background: color-mix(in srgb, var(--ac) 12%, var(--pn));
+  background: color-mix(in srgb, var(--paid) 34%, var(--pn));
 }
+
+.payroll tbody tr.payroll-paid [data-col="total"] b {
+  background: var(--paid);
+  color: var(--on);
+}
+
 .payroll .paid-tag {
-  background: var(--ac);
+  background: var(--paid);
   color: var(--on);
 }
 
 .week-arrow {
   display: grid;
-  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
+  place-items: center;
 }
+
 .week-arrow span {
   display: block;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid currentColor;
-  border-right: 2px solid currentColor;
-  font-size: 0;
-  line-height: 0;
-  transform: rotate(45deg);
+  color: currentColor;
+  font-family: "Material Symbols Rounded";
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 24px;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
 }
-#wkprev span {
-  transform: rotate(-135deg);
-}
+
 .week-today {
   display: grid;
   place-items: center;
@@ -1353,70 +1895,108 @@ button {
 .history-page .history-filters {
   align-items: stretch;
 }
+
 .history-page .history-filters > * {
   min-width: 0;
 }
+
 .history-page .payroll-mobile-actions {
   display: none;
   background: transparent !important;
   box-shadow: none !important;
 }
+
 thead th {
   text-align: center;
 }
+
 .payroll thead th {
   text-align: center !important;
 }
+
 table tbody td {
   text-align: center !important;
 }
+
 .payroll tbody tr:not(.payroll-section) {
   background: transparent;
   box-shadow: none;
-  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 18%));
+  filter: drop-shadow(3px 3px 0px #171717);
 }
+
 .payroll tbody tr:not(.payroll-section) td {
   background: var(--pn);
 }
+
+.payroll-detail-grid > div.is-positive {
+  border-color: color-mix(in srgb, #4ADE80 58%, var(--border-color));
+}
+
+.payroll-detail-grid > div.is-positive b {
+  color: #4ADE80;
+}
+
+.payroll-detail-grid > div.is-negative {
+  border-color: color-mix(in srgb, #F87171 58%, var(--border-color));
+}
+
+.payroll-detail-grid > div.is-negative b {
+  color: #F87171;
+}
+
 .payroll tbody tr:not(.payroll-section):hover td {
   background: var(--field);
 }
+
 .payroll tbody tr.payroll-paid td {
-  background: color-mix(in srgb, var(--ac) 12%, var(--pn));
+  background: color-mix(in srgb, var(--paid) 34%, var(--pn));
 }
+
+.payroll tbody tr.payroll-paid:hover td {
+  background: color-mix(in srgb, var(--paid) 44%, var(--pn));
+}
+
 .payroll tbody tr:not(.payroll-section) td {
   transition: background-color 80ms ease-out;
 }
+
 @media (max-width: 640px) {
   .payroll thead th[data-col="name"] {
-    border-radius: 10px 0 0 10px !important;
+    border-radius: 5px 0 0 5px !important;
   }
+
   .payroll thead th[data-col="total"]:last-of-type,
   .payroll thead th[data-col="details"] {
-    border-radius: 0 10px 10px 0 !important;
+    border-radius: 0 5px 5px 0 !important;
   }
+
   .payroll tbody tr:not(.payroll-section) td[data-col="name"] {
-    border-radius: 10px 0 0 10px !important;
+    border-radius: 5px 0 0 5px !important;
     background: var(--pn);
   }
+
   .payroll tbody tr:not(.payroll-section) td[data-col="details"] {
-    border-radius: 0 10px 10px 0 !important;
+    border-radius: 0 5px 5px 0 !important;
     background: var(--pn);
   }
+
   .payroll tbody tr.payroll-paid td[data-col="name"],
   .payroll tbody tr.payroll-paid td[data-col="details"] {
-    background: color-mix(in srgb, var(--ac) 12%, var(--pn));
+    background: color-mix(in srgb, var(--paid) 34%, var(--pn));
   }
 }
+
 @media (min-width: 641px) and (max-width: 1100px) {
   .history-page .payroll.has-actions {
     overflow-x: hidden;
   }
+
   .history-page .payroll.has-actions table {
     min-width: 0;
     width: 100%;
     table-layout: fixed;
   }
+
   .history-page .payroll.has-actions [data-col="number"],
   .history-page .payroll.has-actions [data-col="shift"],
   .history-page .payroll.has-actions [data-col="base"],
@@ -1430,21 +2010,26 @@ table tbody td {
   .history-page .payroll.has-actions [data-col="excess"] {
     display: none;
   }
+
   .history-page .payroll.has-actions [data-col="name"] {
     width: 34%;
     white-space: normal;
     text-align: left;
   }
+
   .history-page .payroll.has-actions [data-col="total"] {
     width: 18%;
   }
+
   .history-page .payroll.has-actions [data-col="details"] {
     display: table-cell;
     width: 16%;
   }
+
   .history-page .payroll.has-actions [data-col="actions"] {
     width: 32%;
   }
+
   .history-page .payroll.has-actions [data-col="actions"] .btn {
     min-width: 0;
     margin: 2px;
@@ -1452,53 +2037,66 @@ table tbody td {
     font-size: 0.72rem;
   }
 }
+
 @media (max-width: 640px) {
   .history-page .history-filters {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
+
   .history-page .history-filters > * {
     width: 100%;
     min-width: 0;
   }
+
   .history-page .payroll.has-actions {
     overflow-x: hidden;
   }
+
   .history-page .payroll.has-actions table {
     min-width: 0;
     width: 100%;
     table-layout: fixed;
     border-spacing: 0 6px;
   }
+
   .history-page .payroll.has-actions [data-col="name"] {
     width: 50%;
     text-align: left;
   }
+
   .history-page .payroll.has-actions [data-col="total"] {
     width: 28%;
   }
+
   .history-page .payroll.has-actions [data-col="details"] {
     display: table-cell;
     width: 22%;
   }
+
   .history-page .payroll.has-actions thead [data-col="details"] {
     font-size: 0;
   }
+
   .history-page .payroll.has-actions [data-col="actions"] {
     display: none !important;
   }
+
   .history-page .payroll-mobile-actions {
     display: table-row !important;
   }
+
   .history-page .payroll-mobile-actions > td {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     width: 100%;
     padding: 0 4px 12px !important;
-    border-radius: 0 0 12px 12px !important;
+    border: 0 !important;
+    background: transparent !important;
   }
+
   .history-page .payroll-mobile-actions > td > button {
     flex: 1 1 76px;
     width: auto;
@@ -1509,59 +2107,72 @@ table tbody td {
     font-size: 0.72rem;
     white-space: nowrap;
   }
+
   .history-page
     .payroll.has-actions
     tbody
     tr:not(.payroll-section)
     td:first-child {
-    border-radius: 10px 0 0 10px;
+    border-radius: 5px 0 0 5px;
   }
+
   .history-page
     .payroll.has-actions
     tbody
     tr:not(.payroll-section)
     td:last-child {
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 5px 5px 0;
   }
 }
+
 @media (max-width: 640px) {
   .payroll-page .payroll.has-actions {
     overflow-x: hidden;
   }
+
   .payroll-page .payroll.has-actions table {
     min-width: 0;
     width: 100%;
     table-layout: fixed;
     border-spacing: 0 6px;
   }
+
   .payroll-page .payroll.has-actions [data-col="name"] {
     width: 50%;
     text-align: left;
   }
+
   .payroll-page .payroll.has-actions [data-col="total"] {
     width: 28%;
   }
+
   .payroll-page .payroll.has-actions [data-col="details"] {
     display: table-cell;
     width: 22%;
   }
+
   .payroll-page .payroll.has-actions thead [data-col="details"] {
     font-size: 0;
   }
+
   .payroll-page .payroll.has-actions [data-col="actions"] {
     display: none !important;
   }
+
   .payroll-page .payroll-mobile-actions {
     display: table-row !important;
   }
+
   .payroll-page .payroll-mobile-actions > td {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     width: 100%;
     padding: 0 4px 12px !important;
-    border-radius: 0 0 12px 12px !important;
+    border: 0 !important;
+    background: transparent !important;
   }
+
   .payroll-page .payroll-mobile-actions > td > button {
     flex: 1 1 76px;
     width: auto;
@@ -1572,49 +2183,59 @@ table tbody td {
     font-size: 0.72rem;
     white-space: nowrap;
   }
+
   .payroll-page
     .payroll.has-actions
     tbody
     tr:not(.payroll-section)
     td:first-child {
-    border-radius: 10px 0 0 10px;
+    border-radius: 5px 0 0 5px;
   }
+
   .payroll-page
     .payroll.has-actions
     tbody
     tr:not(.payroll-section)
     td:last-child {
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 5px 5px 0;
   }
 }
+
 @media (max-width: 640px) {
   .payroll-page .payroll.has-actions [data-col="name"] {
     width: 42%;
   }
+
   .payroll-page .payroll.has-actions [data-col="total"] {
     width: 26%;
   }
+
   .payroll-page .payroll.has-actions [data-col="details"] {
     width: 32%;
   }
+
   .payroll-page .payroll.has-actions thead th {
     text-align: center;
   }
+
   .payroll-page .payroll.has-actions td[data-col="name"] {
     text-align: left;
   }
+
   .payroll-page .payroll-row-actions {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 12px;
   }
+
   .payroll-page .payroll-detail-btn {
     min-width: 0;
     min-height: 38px;
     padding: 5px 7px;
     font-size: 0.64rem;
   }
+
   .payroll-page .payroll-pay-inline {
     min-width: 0;
     min-height: 38px;
@@ -1627,13 +2248,14 @@ table tbody td {
 
 @media (min-width: 641px) {
   .payroll-page .payroll thead th[data-col="total"] {
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 5px 5px 0;
   }
+
   .payroll-page
     .payroll
     tbody
     tr:not(.payroll-section)
     td[data-col="total"] {
-    border-radius: 0 14px 14px 0;
+    border-radius: 0 5px 5px 0;
   }
 }

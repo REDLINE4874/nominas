@@ -19,12 +19,18 @@
     <meta name="apple-mobile-web-app-title" content="Nóminas" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
     <link rel="icon" href="assets/icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,0,0&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
     <div id="app" hidden>
       <aside>
-        <b class="logo">Nóminas</b>
+        <b class="logo"><img class="brand-logo" src="assets/icons/talent.svg" alt="Talent" /></b>
         <nav>
           <button data-v="dashboard">Inicio</button
           ><button data-v="nomina">N&oacute;mina</button
@@ -34,6 +40,7 @@
         </nav>
       </aside>
       <header>
+        <img class="brand-logo app-mobile-logo" src="assets/icons/talent.svg" alt="Talent" />
         <span id="net"></span><button class="btn" id="logout">Salir</button>
       </header>
       <main id="main"></main>

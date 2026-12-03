@@ -94,16 +94,20 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-payroll-detail]");
   if (!button) return;
   const fields = [
-    ["Tipo", button.dataset.type === "ADMIN" ? "Administrativo" : "Ejecutivo"],
-    ...(button.dataset.scheme ? [["Esquema", button.dataset.scheme]] : []),
-    ...(button.dataset.shift ? [["Turno", button.dataset.shift]] : []),
-    ["Sueldo base", button.dataset.base], ["Bonos", button.dataset.bonus],
-    ["Faltas", button.dataset.absence], ["Retardos", button.dataset.tardy],
-    ["Ventas", button.dataset.sales], ["Bracket", button.dataset.rate],
-    ["Comisión", button.dataset.commission], ["Descuento", button.dataset.discount],
-    ["Exceso de descuento", button.dataset.excess],
+    ["Tipo", button.dataset.type === "ADMIN" ? "Administrativo" : "Ejecutivo", ""],
+    ...(button.dataset.scheme ? [["Esquema", button.dataset.scheme, ""]] : []),
+    ...(button.dataset.shift ? [["Turno", button.dataset.shift, ""]] : []),
+    ["Sueldo base", button.dataset.base, "is-positive"],
+    ["Bonos", button.dataset.bonus, "is-positive"],
+    ["Faltas", button.dataset.absence, "is-negative"],
+    ["Retardos", button.dataset.tardy, "is-negative"],
+    ["Ventas", button.dataset.sales, "is-positive"],
+    ["Bracket", button.dataset.rate, ""],
+    ["Comisión", button.dataset.commission, "is-positive"],
+    ["Descuento", button.dataset.discount, "is-negative"],
+    ["Exceso de descuento", button.dataset.excess, "is-negative"],
   ];
-  $("#dlg").innerHTML = `<section class="payroll-detail"><h2>Detalle de ${esc(button.dataset.name)}</h2><div class="payroll-detail-grid">${fields.map(([label, value]) => `<div><span>${label}</span><b>${esc(value)}</b></div>`).join("")}</div><button type="button" class="btn pri" id="closePayrollDetail">Cerrar</button></section>`;
+  $("#dlg").innerHTML = `<section class="payroll-detail"><h2>Detalle de ${esc(button.dataset.name)}</h2><div class="payroll-detail-grid">${fields.map(([label, value, status]) => `<div class="${status}"><span>${label}</span><b>${esc(value)}</b></div>`).join("")}</div><button type="button" class="btn pri" id="closePayrollDetail">Cerrar</button></section>`;
   $("#closePayrollDetail").onclick = () => $("#dlg").close();
   $("#dlg").showModal();
 });

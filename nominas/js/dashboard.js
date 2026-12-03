@@ -4,22 +4,29 @@ V.dashboard = async () => {
     a = sum(rows, "ADMIN");
   const ne = act ? act.ej : rows.filter((r) => r.tipo === "EJECUTIVO").length,
     na = act ? act.ad : rows.filter((r) => r.tipo === "ADMIN").length;
+  const renderGroup = (title, kind, metrics) =>
+    `<section class="dashboard-section dashboard-section--${kind}"><h2>${title}</h2><div class="dashboard-grid">${metrics
+      .map(
+        ([label, value, featured = false]) =>
+          `<article class="card stat dashboard-stat${featured ? " dashboard-stat--featured" : ""}"><span>${label}</span><b>${value}</b></article>`,
+      )
+      .join("")}</div></section>`;
   $("#main").innerHTML =
     weekBar() +
-    `${nom ? '<p class="muted">Nómina generada</p>' : ""}<div class="grid">${[
-      ["Ejecutivos" + (act ? " activos" : " en nómina"), ne],
-      ["Administrativos" + (act ? " activos" : " en nómina"), na],
-      ["Ventas ejecutivos", e.v],
-      ["Ventas administrativos", a.v],
-      ["Total ventas", e.v + a.v],
-      ["Nómina ejecutivos", mxn(e.p)],
-      ["Nómina administrativos", mxn(a.p)],
-      ["Total nómina", mxn(e.p + a.p)],
-    ]
-      .map(
-        ([k, v]) =>
-          `<div class="card stat"><span class="muted">${k}</span><b>${v}</b></div>`,
-      )
-      .join("")}</div>`;
+    `${nom ? '<p class="muted">N\u00f3mina generada</p>' : ""}` +
+    renderGroup(act ? "Personal activo" : "Personal en n\u00f3mina", "people", [
+      ["Ejecutivos", ne],
+      ["Administrativos", na],
+    ]) +
+    renderGroup("Ventas de la semana", "sales", [
+      ["Ventas de ejecutivos", e.v],
+      ["Ventas administrativas", a.v],
+      ["Ventas totales", e.v + a.v, true],
+    ]) +
+    renderGroup("N\u00f3mina de la semana", "payroll", [
+      ["Pago a ejecutivos", mxn(e.p)],
+      ["Pago a administrativos", mxn(a.p)],
+      ["Total de n\u00f3mina", mxn(e.p + a.p), true],
+    ]);
   bindWeek();
 };
