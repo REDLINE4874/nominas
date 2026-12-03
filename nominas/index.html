@@ -26,23 +26,28 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/asistencia.css" />
   </head>
   <body>
     <div id="app" hidden>
       <aside>
-        <b class="logo"><img class="brand-logo" src="assets/icons/talent.svg" alt="Talent" /></b>
+        <div class="sidebar-head">
+          <b class="logo"><img class="brand-logo" src="assets/icons/talent.svg" alt="Talent" /></b>
+          <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="Compactar barra lateral" aria-expanded="true" title="Compactar barra lateral"><span class="material-symbols-rounded" aria-hidden="true">left_panel_close</span></button>
+        </div>
         <nav>
-          <button data-v="dashboard">Inicio</button
-          ><button data-v="nomina">N&oacute;mina</button
-          ><button data-v="movimientos">Capturar n&oacute;mina</button
-          ><button data-v="personal">Personal</button
-          ><button data-v="historial">Historial</button>
+          <button data-v="dashboard" aria-label="Inicio" title="Inicio" data-tooltip="Inicio"><span class="material-symbols-rounded nav-icon" aria-hidden="true">home</span><span class="nav-label">Inicio</span></button>
+          <button data-v="nomina" aria-label="Nomina" title="Nomina" data-tooltip="Nomina"><span class="material-symbols-rounded nav-icon" aria-hidden="true">payments</span><span class="nav-label">N&oacute;mina</span></button>
+          <button data-v="movimientos" aria-label="Capturar nomina" title="Capturar nomina" data-tooltip="Capturar nomina"><span class="material-symbols-rounded nav-icon" aria-hidden="true">edit_note</span><span class="nav-label">Capturar n&oacute;mina</span></button>
+          <button data-v="personal" aria-label="Personal" title="Personal" data-tooltip="Personal"><span class="material-symbols-rounded nav-icon" aria-hidden="true">groups</span><span class="nav-label">Personal</span></button>
+          <button data-v="historial" aria-label="Historial" title="Historial" data-tooltip="Historial"><span class="material-symbols-rounded nav-icon" aria-hidden="true">history</span><span class="nav-label">Historial</span></button>
+          <button data-v="asistencia" aria-label="Asistencia" title="Asistencia" data-tooltip="Asistencia"><span class="material-symbols-rounded nav-icon" aria-hidden="true">fact_check</span><span class="nav-label">Asistencia</span></button>
         </nav>
+        <div class="nav-actions">
+          <span id="net"></span>
+          <button class="btn" id="logout">Salir</button>
+        </div>
       </aside>
-      <header>
-        <img class="brand-logo app-mobile-logo" src="assets/icons/talent.svg" alt="Talent" />
-        <span id="net"></span><button class="btn" id="logout">Salir</button>
-      </header>
       <main id="main"></main>
     </div>
     <dialog id="dlg"></dialog>
@@ -59,6 +64,7 @@
     <script src="js/nominas.js"></script>
     <script src="js/historial.js"></script>
     <script src="js/ajustes.js"></script>
+    <script src="js/asistencia.js?v=96"></script>
     <script src="js/app.js"></script>
     <script src="js/auth.js"></script>
   </body>

@@ -1,0 +1,214 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
+
+const root = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+const today = new Date();
+today.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+const week = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+const previousDate = new Date(today);
+previousDate.setDate(previousDate.getDate() - 7);
+const previousWeek = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}-${String(previousDate.getDate()).padStart(2, "0")}`;
+const lateHireDate = new Date(today);
+lateHireDate.setDate(lateHireDate.getDate() + 14);
+const lateHire = `${lateHireDate.getFullYear()}-${String(lateHireDate.getMonth() + 1).padStart(2, "0")}-${String(lateHireDate.getDate()).padStart(2, "0")}`;
+const periodId = "period-1";
+let delayNextPeriod = false;
+let releaseDelayedPeriod;
+const data = {
+  ejecutivos: [
+    { id: "e1", nombre: "Ana", created_at: "2025-01-01", activo: true },
+    { id: "e2", nombre: "Beto", created_at: "2025-01-01", activo: true },
+  ],
+  administrativos: [
+    { id: "a1", nombre: "Luis Daniel", usuario: "Agente01_TGT", rfc: "DERL960328", salario_base: 0, created_at: lateHire, activo: true },
+    { id: "a2", nombre: "Nuevo administrativo", created_at: lateHire, activo: true },
+  ],
+  personal_archivado: [],
+  asistencia_semanas: [{ inicio: previousWeek, meta: 30 }, { inicio: week, meta: 30 }],
+  asistencia_registros: [{
+    semana_inicio: week,
+    tipo: "EJECUTIVO",
+    empleado_id: "e1",
+    nombre: "Ana",
+    equipo: "EJECUTIVOS",
+    dias: [{ a: "F" }, { a: "F", j: true, r: 1 }],
+  }, {
+    semana_inicio: week,
+    tipo: "ADMIN",
+    empleado_id: "a1",
+    nombre: "Luis Daniel",
+    usuario: "Agente01_TGT",
+    rfc: "DERL960328",
+    equipo: "ADMINISTRATIVOS",
+    dias: Array.from({ length: 6 }, () => ({ a: "", u: "", p: "", j: false, r: 0 })),
+  }],
+  mov_ejecutivos: [
+    { ejecutivo_id: "e1", ventas: 6, bonos: 100, faltas: 7, retardos: 8 },
+    { ejecutivo_id: "e2", ventas: 5, bonos: 50, faltas: 2, retardos: 3 },
+  ],
+  mov_administrativos: [],
+  nominas: [],
+};
+const calls = [];
+const query = (table) => {
+  let single = false;
+  const builder = {
+    select: () => builder,
+    eq: () => builder,
+    order: () => builder,
+    upsert: (rows) => { calls.push({ type: "upsert", table, rows }); return builder; },
+    maybeSingle: () => { single = true; return builder; },
+    then: (resolve, reject) => Promise.resolve({
+      data: single ? (data[table]?.[0] ?? null) : (data[table] ?? []),
+      error: null,
+    }).then(resolve, reject),
+  };
+  return builder;
+};
+const dom = new JSDOM(fs.readFileSync(path.join(root, "index.html"), "utf8")
+  .replace(/<script[^>]*src[^>]*><\/script>/g, ""), {
+    runScripts: "outside-only",
+    url: "http://localhost/index.html",
+    pretendToBeVisual: true,
+  });
+const { window } = dom;
+window.supabase = {
+  createClient: () => ({
+    from: query,
+    rpc: async (name) => {
+      if (name === "get_periodo" && delayNextPeriod) {
+        delayNextPeriod = false;
+        await new Promise((resolve) => { releaseDelayedPeriod = resolve; });
+      }
+      return { data: name === "get_periodo" ? periodId : null, error: null };
+    },
+  }),
+};
+window.CFG = { SUPABASE_URL: "http://local", SUPABASE_ANON_KEY: "test" };
+const scripts = ["calculations", "supabase", "utils", "periodo"].map((name) =>
+  fs.readFileSync(path.join(root, "js", `${name}.js`), "utf8")
+    .replace(/^if\(typeof module.*$/m, ""));
+scripts.push(`
+  const setPid = async () => { S.pid = await q(sb.rpc("get_periodo", { p_fecha: S.week })); };
+  const weekBar = () => '<div class="card week-picker"></div>';
+  const bindWeek = () => {};
+  const go = async () => {};
+`);
+for (const name of ["movimientos", "asistencia"]) {
+  scripts.push(fs.readFileSync(path.join(root, "js", `${name}.js`), "utf8"));
+}
+scripts.push("window.testViews = V;");
+window.eval(scripts.join("\n"));
+const $ = (selector) => window.document.querySelector(selector);
+const wait = () => new Promise((resolve) => window.setTimeout(resolve, 0));
+
+await window.testViews.movimientos();
+const movementCard = $('.mov[data-t="e"]');
+assert.equal(movementCard.querySelector('[data-k="Faltas"]'), null);
+assert.equal(movementCard.querySelector('[data-k="Retardos"]'), null);
+assert.match($("#main").textContent, /faltas sin justificar y retardos de ejecutivos llegan desde Asistencia/);
+movementCard.querySelector('[data-k="Bonos"]').value = "-1";
+$("#save-all").click();
+await wait();
+assert.match($("#toast").textContent, /importe no negativo/);
+assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_ejecutivos"), false);
+movementCard.querySelector('[data-k="Bonos"]').value = "125.5";
+$("#save-all").click();
+await wait();
+const manualRows = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos").rows;
+assert.deepEqual(JSON.parse(JSON.stringify(manualRows.map(({ faltas, retardos }) => ({ faltas, retardos })))), [
+  { faltas: 7, retardos: 8 },
+  { faltas: 2, retardos: 3 },
+]);
+
+await window.testViews.asistencia();
+await wait();
+assert.equal($(".incidence-card details").open, true);
+assert($(".attendance-table-card").compareDocumentPosition($(".incidence-card")) & window.Node.DOCUMENT_POSITION_FOLLOWING);
+const incidenceExecutive = $("#incidence-executive");
+assert.deepEqual([...incidenceExecutive.options].map((option) => option.textContent), ["Ana", "Beto"]);
+assert($('tr[data-e="1"] td.s3[title="Luis Daniel"]'));
+assert.equal($('tr[data-e="1"] td.s2').textContent, "Agente01_TGT");
+assert.equal($('tr[data-e="1"] td.s3[title="Nuevo administrativo"]'), null);
+const anaRow = $('[data-incidence-row]');
+assert.equal(anaRow.hidden, false);
+assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
+assert.deepEqual(
+  [...$(".attendance-cell .dropdown-menu").querySelectorAll("[role='option']")].map((option) => option.textContent.trim()),
+  ["Sin captura", "Asistió", "Falta", "Festivo"],
+);
+const totals = () => [...anaRow.querySelectorAll("[data-incidence-total]")].map((cell) => Number(cell.textContent));
+assert.deepEqual(totals(), [1, 1, 1]);
+const justifiedDay = anaRow.querySelector('[data-incidence="justificada"][data-d="1"]');
+assert.equal(justifiedDay.checked, true);
+const attendanceDay = $('tr[data-e="0"][data-a="0"] [data-f="a"][data-d="1"]');
+attendanceDay.value = "A";
+attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(justifiedDay.disabled, true);
+attendanceDay.value = "F";
+attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(justifiedDay.checked, false);
+assert.equal(justifiedDay.disabled, false);
+justifiedDay.checked = true;
+justifiedDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.deepEqual(totals(), [1, 1, 1]);
+
+incidenceExecutive.value = "e2";
+incidenceExecutive.dispatchEvent(new window.Event("change", { bubbles: true }));
+const betoRow = $('[data-incidence-executive="e2"]');
+assert.equal(anaRow.hidden, true);
+assert.equal(betoRow.hidden, false);
+assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
+const betoRetardos = $('[data-incidence="retardos"][data-ie="0"][data-ia="1"][data-d="0"]');
+betoRetardos.value = "-1";
+betoRetardos.dispatchEvent(new window.Event("input", { bubbles: true }));
+$("#seguimiento [data-act='guardar']").click();
+await wait();
+assert.equal(betoRetardos.getAttribute("aria-invalid"), "true");
+assert.equal($(".incidence-card details").open, true);
+assert.equal(calls.some((call) => call.type === "upsert" && call.table === "asistencia_registros"), false);
+betoRetardos.value = "2";
+betoRetardos.dispatchEvent(new window.Event("input", { bubbles: true }));
+const betoAttendanceDay = $('tr[data-e="0"][data-a="1"] [data-f="a"][data-d="0"]');
+betoAttendanceDay.value = "F";
+betoAttendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+const betoJustified = $('[data-incidence="justificada"][data-ie="0"][data-ia="1"][data-d="0"]');
+assert.equal(betoJustified.disabled, false);
+betoJustified.checked = true;
+betoJustified.dispatchEvent(new window.Event("change", { bubbles: true }));
+$("#seguimiento [data-act='guardar']").click();
+await wait();
+const attendanceWrite = calls.find((call) => call.type === "upsert" && call.table === "asistencia_registros");
+assert.equal(attendanceWrite.rows[0].dias[1].j, true);
+assert.equal(attendanceWrite.rows[0].dias[1].r, 1);
+const betoAttendanceWrite = attendanceWrite.rows.find((row) => row.empleado_id === "e2");
+assert.equal(betoAttendanceWrite.dias[0].j, true);
+assert.equal(betoAttendanceWrite.dias[0].r, 2);
+assert.match($("#seguimiento [data-act='guardar']").textContent, /Guardar asistencia e incidencias/);
+assert.match($("#est").textContent, /Asistencia, incidencias y retardos guardados/);
+
+$("#seguimiento [data-act='nomina']").click();
+await wait();
+const payrollRows = calls.filter((call) => call.type === "upsert" && call.table === "mov_ejecutivos").slice(-1)[0].rows;
+assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, faltas, retardos }) => ({ ejecutivo_id, faltas, retardos })))), [
+  { ejecutivo_id: "e1", faltas: 1, retardos: 1 },
+  { ejecutivo_id: "e2", faltas: 0, retardos: 2 },
+]);
+
+const attendanceWritesBeforeRace = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
+delayNextPeriod = true;
+$("#seguimiento [data-act='guardar']").click();
+await wait();
+assert.equal(typeof releaseDelayedPeriod, "function");
+$("#sem").value = previousWeek;
+$("#sem").dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal($("#sem").value, previousWeek);
+releaseDelayedPeriod();
+for (let i = 0; i < 5; i++) await wait();
+const raceWrite = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros")[attendanceWritesBeforeRace];
+assert(raceWrite.rows.length > 0);
+assert(raceWrite.rows.every((row) => row.semana_inicio === week));
+console.log("Incidencias OK");

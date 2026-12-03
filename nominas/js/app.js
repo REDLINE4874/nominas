@@ -1,8 +1,27 @@
+const sidebarToggle = document.querySelector("#sidebar-toggle");
+const setSidebarCompact = (compact) => {
+  document.querySelector("#app").classList.toggle("sidebar-compact", compact);
+  sidebarToggle?.setAttribute("aria-expanded", String(!compact));
+  sidebarToggle?.setAttribute("aria-label", compact ? "Expandir barra lateral" : "Compactar barra lateral");
+  sidebarToggle?.setAttribute("title", compact ? "Expandir barra lateral" : "Compactar barra lateral");
+  const icon = sidebarToggle?.querySelector(".material-symbols-rounded");
+  if (icon) icon.textContent = compact ? "left_panel_open" : "left_panel_close";
+};
+// La navegación ahora ocupa la barra superior; no se conserva el modo compacto lateral.
+setSidebarCompact(false);
+localStorage.setItem("sidebar-compact", "false");
+sidebarToggle?.addEventListener("click", () => {
+  const compact = !document.querySelector("#app").classList.contains("sidebar-compact");
+  setSidebarCompact(compact);
+  localStorage.setItem("sidebar-compact", String(compact));
+});
 document
   .querySelectorAll("[data-v]")
   .forEach((b) => (b.onclick = () => go(b.dataset.v)));
 const go = run(async (v) => {
   S.view = v;
+  $("#app").classList.toggle("attendance-app", v === "asistencia");
+  $("#main").classList.toggle("attendance-page", v === "asistencia");
   $("#main").classList.toggle("capture-page", v === "movimientos");
   $("#main").classList.toggle("payroll-page", v === "nomina");
   $("#main").classList.toggle("history-page", v === "historial");
@@ -39,5 +58,7 @@ const bindWeek = () => {
 const setPid = async () => {
   S.pid = await q(sb.rpc("get_periodo", { p_fecha: S.week }));
 };
-if ("serviceWorker" in navigator)
-  navigator.serviceWorker.register("service-worker.js");
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => location.reload());
+  navigator.serviceWorker.register("service-worker.js").then((registration) => registration.update());
+}

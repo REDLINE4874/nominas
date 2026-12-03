@@ -1,11 +1,11 @@
 -- Ejecutar completo en Supabase > SQL Editor
 create table profiles(id uuid primary key references auth.users on delete cascade, nombre text, rol text not null default 'administrador' check(rol in('administrador','operador')), created_at timestamptz default now());
-create table ejecutivos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), esquema text not null check(esquema in('BASE','COMISIONISTA')), horario text check(horario in('9-3','9-4')), activo boolean not null default true, created_at timestamptz default now(), updated_at timestamptz default now(),
+create table ejecutivos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), usuario text not null default '', rfc text not null default '', esquema text not null check(esquema in('BASE','COMISIONISTA')), horario text check(horario in('9-3','9-4')), activo boolean not null default true, created_at timestamptz default now(), updated_at timestamptz default now(),
  check((esquema='BASE' and horario is not null) or (esquema='COMISIONISTA' and horario is null)));
-create table administrativos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), activo boolean not null default true, created_at timestamptz default now(), updated_at timestamptz default now());
+create table administrativos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), usuario text not null default '', rfc text not null default '', activo boolean not null default true, salario_base numeric(12,2) not null default 0 check(salario_base>=0), created_at timestamptz default now(), updated_at timestamptz default now());
 create table periodos(id uuid primary key default gen_random_uuid(), inicio date not null unique check(extract(isodow from inicio)=1), fin date generated always as (inicio+6) stored);
 create table mov_ejecutivos(id uuid primary key default gen_random_uuid(), periodo_id uuid not null references periodos, ejecutivo_id uuid not null references ejecutivos, ventas int not null default 0 check(ventas>=0), bonos numeric(12,2) not null default 0 check(bonos>=0), faltas int not null default 0 check(faltas>=0), retardos int not null default 0 check(retardos>=0), updated_at timestamptz default now(), unique(periodo_id,ejecutivo_id));
-create table mov_administrativos(id uuid primary key default gen_random_uuid(), periodo_id uuid not null references periodos, admin_id uuid not null references administrativos, ventas int not null default 0 check(ventas>=0), salario_base numeric(12,2) not null default 0 check(salario_base>=0), updated_at timestamptz default now(), unique(periodo_id,admin_id));
+create table mov_administrativos(id uuid primary key default gen_random_uuid(), periodo_id uuid not null references periodos, admin_id uuid not null references administrativos, ventas int not null default 0 check(ventas>=0), salario_base numeric(12,2) not null default 0 check(salario_base>=0), bonos numeric(12,2) not null default 0 check(bonos>=0), updated_at timestamptz default now(), unique(periodo_id,admin_id));
 create table nominas(id uuid primary key default gen_random_uuid(), periodo_id uuid not null unique references periodos, generado_por uuid not null references auth.users, created_at timestamptz default now());
 create table nomina_detalle(id uuid primary key default gen_random_uuid(), nomina_id uuid not null references nominas on delete cascade, tipo text not null check(tipo in('EJECUTIVO','ADMIN')), empleado_id uuid not null, nombre text not null, esquema text, horario text, salario_base numeric(12,2) not null, ventas int not null, tarifa numeric(12,2) not null, comision numeric(12,2) not null, bonos numeric(12,2) not null default 0, faltas int not null default 0, retardos int not null default 0, descuentos numeric(12,2) not null default 0, excedente_descuento numeric(12,2) not null default 0, pago_final numeric(12,2) not null, corregido boolean not null default false, pagado boolean not null default false);
 create table nomina_auditoria(id uuid primary key default gen_random_uuid(), detalle_id uuid not null references nomina_detalle, usuario uuid not null, motivo text not null check(length(trim(motivo))>0), anterior jsonb not null, nuevo jsonb not null, created_at timestamptz default now());
@@ -48,10 +48,10 @@ declare n uuid; faltan int; begin
  if not exists(select 1 from mov_ejecutivos where periodo_id=p_periodo) and not exists(select 1 from mov_administrativos where periodo_id=p_periodo) then raise exception 'No hay movimientos'; end if;
  insert into nominas(periodo_id,generado_por) values(p_periodo,auth.uid()) returning id into n;
  insert into nomina_detalle(nomina_id,tipo,empleado_id,nombre,esquema,horario,salario_base,ventas,tarifa,comision,bonos,faltas,retardos,descuentos,excedente_descuento,pago_final)
- select n,'EJECUTIVO',e.id,e.nombre,e.esquema,e.horario,c.salario,m.ventas,c.tarifa,c.comision,m.bonos,m.faltas,m.retardos,c.descuentos,c.excedente,c.pago
+ select n,'EJECUTIVO',e.id,e.nombre,e.esquema,e.horario,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.salario end,m.ventas,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.tarifa end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.comision end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else m.bonos end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else m.faltas end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else m.retardos end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.descuentos end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.excedente end,case when lower(split_part(trim(e.nombre),' ',1))='luis' then 0 else c.pago end
  from mov_ejecutivos m join ejecutivos e on e.id=m.ejecutivo_id and e.activo, lateral calc_ejecutivo(e.esquema,e.horario,m.ventas,m.bonos,m.faltas,m.retardos) c where m.periodo_id=p_periodo;
- insert into nomina_detalle(nomina_id,tipo,empleado_id,nombre,salario_base,ventas,tarifa,comision,pago_final)
- select n,'ADMIN',a.id,a.nombre,m.salario_base,m.ventas,400,m.ventas*400,m.salario_base+m.ventas*400
+ insert into nomina_detalle(nomina_id,tipo,empleado_id,nombre,salario_base,ventas,tarifa,comision,bonos,pago_final)
+ select n,'ADMIN',a.id,a.nombre,case when lower(split_part(trim(a.nombre),' ',1))='luis' then 0 else m.salario_base end,m.ventas,case when lower(split_part(trim(a.nombre),' ',1))='luis' then 0 else 400 end,case when lower(split_part(trim(a.nombre),' ',1))='luis' then 0 else m.ventas*400 end,case when lower(split_part(trim(a.nombre),' ',1))='luis' then 0 else m.bonos end,case when lower(split_part(trim(a.nombre),' ',1))='luis' then 0 else m.salario_base+m.bonos+m.ventas*400 end
  from mov_administrativos m join administrativos a on a.id=m.admin_id and a.activo where m.periodo_id=p_periodo;
  return n; end $$;
 
@@ -64,9 +64,17 @@ declare d nomina_detalle; c record; old jsonb; begin
  old:=to_jsonb(d);
  if d.tipo='EJECUTIVO' then
   select * into c from calc_ejecutivo(d.esquema,d.horario,p_ventas,p_bonos,p_faltas,p_retardos);
-  update nomina_detalle set ventas=p_ventas,bonos=p_bonos,faltas=p_faltas,retardos=p_retardos,salario_base=c.salario,tarifa=c.tarifa,comision=c.comision,descuentos=c.descuentos,excedente_descuento=c.excedente,pago_final=c.pago,corregido=true where id=p_detalle;
+  if lower(split_part(trim(d.nombre),' ',1))='luis' then
+   update nomina_detalle set ventas=p_ventas,salario_base=0,bonos=0,faltas=0,retardos=0,tarifa=0,comision=0,descuentos=0,excedente_descuento=0,pago_final=0,corregido=true where id=p_detalle;
+  else
+   update nomina_detalle set ventas=p_ventas,bonos=p_bonos,faltas=p_faltas,retardos=p_retardos,salario_base=c.salario,tarifa=c.tarifa,comision=c.comision,descuentos=c.descuentos,excedente_descuento=c.excedente,pago_final=c.pago,corregido=true where id=p_detalle;
+  end if;
  else
-  update nomina_detalle set ventas=p_ventas,salario_base=p_salario,comision=p_ventas*400,pago_final=p_salario+p_ventas*400,corregido=true where id=p_detalle;
+  if lower(split_part(trim(d.nombre),' ',1))='luis' then
+   update nomina_detalle set ventas=p_ventas,salario_base=0,bonos=0,faltas=0,retardos=0,tarifa=0,comision=0,descuentos=0,excedente_descuento=0,pago_final=0,corregido=true where id=p_detalle;
+  else
+   update nomina_detalle set ventas=p_ventas,salario_base=p_salario,bonos=p_bonos,tarifa=400,comision=p_ventas*400,pago_final=p_salario+p_bonos+p_ventas*400,corregido=true where id=p_detalle;
+  end if;
  end if;
  insert into nomina_auditoria(detalle_id,usuario,motivo,anterior,nuevo) select p_detalle,auth.uid(),p_motivo,old,to_jsonb(x) from nomina_detalle x where id=p_detalle; end $$;
 create function marcar_detalle_pagado(p_detalle uuid,p_pagado boolean) returns void language plpgsql security definer set search_path=public as $$ begin

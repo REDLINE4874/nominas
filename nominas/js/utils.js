@@ -23,16 +23,32 @@ const initDropdowns = (root = document) => {
       menu = dropdown.querySelector(".dropdown-menu");
     if (!value || !trigger || !menu || dropdown.dataset.ready) return;
     dropdown.dataset.ready = "true";
-    const close = () => { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); };
+    const setOpen = (open) => {
+      menu.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      dropdown.classList.toggle("is-open", open);
+      dropdown.closest("td")?.classList.toggle("dropdown-cell-open", open);
+    };
+    const close = () => setOpen(false);
     trigger.onclick = () => {
-      document.querySelectorAll(".dropdown-menu").forEach((other) => { if (other !== menu) other.hidden = true; });
-      menu.hidden = !menu.hidden;
-      trigger.setAttribute("aria-expanded", String(!menu.hidden));
+      document.querySelectorAll("[data-dropdown]").forEach((other) => {
+        if (other === dropdown) return;
+        const otherMenu = other.querySelector(".dropdown-menu");
+        const otherTrigger = other.querySelector(".dropdown-trigger");
+        if (otherMenu && otherTrigger) {
+          otherMenu.hidden = true;
+          otherTrigger.setAttribute("aria-expanded", "false");
+          other.classList.remove("is-open");
+          other.closest("td")?.classList.remove("dropdown-cell-open");
+        }
+      });
+      setOpen(menu.hidden);
     };
     menu.querySelectorAll("[data-value]").forEach((option) => {
       option.onclick = () => {
         value.value = option.dataset.value;
-        label.textContent = option.textContent;
+        label.textContent = option.dataset.shortLabel || option.textContent;
+        if (trigger.dataset.labelPrefix) trigger.setAttribute("aria-label", `${trigger.dataset.labelPrefix}: ${option.textContent.trim()}`);
         menu.querySelectorAll("[data-value]").forEach((item) => {
           item.classList.toggle("selected", item === option);
           item.setAttribute("aria-selected", String(item === option));
@@ -45,8 +61,7 @@ const initDropdowns = (root = document) => {
     trigger.onkeydown = (event) => {
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        menu.hidden = false;
-        trigger.setAttribute("aria-expanded", "true");
+        setOpen(true);
         menu.querySelector("[data-value]")?.focus();
       }
     };
@@ -62,7 +77,12 @@ document.addEventListener("click", (event) => {
   if (event.target.closest("[data-dropdown]")) return;
   document.querySelectorAll("[data-dropdown]").forEach((dropdown) => {
     const menu = dropdown.querySelector(".dropdown-menu"), trigger = dropdown.querySelector(".dropdown-trigger");
-    if (menu && trigger) { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); }
+    if (menu && trigger) {
+      menu.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      dropdown.classList.remove("is-open");
+      dropdown.closest("td")?.classList.remove("dropdown-cell-open");
+    }
   });
 });
 const mxn = (n) =>
@@ -91,7 +111,9 @@ const S = {
   pid: null,
   rol: null,
   authenticated: false,
-  view: "nomina",
+  view: ["dashboard", "nomina", "movimientos", "personal", "historial", "asistencia"].includes(new URLSearchParams(location.search).get("view"))
+    ? new URLSearchParams(location.search).get("view")
+    : "nomina",
 };
 const toast = (m, err) => {
   const t = $("#toast");
