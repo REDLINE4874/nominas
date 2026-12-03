@@ -25,13 +25,19 @@ async function periodData() {
     q(sb.from("personal_archivado").select("*")),
     q(sb.from("mov_ejecutivos").select("*").eq("periodo_id", S.pid)),
     q(sb.from("mov_administrativos").select("*").eq("periodo_id", S.pid)),
-    q(sb.from("asistencia_registros").select("tipo,empleado_id").eq("semana_inicio", S.week)),
+    q(sb.from("asistencia_registros").select("tipo,empleado_id,dias").eq("semana_inicio", S.week)),
   ]);
   const fin = new Date(S.week + "T00:00:00");
   fin.setDate(fin.getDate() + 6);
   const fechaFin = fmt(fin);
   const creadoAntesDeCierre = (e) => String(e.created_at).slice(0, 10) <= fechaFin;
   const registradosEnAsistencia = new Set(asistenciaSemana.map((r) => `${r.tipo}:${r.empleado_id}`));
+  const ventasPorEmpleado = new Map(
+    asistenciaSemana.map((registro) => [
+      `${registro.tipo}:${registro.empleado_id}`,
+      (registro.dias || []).reduce((total, dia) => total + (Number(dia.p) || 0), 0),
+    ]),
+  );
   const ej = [
     ...ejActivos.filter(creadoAntesDeCierre),
     ...archivados.filter((e) => e.tipo === "EJECUTIVO" && creadoAntesDeCierre(e) && e.fecha_baja >= S.week && registradosEnAsistencia.has(`EJECUTIVO:${e.id}`)),
@@ -43,7 +49,11 @@ async function periodData() {
   const rows = [];
   ej.forEach((e) => {
     const m = me.find((x) => x.ejecutivo_id === e.id);
-    const mov = m || { ventas: 0, bonos: 0, faltas: 0, retardos: 0 };
+    const ventasAsistencia = ventasPorEmpleado.get(`EJECUTIVO:${e.id}`);
+    const mov = {
+      ...(m || { ventas: 0, bonos: 0, faltas: 0, retardos: 0 }),
+      ventas: ventasAsistencia !== undefined ? ventasAsistencia : (m?.ventas ?? 0),
+    };
     const c = calcEjecutivo({ ...e, ...mov, nombre: e.nombre, bonos: +mov.bonos });
     rows.push({
       tipo: "EJECUTIVO",
@@ -64,7 +74,11 @@ async function periodData() {
   });
   ad.forEach((a) => {
     const m = ma.find((x) => x.admin_id === a.id);
-    const mov = m || { ventas: 0, salario_base: 0, bonos: 0 };
+    const ventasAsistencia = ventasPorEmpleado.get(`ADMIN:${a.id}`);
+    const mov = {
+      ...(m || { ventas: 0, salario_base: 0, bonos: 0 }),
+      ventas: ventasAsistencia !== undefined ? ventasAsistencia : (m?.ventas ?? 0),
+    };
     const c = calcAdmin({ nombre: a.nombre, ventas: +mov.ventas, salario_base: +mov.salario_base, bonos: +mov.bonos });
     rows.push({
       tipo: "ADMIN",

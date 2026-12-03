@@ -345,6 +345,15 @@
   #app.attendance-app {height:auto;min-height:100dvh;overflow:visible}
   #app.attendance-app > main#main {flex:0 0 auto;overflow:visible}
   #seguimiento {height:auto;min-height:0}
+  #seguimiento .attendance-table,
+  #seguimiento .incidence-table {font-size:.72rem}
+  #seguimiento thead th {font-size:.68rem}
+  #seguimiento td input[type=number],
+  #seguimiento td select,
+  #seguimiento .attendance-cell .dropdown-trigger {font-size:.72rem}
+  #seguimiento .incidence-state,
+  #seguimiento .incidence-retards {font-size:.68rem}
+  #seguimiento .incidence-justified {font-size:.68rem}
   #seguimiento #est {
     position:static;
     width:auto;
@@ -365,6 +374,35 @@
   #seguimiento .kp {grid-template-columns:repeat(2,minmax(0,1fr))}
   #seguimiento .kp .week-summary,
   #seguimiento .kp .goal-progress {grid-column:1/-1}
+  #seguimiento .attendance-table,
+  #seguimiento .incidence-table {font-size:.68rem}
+  #seguimiento thead th {font-size:.62rem}
+  #seguimiento th,
+  #seguimiento td {padding-inline:2px}
+  #seguimiento td input[type=number],
+  #seguimiento td select,
+  #seguimiento .attendance-cell .dropdown-trigger,
+  #seguimiento .attendance-cell .dropdown-option {font-size:.68rem}
+  #seguimiento .incidence-state,
+  #seguimiento .incidence-retards,
+  #seguimiento .incidence-justified {font-size:.64rem}
+}
+
+@media (hover:hover) {
+  #seguimiento .attendance-table tbody tr[data-a] th,
+  #seguimiento .attendance-table tbody tr[data-a] td,
+  #seguimiento .incidence-table tbody tr[data-incidence-row] th,
+  #seguimiento .incidence-table tbody tr[data-incidence-row] td {
+    transition:background-color 120ms ease-out;
+  }
+  #seguimiento .attendance-table tbody tr[data-a]:hover th,
+  #seguimiento .attendance-table tbody tr[data-a]:hover td {
+    background:color-mix(in srgb,var(--ac) 16%,var(--pn));
+  }
+  #seguimiento .incidence-table tbody tr[data-incidence-row]:hover th,
+  #seguimiento .incidence-table tbody tr[data-incidence-row]:hover td {
+    background:color-mix(in srgb,var(--ac) 16%,var(--pn));
+  }
 }
 
 @media (pointer:coarse) {
