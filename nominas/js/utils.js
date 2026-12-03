@@ -11,6 +11,26 @@ const $ = (s) => document.querySelector(s),
           "'": "&#39;",
         })[c],
     );
+const normalizarNombre = (value) =>
+  String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLocaleLowerCase("es-MX");
+const crearNombreVisible = (nombres) => {
+  const frecuenciaNombres = new Map();
+  nombres.forEach((nombre) => {
+    const first = normalizarNombre(nombre).split(/\s+/)[0];
+    if (first) frecuenciaNombres.set(first, (frecuenciaNombres.get(first) || 0) + 1);
+  });
+  return (nombre) => {
+    const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
+    const first = normalizarNombre(partes[0]);
+    return frecuenciaNombres.get(first) > 1 && partes.length > 1
+      ? `${partes[0]} ${partes[1]}`
+      : (partes[0] || "");
+  };
+};
 const dropdownMarkup = (id, options, selected = "", disabled = false) => {
   const current = options.find(([value]) => value === selected) || options[0];
   return `<div class="custom-dropdown" data-dropdown><input type="hidden" id="${id}" value="${esc(current?.[0] ?? "")}"><button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" ${disabled ? "disabled" : ""}><span class="dropdown-label">${esc(current?.[1] ?? "")}</span><span class="dropdown-caret" aria-hidden="true"></span></button><div class="dropdown-menu" role="listbox" hidden>${options.map(([value, label]) => `<button type="button" class="dropdown-option${value === current?.[0] ? " selected" : ""}" role="option" aria-selected="${value === current?.[0]}" data-value="${esc(value)}">${esc(label)}</button>`).join("")}</div></div>`;

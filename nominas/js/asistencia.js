@@ -35,10 +35,6 @@ function marcar(v) {
   estado.classList.toggle("saved", !v);
 }
 
-function normalizarNombre(value) {
-  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("es-MX");
-}
-
 function soloNomina(nombre) {
   return normalizarNombre(nombre).split(/\s+/)[0] === "alma";
 }
@@ -252,16 +248,7 @@ const fijarFiltro = (id, value) => {
 };
 
 function render() {
-  const frecuenciaNombres = new Map();
-  W.equipos.flatMap(e => e.agentes).forEach(a => {
-    const first = normalizarNombre(a.nombre).split(/\s+/)[0];
-    frecuenciaNombres.set(first, (frecuenciaNombres.get(first) || 0) + 1);
-  });
-  const nombreVisible = (nombre) => {
-    const partes = String(nombre || "").trim().split(/\s+/).filter(Boolean);
-    const first = normalizarNombre(partes[0]);
-    return frecuenciaNombres.get(first) > 1 && partes.length > 1 ? `${partes[0]} ${partes[1]}` : (partes[0] || "");
-  };
+  const nombreVisible = crearNombreVisible(W.equipos.flatMap(e => e.agentes).map(a => a.nombre));
   const ejecutivos = W.equipos.flatMap((equipo, ei) => equipo.agentes
     .map((agente, ai) => ({ agente, ei, ai }))
     .filter(({ agente }) => agente.tipo === "EJECUTIVO" && !esSoloVentas(agente.nombre)));
@@ -274,14 +261,15 @@ function render() {
       <th scope="row">${esc(nombreVisible(agente.nombre))}</th>
       ${agente.dias.map((d, i) => `
         <td><div class="incidence-day">
+          <span class="incidence-day-label" aria-hidden="true">${DIAS[i]}</span>
           <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : "Sin captura"}</span>
           <label class="incidence-justified" title="Justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span aria-hidden="true">J</span></label>
           <label class="incidence-retards"><span aria-hidden="true">R</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}" value="${esc(d.r ?? 0)}"></label>
         </div></td>`).join("")}
-      <td class="incidence-total" data-incidence-total="faltas">0</td>
-      <td class="incidence-total" data-incidence-total="justificadas">0</td>
-      <td class="incidence-total" data-incidence-total="retardos">0</td>
-      <td class="incidence-bonus"><label><span>Bonos semanales</span><input type="number" name="bonos-${esc(agente.empleado_id)}" min="0" step="0.01" inputmode="decimal" data-incidence="bonos" data-ie="${ei}" data-ia="${ai}" aria-label="Bonos de ${esc(agente.nombre)}" value="${esc(bonosEjecutivos.get(agente.empleado_id) ?? 0)}"></label></td>
+      <td class="incidence-total" data-incidence-total="faltas"><span class="incidence-total-label" aria-hidden="true">Faltas sin justificar</span><b data-incidence-value>0</b></td>
+      <td class="incidence-total" data-incidence-total="justificadas"><span class="incidence-total-label" aria-hidden="true">Faltas justificadas</span><b data-incidence-value>0</b></td>
+      <td class="incidence-total" data-incidence-total="retardos"><span class="incidence-total-label" aria-hidden="true">Retardos</span><b data-incidence-value>0</b></td>
+      <td class="incidence-bonus"><span class="incidence-total-label" aria-hidden="true">Bonos semanales</span><label><span>Bonos semanales</span><input type="number" name="bonos-${esc(agente.empleado_id)}" min="0" step="0.01" inputmode="decimal" data-incidence="bonos" data-ie="${ei}" data-ia="${ai}" aria-label="Bonos de ${esc(agente.nombre)}" value="${esc(bonosEjecutivos.get(agente.empleado_id) ?? 0)}"></label></td>
     </tr>`).join("");
   const eqs = W.equipos.map((e, ei) => `
     <tr class="grp"><td colspan="4" class="sg">${esc(e.nombre)}</td><td colspan="23"></td></tr>
@@ -307,7 +295,11 @@ function render() {
       <div class="period-select month-select"><span>Mes</span>${dropdownMarkup("filtro-mes", [["", "Todos los meses"], ...mesesAsistencia.filter(([mes]) => !filtroAnio || ALL.some(w => { const p = periodoSemana(w); return p.anio === filtroAnio && p.mes === mes; }))], filtroMes)}</div>
       <div class="week-select"><span>Semana</span>${dropdownMarkup("sem", semanasFiltradas().map(w => [w.id, rango(w.inicio)]), W.id)}</div>
       <button data-act="nuevaSem">Crear siguiente semana</button>
-      <button data-act="guardar">Guardar asistencia e incidencias</button><button class="pri" data-act="nomina">Registrar ventas e incidencias en n&oacute;mina</button><span id="est" role="status"></span>
+      <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
+        <button type="button" data-act="guardar" title="Guarda asistencia, incidencias y bonos">Guardar asistencia</button>
+        <button type="button" class="pri" data-act="nomina" title="Registra ventas e incidencias en nómina">Registrar ventas</button>
+      </div>
+      <span id="est" role="status"></span>
     </div>
   </div>
   <div class="card kp">
@@ -327,7 +319,7 @@ function render() {
       <tr class="sum" id="r2"><td colspan="4" class="sg">% DE APROBACI&Oacute;N</td>${DIAS.map(() => `<td colspan="3" class="g pc"></td>`).join("")}<td colspan="5"></td></tr>
     </tbody>
   </table></div>
-  <p class="hint">Usa el boton Crear siguiente semana para abrir el periodo posterior al mas reciente. Se cargara el personal vigente para esas fechas con dias vacios; las semanas anteriores se conservan. A = asistio, F = falto, PRE alimenta las ventas de nomina.</p></div>
+  <p class="hint">Desliza la tabla horizontalmente para ver todos los dias y columnas. Usa el boton Crear siguiente semana para abrir el periodo posterior al mas reciente. Se cargara el personal vigente para esas fechas con dias vacios; las semanas anteriores se conservan. A = asistio, F = falto, PRE alimenta las ventas de nomina.</p></div>
   <section class="card incidence-card" aria-labelledby="incidence-heading">
     <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos de ejecutivos</h2>
     <div class="incidence-general" aria-label="Contadores generales de incidencias">
@@ -337,7 +329,7 @@ function render() {
     </div>
     <details open>
       <summary class="incidence-summary"><span>${ejecutivos.length} ejecutivo(s) - Editar incidencias y bonos semanales</span></summary>
-      <p class="incidence-help">Marca F en la tabla para habilitar J (falta justificada); R indica los retardos del día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia e incidencias.</p>
+      <p class="incidence-help">Marca F en la tabla para habilitar J (falta justificada); R indica los retardos del día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
       <label class="incidence-executive-select" for="incidence-executive">Ejecutivo
         <select id="incidence-executive" name="ejecutivo" ${ejecutivos.length ? "" : "disabled"}>
           ${opcionesIncidencias || '<option value="">No hay ejecutivos disponibles</option>'}
@@ -353,7 +345,8 @@ function render() {
     </details>
   </section>`;
   const syncAttendanceColumnPositions = () => {
-    const table = $("seguimiento").querySelector("table");
+    const container = $("seguimiento");
+    const table = container?.querySelector("table");
     if (!table) return;
     let left = 0;
     ["s1", "s2", "s3", "s4"].forEach(cls => {
@@ -507,9 +500,9 @@ function actualizarIncidencias() {
   document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
     const agente = W.equipos[Number(row.dataset.ie)].agentes[Number(row.dataset.ia)];
     const resumen = resumenIncidencias(agente.dias);
-    row.querySelector('[data-incidence-total="faltas"]').textContent = resumen.faltas;
-    row.querySelector('[data-incidence-total="justificadas"]').textContent = resumen.justificadas;
-    row.querySelector('[data-incidence-total="retardos"]').textContent = resumen.retardos;
+    row.querySelector('[data-incidence-total="faltas"] [data-incidence-value]').textContent = resumen.faltas;
+    row.querySelector('[data-incidence-total="justificadas"] [data-incidence-value]').textContent = resumen.justificadas;
+    row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]').textContent = resumen.retardos;
     agente.dias.forEach((dia, index) => {
       const justificadas = row.querySelector(`[data-incidence="justificada"][data-d="${index}"]`);
       justificadas.checked = dia.a === "F" && dia.j === true;
@@ -524,6 +517,7 @@ function actualizarIncidencias() {
 function validarIncidencias() {
   const input = $("seguimiento").querySelector('[data-incidence="retardos"]:invalid, [data-incidence="bonos"]:invalid');
   if (!input) return true;
+  marcar(true);
   $("est").textContent = input.dataset.incidence === "bonos"
     ? `${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`
     : `${input.getAttribute("aria-label")} debe ser un entero no negativo.`;
@@ -602,7 +596,7 @@ document.addEventListener("click", async e => {
     const semanas = ALL.map(item => item.id === semana.id ? semana : item);
     b.disabled = true;
     const ok = await API.guardar(semanas);
-    if (!ok) { sucio = true; $("est").textContent = "No se pudo guardar la asistencia."; b.disabled = false; return; }
+    if (!ok) { marcar(true); $("est").textContent = "No se pudo guardar la asistencia."; b.disabled = false; return; }
     try {
       const guardados = await guardarAsistenciaEnBase(semana);
       if (W.id === semana.id) {
@@ -610,7 +604,7 @@ document.addEventListener("click", async e => {
         $("est").textContent = `Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`;
       }
     } catch (error) {
-      sucio = true;
+      marcar(true);
       $("est").textContent = `No se pudo guardar la asistencia: ${error.message || "error de conexión"}`;
     } finally { b.disabled = false; }
     return;

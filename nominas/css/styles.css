@@ -2490,19 +2490,34 @@ nav button {display:flex;align-items:center;gap:12px}
 #app.attendance-app > header {flex:0 0 auto}
 @media (max-width:899px) {
   #app {padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(92px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-  #app > aside {top:auto;right:50%;bottom:calc(8px + env(safe-area-inset-bottom));left:auto;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 24px),620px);height:auto;padding:4px;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);border-radius:22px;transform:translateX(50%);background:color-mix(in srgb,#292b2f 86%,transparent);box-shadow:0 10px 32px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+  #app > aside {top:auto;right:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:auto;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 24px),620px);height:auto;padding:5px;border:1px solid color-mix(in srgb,var(--tx) 16%,transparent);border-radius:25px;transform:translateX(50%);background:color-mix(in srgb,var(--pn) 74%,transparent);box-shadow:0 10px 28px rgb(0 0 0 / 26%),inset 0 1px 0 rgb(255 255 255 / 9%);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
   #app > aside .sidebar-head {display:none}
-  #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr;gap:2px;width:100%;min-height:0;overflow:visible}
-  #app > aside nav button {min-height:54px;padding:4px 1px;border-radius:12px;font-size:.6rem}
-  #app > aside nav button .nav-label {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
-  #app > aside .nav-actions {position:absolute;top:-38px;right:4px;display:flex;flex:0 0 auto;justify-content:flex-end;gap:0;margin:0;padding:0}
-  #app > aside .nav-actions #net {display:none}
-  #app > aside .nav-actions #logout {min-height:30px;padding:3px 10px;border-radius:10px;font-size:.72rem}
+  #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:1fr;gap:1px;width:100%;min-height:0;overflow:visible}
+  #app > aside nav button {min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--t2);font-size:clamp(.49rem,2.1vw,.57rem);font-weight:550;line-height:1}
+  #app > aside nav button .nav-icon {font-size:20px;color:inherit}
+  #app > aside nav button .nav-label {display:block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
+  #app > aside nav button .nav-label-full {display:inline}
+  #app > aside nav button .nav-label-short {display:none}
+  #app > aside nav button[aria-current="page"] {border-color:transparent;background:color-mix(in srgb,var(--ac-soft) 15%,transparent);color:var(--ac-soft);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac-soft) 24%,transparent)}
+  #app > aside .nav-actions {display:none}
   #app.attendance-app {padding-top:env(safe-area-inset-top);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media (max-width:380px) {
-  #app > aside nav button {font-size:.52rem;min-height:50px}
-  #app > aside nav button .nav-icon {font-size:18px}
+  #app > aside {width:calc(100% - 16px);padding:5px;border-radius:23px}
+  #app > aside nav button {font-size:.49rem;min-height:54px}
+  #app > aside nav button .nav-icon {font-size:19px}
+}
+@media (max-width:899px) {
+  #app > aside nav button .nav-label-full {display:none}
+  #app > aside nav button .nav-label-short {display:inline}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference) {
+  #app > aside nav button {transition:background-color .16s ease,color .16s ease,box-shadow .16s ease}
+}
+@media (max-width:899px) and (forced-colors:active) {
+  #app > aside {border-color:CanvasText;background:Canvas;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app > aside nav button {color:ButtonText}
+  #app > aside nav button[aria-current="page"] {border-color:Highlight;background:Highlight;color:HighlightText;box-shadow:none}
 }
 .staff-filters > .custom-dropdown {display:flex;align-items:stretch}
 .staff-filters > .custom-dropdown .dropdown-trigger {height:52px;min-height:52px}

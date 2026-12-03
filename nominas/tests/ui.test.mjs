@@ -2,8 +2,10 @@
 import {JSDOM} from 'jsdom';import fs from 'fs';import path from 'path';import assert from 'assert';
 const root=path.resolve(new URL('..',import.meta.url).pathname);
 const PID='p1',F={profiles:[{id:'u1',rol:'administrador',nombre:'Admin'}],
- ejecutivos:[{id:'e1',nombre:'Ana',esquema:'BASE',horario:'9-3',activo:true},{id:'e2',nombre:'Beto',esquema:'COMISIONISTA',horario:null,activo:true}],
+ ejecutivos:[{id:'e1',nombre:'Ana María López',esquema:'BASE',horario:'9-3',activo:true},{id:'e2',nombre:'Ana Sofía Reyes',esquema:'COMISIONISTA',horario:null,activo:true}],
  administrativos:[{id:'a1',nombre:'Carla',activo:true}],
+ personal_archivado:[{id:'luis',tipo:'ADMIN',nombre:'Luis Daniel',created_at:'2025-01-01',fecha_baja:'2025-01-02'}],
+ asistencia_registros:[{semana_inicio:'2025-01-06',tipo:'ADMIN',empleado_id:'luis',dias:[{p:7}]}],
  mov_ejecutivos:[{id:'m1',periodo_id:PID,ejecutivo_id:'e1',ventas:6,bonos:'100',faltas:1,retardos:2},{id:'m2',periodo_id:PID,ejecutivo_id:'e2',ventas:5,bonos:'100',faltas:1,retardos:1}],
  mov_administrativos:[{id:'m3',periodo_id:PID,admin_id:'a1',ventas:5,salario_base:'1500'}],nominas:[],nomina_detalle:[],nomina_auditoria:[]};
 const calls=[];
@@ -19,9 +21,10 @@ const wait=()=>new Promise(r=>setTimeout(r,50)),$=s=>win.document.querySelector(
 await wait();assert(!$('#app').hidden);ok('sesión válida muestra la app');
 assert.equal($('[data-v=movimientos] .nav-label').textContent,'Sueldo admin');ok('navegación nombra la captura de sueldo administrativo');
 assert.match(txt(),/\$7,350\.00|7,350/);assert.match(txt(),/Vista previa/);ok('dashboard: total $7,350 (2000+1850+3500) en vista previa');
+$('[data-v=dashboard]').click();await wait();assert.deepEqual([...win.document.querySelectorAll('.dashboard-section--sales .dashboard-stat')].map(card=>card.textContent),['Ventas de ejecutivos11','Ventas administrativas12','Ventas totales23']);ok('dashboard incluye ventas de Luis archivado sin sumarlo a nómina');
 for(const v of['ejecutivos','administrativos','movimientos','nomina','historial','config']){$(`[data-v=${v}]`).click();await wait();assert(!/Error|undefined/.test(txt()),v+': '+txt().slice(0,120));}
 ok('todas las vistas renderizan sin errores');
-$('[data-v=nomina]').click();await wait();assert.match(txt(),/Ana/);assert.match(txt(),/\$2,000\.00/);assert.match(txt(),/\$1,850\.00/);assert.match(txt(),/\$3,500\.00/);ok('vista previa de nómina con pagos esperados');
+$('[data-v=nomina]').click();await wait();assert.match(txt(),/Ana/);assert.match(txt(),/\$2,000\.00/);assert.match(txt(),/\$1,850\.00/);assert.match(txt(),/\$3,500\.00/);assert.deepEqual([...win.document.querySelectorAll('.payroll [data-col="name"] b')].slice(0,2).map(name=>name.textContent),['Ana María','Ana Sofía']);assert.equal($('.payroll [data-payroll-detail]').dataset.name,'Ana María López');ok('nómina abrevia nombres repetidos y conserva el nombre completo');
 win.confirm=()=>true;$('#gen').click();await wait();assert(calls.some(c=>c[0]==='rpc'&&c[1]==='generar_nomina'&&c[2].p_periodo===PID));ok('generar llama a la RPC con el periodo');
 $('[data-v=movimientos]').click();await wait();assert.equal(win.document.querySelector('.mov[data-t="e"]'),null);assert.match(txt(),/bonos de ejecutivos se capturan desde Asistencia/);ok('captura de ejecutivos centralizada en asistencia');
 $('[data-v=ejecutivos]').click();await wait();$('#nw').click();await wait();$('#fn').value='Nuevo';$('#fe').value='COMISIONISTA';$('#fe').dispatchEvent(new win.Event('change'));$('#df').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();

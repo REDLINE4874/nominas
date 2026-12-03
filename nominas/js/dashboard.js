@@ -1,5 +1,5 @@
 V.dashboard = async () => {
-  const { nom, rows, act } = await periodData();
+  const { nom, rows, act, ventas } = await periodData();
   const e = sum(rows, "EJECUTIVO"),
     a = sum(rows, "ADMIN");
   const ne = act ? act.ej : rows.filter((r) => r.tipo === "EJECUTIVO").length,
@@ -19,9 +19,9 @@ V.dashboard = async () => {
       ["Administrativos", na],
     ]) +
     renderGroup("Ventas de la semana", "sales", [
-      ["Ventas de ejecutivos", e.v],
-      ["Ventas administrativas", a.v],
-      ["Ventas totales", e.v + a.v, true],
+      ["Ventas de ejecutivos", ventas.ejecutivos],
+      ["Ventas administrativas", ventas.administrativos],
+      ["Ventas totales", ventas.ejecutivos + ventas.administrativos, true],
     ]) +
     renderGroup("N\u00f3mina de la semana", "payroll", [
       ["Pago a ejecutivos", mxn(e.p)],

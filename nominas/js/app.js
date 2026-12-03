@@ -27,7 +27,12 @@ const go = run(async (v) => {
   $("#main").classList.toggle("history-page", v === "historial");
   document
     .querySelectorAll("[data-v]")
-    .forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    .forEach((b) => {
+      const current = b.dataset.v === v;
+      b.classList.toggle("on", current);
+      if (current) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
   $("#main").innerHTML = '<p class="muted">Cargando…</p>';
   await V[v]();
 });

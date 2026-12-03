@@ -1,3 +1,31 @@
+const ventasDeSemana = (asistencia, movimientosEjecutivos, movimientosAdministrativos, rows) => {
+  const totales = new Map();
+  const registrados = new Set();
+  asistencia.forEach((registro) => {
+    if (registro.tipo !== "EJECUTIVO" && registro.tipo !== "ADMIN") return;
+    const key = `${registro.tipo}:${registro.empleado_id}`;
+    registrados.add(key);
+    totales.set(
+      registro.tipo,
+      (totales.get(registro.tipo) || 0) +
+        (registro.dias || []).reduce((total, dia) => total + (Number(dia.p) || 0), 0),
+    );
+  });
+  const agregarMovimientos = (tipo, movimientos, campoId) => {
+    movimientos.forEach((movimiento) => {
+      if (registrados.has(`${tipo}:${movimiento[campoId]}`)) return;
+      totales.set(tipo, (totales.get(tipo) || 0) + (Number(movimiento.ventas) || 0));
+    });
+  };
+  agregarMovimientos("EJECUTIVO", movimientosEjecutivos, "ejecutivo_id");
+  agregarMovimientos("ADMIN", movimientosAdministrativos, "admin_id");
+  const total = (tipo) =>
+    totales.has(tipo)
+      ? totales.get(tipo)
+      : rows.filter((row) => row.tipo === tipo).reduce((sum, row) => sum + (Number(row.ventas) || 0), 0);
+  return { ejecutivos: total("EJECUTIVO"), administrativos: total("ADMIN") };
+};
+
 async function periodData() {
   await setPid();
   const nom = await q(
@@ -8,14 +36,23 @@ async function periodData() {
       .maybeSingle(),
   );
   if (nom) {
-    const rows = await q(
-      sb
-        .from("nomina_detalle")
-        .select("*")
-        .eq("nomina_id", nom.id)
-        .order("nombre"),
-    );
-    return { nom, rows };
+    const [rows, asistenciaSemana, movimientosEjecutivos, movimientosAdministrativos] = await Promise.all([
+      q(
+        sb
+          .from("nomina_detalle")
+          .select("*")
+          .eq("nomina_id", nom.id)
+          .order("nombre"),
+      ),
+      q(sb.from("asistencia_registros").select("tipo,empleado_id,dias").eq("semana_inicio", S.week)),
+      q(sb.from("mov_ejecutivos").select("ejecutivo_id,ventas").eq("periodo_id", S.pid)),
+      q(sb.from("mov_administrativos").select("admin_id,ventas").eq("periodo_id", S.pid)),
+    ]);
+    return {
+      nom,
+      rows,
+      ventas: ventasDeSemana(asistenciaSemana, movimientosEjecutivos, movimientosAdministrativos, rows),
+    };
   }
   const [ejActivos, adActivos, archivados, me, ma, asistenciaSemana] = await Promise.all([
     q(sb.from("ejecutivos").select("*").eq("activo", true).order("nombre")),
@@ -103,10 +140,12 @@ async function periodData() {
       ad: ad.filter((a) => !ma.some((x) => x.admin_id === a.id)).length,
     },
     act: { ej: ej.length, ad: ad.length },
+    ventas: ventasDeSemana(asistenciaSemana, me, ma, rows),
   };
 }
 const table = (rows, extra, mobileExtra) => {
   if (!rows.length) return '<p class="muted">Aún no hay empleados en esta nómina.</p>';
+  const nombreVisible = crearNombreVisible(rows.map((row) => row.nombre));
   const groups = [
     ["BASE", "SUELDO BASE"],
     ["COMISIONISTA", "COMISIONISTA"],
@@ -115,7 +154,7 @@ const table = (rows, extra, mobileExtra) => {
   const body = groups.map(([key, label]) => {
     const list = rows.filter((r) => (r.tipo === "ADMIN" ? "ADMIN" : r.esquema) === key);
     if (!list.length) return "";
-    return `<tr class="payroll-section"><th colspan="${extra ? 15 : 14}">${label}</th></tr>${list.map((r, i) => `<tr class="${r.pagado ? "payroll-paid" : ""}"><td data-col="number">${i + 1}</td><td data-col="name"><b>${esc(r.nombre)}</b>${r.pagado ? ' <span class="tag paid-tag">Pagado</span>' : ""}${r.corregido ? ' <span class="tag">corregida</span>' : ""}</td><td data-col="shift">${r.tipo === "ADMIN" ? "Administrativo" : esc(r.horario || r.esquema)}</td><td data-col="base">${mxnWhole(r.salario_base)}</td><td data-col="bonus">${mxn(r.bonos)}</td><td data-col="absence">${r.faltas}</td><td data-col="tardy">${r.retardos}</td><td data-col="sales">${r.ventas}</td><td data-col="rate">${r.tipo === "ADMIN" ? "?" : mxn(r.tarifa)}</td><td data-col="commission">${mxn(r.comision)}</td><td data-col="discount">${mxn(r.descuentos)}</td><td data-col="excess">${+r.excedente_descuento > 0 ? mxn(r.excedente_descuento) : "—"}</td><td data-col="total"><b>${mxnWhole(r.pago_final)}</b></td><td data-col="details"><span class="payroll-row-actions"><button type="button" class="payroll-detail-btn" data-payroll-detail data-name="${esc(r.nombre)}" data-type="${esc(r.tipo)}" data-scheme="${esc(r.esquema || "")}" data-shift="${esc(r.horario || "")}" data-base="${mxnWhole(r.salario_base)}" data-bonus="${mxn(r.bonos)}" data-absence="${esc(r.faltas)}" data-tardy="${esc(r.retardos)}" data-sales="${esc(r.ventas)}" data-rate="${mxn(r.tarifa)}" data-commission="${mxn(r.comision)}" data-discount="${mxn(r.descuentos)}" data-excess="${+r.excedente_descuento > 0 ? mxn(r.excedente_descuento) : "—"}" aria-label="Ver detalle de ${esc(r.nombre)}">Detalle</button>${mobileExtra ? mobileExtra(r) : ""}</span></td>${extra ? `<td data-col="actions">${extra(r)}</td>` : ""}</tr>${extra && !mobileExtra ? `<tr class="payroll-mobile-actions"><td colspan="15">${extra(r)}</td></tr>` : ""}`).join("")}`;
+    return `<tr class="payroll-section"><th colspan="${extra ? 15 : 14}">${label}</th></tr>${list.map((r, i) => `<tr class="${r.pagado ? "payroll-paid" : ""}"><td data-col="number">${i + 1}</td><td data-col="name"><b title="${esc(r.nombre)}">${esc(nombreVisible(r.nombre))}</b>${r.pagado ? ' <span class="tag paid-tag">Pagado</span>' : ""}${r.corregido ? ' <span class="tag">corregida</span>' : ""}</td><td data-col="shift">${r.tipo === "ADMIN" ? "Administrativo" : esc(r.horario || r.esquema)}</td><td data-col="base">${mxnWhole(r.salario_base)}</td><td data-col="bonus">${mxn(r.bonos)}</td><td data-col="absence">${r.faltas}</td><td data-col="tardy">${r.retardos}</td><td data-col="sales">${r.ventas}</td><td data-col="rate">${r.tipo === "ADMIN" ? "?" : mxn(r.tarifa)}</td><td data-col="commission">${mxn(r.comision)}</td><td data-col="discount">${mxn(r.descuentos)}</td><td data-col="excess">${+r.excedente_descuento > 0 ? mxn(r.excedente_descuento) : "—"}</td><td data-col="total"><b>${mxnWhole(r.pago_final)}</b></td><td data-col="details"><span class="payroll-row-actions"><button type="button" class="payroll-detail-btn" data-payroll-detail data-name="${esc(r.nombre)}" data-type="${esc(r.tipo)}" data-scheme="${esc(r.esquema || "")}" data-shift="${esc(r.horario || "")}" data-base="${mxnWhole(r.salario_base)}" data-bonus="${mxn(r.bonos)}" data-absence="${esc(r.faltas)}" data-tardy="${esc(r.retardos)}" data-sales="${esc(r.ventas)}" data-rate="${mxn(r.tarifa)}" data-commission="${mxn(r.comision)}" data-discount="${mxn(r.descuentos)}" data-excess="${+r.excedente_descuento > 0 ? mxn(r.excedente_descuento) : "—"}" aria-label="Ver detalle de ${esc(r.nombre)}">Detalle</button>${mobileExtra ? mobileExtra(r) : ""}</span></td>${extra ? `<td data-col="actions">${extra(r)}</td>` : ""}</tr>${extra && !mobileExtra ? `<tr class="payroll-mobile-actions"><td colspan="15">${extra(r)}</td></tr>` : ""}`).join("")}`;
   }).join("");
   return `<div class="scroll payroll ${extra ? "has-actions" : ""}"><table><thead><tr><th data-col="number">#</th><th data-col="name">Empleado</th><th data-col="shift">Turno</th><th data-col="base">Sueldo base</th><th data-col="bonus">Bonos</th><th data-col="absence">Faltas</th><th data-col="tardy">Retardos</th><th data-col="sales">Ventas</th><th data-col="rate">Bracket</th><th data-col="commission">Comisión</th><th data-col="discount">Descuento</th><th data-col="excess">Exceso</th><th data-col="total">Total</th><th data-col="details"></th>${extra ? "<th data-col=\"actions\">Acciones</th>" : ""}</tr></thead><tbody>${body}</tbody></table></div>`;
 };

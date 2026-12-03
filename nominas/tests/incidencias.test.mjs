@@ -128,7 +128,7 @@ assert.deepEqual(
   [...$(".attendance-cell .dropdown-menu").querySelectorAll("[role='option']")].map((option) => option.textContent.trim()),
   ["Sin captura", "Asistió", "Falta", "Festivo"],
 );
-const totals = () => [...anaRow.querySelectorAll("[data-incidence-total]")].map((cell) => Number(cell.textContent));
+const totals = () => [...anaRow.querySelectorAll("[data-incidence-total] [data-incidence-value]")].map((cell) => Number(cell.textContent));
 assert.deepEqual(totals(), [1, 1, 1]);
 const justifiedDay = anaRow.querySelector('[data-incidence="justificada"][data-d="1"]');
 assert.equal(justifiedDay.checked, true);
@@ -187,7 +187,8 @@ assert.equal(betoAttendanceWrite.dias[0].j, true);
 assert.equal(betoAttendanceWrite.dias[0].r, 2);
 const bonusWrite = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos");
 assert.equal(bonusWrite.rows.find((row) => row.ejecutivo_id === "e2").bonos, 125.5);
-assert.match($("#seguimiento [data-act='guardar']").textContent, /Guardar asistencia e incidencias/);
+assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar asistencia");
+assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar ventas");
 assert.match($("#est").textContent, /Asistencia, incidencias, retardos y bonos guardados/);
 
 $("#seguimiento [data-act='nomina']").click();
