@@ -17,6 +17,7 @@ const lateHire = `${lateHireDate.getFullYear()}-${String(lateHireDate.getMonth()
 const periodId = "period-1";
 let delayNextPeriod = false;
 let releaseDelayedPeriod;
+let failNextPeriod = false;
 const data = {
   ejecutivos: [
     { id: "e1", nombre: "Ana", created_at: "2025-01-01", activo: true },
@@ -26,7 +27,14 @@ const data = {
     { id: "a1", nombre: "Luis Daniel", usuario: "Agente01_TGT", rfc: "DERL960328", salario_base: 0, created_at: lateHire, activo: true },
     { id: "a2", nombre: "Nuevo administrativo", created_at: lateHire, activo: true },
   ],
-  personal_archivado: [],
+  personal_archivado: [{
+    id: "a-archived",
+    tipo: "ADMIN",
+    nombre: "Zzz Baja esta semana",
+    usuario: "AgenteBaja",
+    created_at: "2025-01-01",
+    fecha_baja: week,
+  }],
   asistencia_semanas: [{ inicio: previousWeek, meta: 30 }, { inicio: week, meta: 30 }],
   asistencia_registros: [{
     semana_inicio: week,
@@ -34,7 +42,7 @@ const data = {
     empleado_id: "e1",
     nombre: "Ana",
     equipo: "EJECUTIVOS",
-    dias: [{ a: "F" }, { a: "F", j: true, r: 1 }],
+    dias: [{ a: "F" }, { a: "F", j: true, motivo_justificacion: "Permiso médico", r: 1 }],
   }, {
     semana_inicio: week,
     tipo: "ADMIN",
@@ -83,6 +91,10 @@ window.supabase = {
         delayNextPeriod = false;
         await new Promise((resolve) => { releaseDelayedPeriod = resolve; });
       }
+      if (name === "get_periodo" && failNextPeriod) {
+        failNextPeriod = false;
+        return { data: null, error: new Error("Fallo de prueba") };
+      }
       return { data: name === "get_periodo" ? periodId : null, error: null };
     },
   }),
@@ -113,6 +125,8 @@ assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_
 
 await window.testViews.asistencia();
 await wait();
+assert.equal($("#est").parentElement.classList.contains("attendance-actions"), true);
+assert($("#est").classList.contains("status-expired"));
 assert.equal($(".incidence-card details").open, true);
 assert($(".attendance-table-card").compareDocumentPosition($(".incidence-card")) & window.Node.DOCUMENT_POSITION_FOLLOWING);
 const incidenceExecutive = $("#incidence-executive");
@@ -120,9 +134,17 @@ assert.deepEqual([...incidenceExecutive.options].map((option) => option.textCont
 assert($('tr[data-e="1"] td.s3[title="Luis Daniel"]'));
 assert.equal($('tr[data-e="1"] td.s2').textContent, "Agente01_TGT");
 assert.equal($('tr[data-e="1"] td.s3[title="Nuevo administrativo"]'), null);
+const archivedAdminRow = $('tr td.s3[title="Zzz Baja esta semana"]').closest("tr");
+assert(archivedAdminRow);
+const archivedAttendance = archivedAdminRow.querySelector('[data-f="a"][data-d="0"]');
+archivedAttendance.value = "A";
+archivedAttendance.dispatchEvent(new window.Event("change", { bubbles: true }));
 const anaRow = $('[data-incidence-row]');
 assert.equal(anaRow.hidden, false);
 assert.equal(anaRow.querySelector('[data-incidence="bonos"]').value, "100");
+assert.equal(anaRow.querySelector('[data-incidence="justificada"]').closest("label").querySelector("span").textContent, "Justificar");
+assert.equal(anaRow.querySelector('[data-incidence="retardos"]').closest("label").querySelector("span").textContent, "Retardos");
+assert.match($(".incidence-help").textContent, /asistencia del día se elige en la tabla superior/i);
 assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
 assert.deepEqual(
   [...$(".attendance-cell .dropdown-menu").querySelectorAll("[role='option']")].map((option) => option.textContent.trim()),
@@ -132,16 +154,23 @@ const totals = () => [...anaRow.querySelectorAll("[data-incidence-total] [data-i
 assert.deepEqual(totals(), [1, 1, 1]);
 const justifiedDay = anaRow.querySelector('[data-incidence="justificada"][data-d="1"]');
 assert.equal(justifiedDay.checked, true);
+const anaReason = $('[data-incidence="motivo"][data-ie="0"][data-ia="0"][data-d="1"]');
+assert.equal(anaReason.value, "Permiso médico");
+assert.equal(anaReason.required, true);
+assert.equal(anaReason.closest("[data-incidence-reasons]").hidden, false);
 const attendanceDay = $('tr[data-e="0"][data-a="0"] [data-f="a"][data-d="1"]');
 attendanceDay.value = "A";
 attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
 assert.equal(justifiedDay.disabled, true);
+assert.equal(anaReason.closest(".incidence-reason-item").hidden, true);
 attendanceDay.value = "F";
 attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
 assert.equal(justifiedDay.checked, false);
 assert.equal(justifiedDay.disabled, false);
 justifiedDay.checked = true;
 justifiedDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+anaReason.value = "Consulta médica";
+anaReason.dispatchEvent(new window.Event("input", { bubbles: true }));
 assert.deepEqual(totals(), [1, 1, 1]);
 
 incidenceExecutive.value = "e2";
@@ -177,19 +206,36 @@ const betoJustified = $('[data-incidence="justificada"][data-ie="0"][data-ia="1"
 assert.equal(betoJustified.disabled, false);
 betoJustified.checked = true;
 betoJustified.dispatchEvent(new window.Event("change", { bubbles: true }));
+const betoReason = $('[data-incidence="motivo"][data-ie="0"][data-ia="1"][data-d="0"]');
+assert.equal(betoReason.required, true);
+$("#seguimiento [data-act='guardar']").click();
+await wait();
+assert.equal(betoReason.getAttribute("aria-invalid"), "true");
+assert.equal(betoReason.closest(".incidence-reason-item").querySelector(".incidence-reason-error").hidden, false);
+assert.equal(window.document.activeElement, betoReason);
+assert.match($("#est").textContent, /motivo de lunes/i);
+assert.equal(calls.some((call) => call.type === "upsert" && call.table === "asistencia_registros"), false);
+betoReason.value = "Consulta médica";
+betoReason.dispatchEvent(new window.Event("input", { bubbles: true }));
+assert.equal(betoReason.getAttribute("aria-invalid"), "false");
+assert.equal(betoReason.closest(".incidence-reason-item").querySelector(".incidence-reason-error").hidden, true);
 $("#seguimiento [data-act='guardar']").click();
 await wait();
 const attendanceWrite = calls.find((call) => call.type === "upsert" && call.table === "asistencia_registros");
 assert.equal(attendanceWrite.rows[0].dias[1].j, true);
 assert.equal(attendanceWrite.rows[0].dias[1].r, 1);
+assert.equal(attendanceWrite.rows.find((row) => row.empleado_id === "e1").dias[1].motivo_justificacion, "Consulta médica");
 const betoAttendanceWrite = attendanceWrite.rows.find((row) => row.empleado_id === "e2");
 assert.equal(betoAttendanceWrite.dias[0].j, true);
+assert.equal(betoAttendanceWrite.dias[0].motivo_justificacion, "Consulta médica");
 assert.equal(betoAttendanceWrite.dias[0].r, 2);
 const bonusWrite = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos");
 assert.equal(bonusWrite.rows.find((row) => row.ejecutivo_id === "e2").bonos, 125.5);
 assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar asistencia");
 assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar ventas");
 assert.match($("#est").textContent, /Asistencia, incidencias, retardos y bonos guardados/);
+assert($("#est").classList.contains("saved"));
+assert.equal($("#est").classList.contains("status-expired"), false);
 
 $("#seguimiento [data-act='nomina']").click();
 await wait();
@@ -202,18 +248,44 @@ assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, bono
   { ejecutivo_id: "e1", bonos: 100 },
   { ejecutivo_id: "e2", bonos: 125.5 },
 ]);
+assert.match($("#est").textContent, /Ventas e incidencias registradas en nómina/);
+assert($("#est").classList.contains("saved"));
+const archivedPayroll = calls.filter((call) => call.type === "upsert" && call.table === "mov_administrativos").slice(-1)[0].rows;
+assert(archivedPayroll.some((row) => row.admin_id === "a-archived"));
+
+failNextPeriod = true;
+$("#seguimiento [data-act='nomina']").click();
+await wait();
+assert.match($("#est").textContent, /No se pudieron registrar las ventas en nómina: Fallo de prueba/);
+assert($("#est").classList.contains("error"));
+assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar ventas");
+assert.equal($("#seguimiento [data-act='nomina']").getAttribute("aria-busy"), null);
 
 const attendanceWritesBeforeRace = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
 delayNextPeriod = true;
 $("#seguimiento [data-act='guardar']").click();
 await wait();
 assert.equal(typeof releaseDelayedPeriod, "function");
+assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardando...");
+assert.equal($("#seguimiento [data-act='guardar']").disabled, true);
+assert.equal($("#seguimiento [data-act='guardar']").getAttribute("aria-busy"), "true");
+assert.match($("#est").textContent, /Guardando asistencia/);
+assert($("#est").classList.contains("pending"));
 $("#sem").value = previousWeek;
 $("#sem").dispatchEvent(new window.Event("change", { bubbles: true }));
 assert.equal($("#sem").value, previousWeek);
 releaseDelayedPeriod();
 for (let i = 0; i < 5; i++) await wait();
+assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar asistencia");
+assert.equal($("#seguimiento [data-act='guardar']").getAttribute("aria-busy"), null);
 const raceWrite = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros")[attendanceWritesBeforeRace];
 assert(raceWrite.rows.length > 0);
 assert(raceWrite.rows.every((row) => row.semana_inicio === week));
+
+$("#seguimiento [data-act='nuevaSem']").click();
+for (let i = 0; i < 5; i++) await wait();
+assert.equal($('tr td.s3[title="Zzz Baja esta semana"]'), null);
+await new Promise((resolve) => setTimeout(resolve, 4100));
+assert($("#est").classList.contains("status-expired"));
+assert.match($("#est").textContent, /Semana .* creada con el personal vigente/);
 console.log("Incidencias OK");

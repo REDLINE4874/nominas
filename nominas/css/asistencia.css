@@ -5,10 +5,10 @@
 #seguimiento .top {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px}
 #seguimiento .top p {margin:2px 0 0;color:var(--t2)}
 #seguimiento .ctl {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#seguimiento button,#seguimiento select,#seguimiento input {font:inherit;color:var(--tx)}
+#seguimiento button,#seguimiento select,#seguimiento input,#seguimiento textarea {font:inherit;color:var(--tx)}
 #seguimiento button {background:var(--pn);border:1px solid var(--border-color);border-radius:6px;padding:7px 12px;cursor:pointer}
 #seguimiento button.pri {background:var(--ac);border-color:var(--ac);color:#fff}
-#seguimiento button:focus-visible,#seguimiento select:focus-visible,#seguimiento input:focus-visible {outline:2px solid var(--ac-soft);outline-offset:1px}
+#seguimiento button:focus-visible,#seguimiento select:focus-visible,#seguimiento input:focus-visible,#seguimiento textarea:focus-visible {outline:2px solid var(--ac-soft);outline-offset:1px}
 #seguimiento #est {color:var(--t2);font-size:.85rem}
 #seguimiento .card {background:var(--pn);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-bottom:14px}
 #seguimiento .kp {display:flex;flex-wrap:wrap;gap:24px;align-items:end}
@@ -119,7 +119,6 @@
   #seguimiento .ctl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   #seguimiento .ctl label {grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
   #seguimiento .ctl select,#seguimiento .ctl button {width:100%;min-width:0;min-height:40px;padding:6px 8px;font-size:.78rem}
-  #seguimiento #est {grid-column:1/-1;min-height:1.2em;overflow-wrap:anywhere}
   #seguimiento .kp {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
   #seguimiento .kp .week-summary {grid-column:1/-1}
   #seguimiento .kp .big {min-width:0}
@@ -148,26 +147,15 @@
 #seguimiento .ctl label select {width:100%;min-height:44px;margin:0}
 #seguimiento .ctl button {min-height:44px;margin:0;padding:8px 14px;white-space:nowrap}
 #seguimiento #est {
-  position:static;flex:0 1 auto;width:fit-content;box-sizing:border-box;
-  max-width:min(360px,100%);padding:8px 12px;
+  box-sizing:border-box;padding:8px 12px;
   border:1px solid transparent;border-radius:10px;
   font-size:.78rem;font-weight:700;line-height:1.35;text-align:left;
   white-space:normal;overflow-wrap:anywhere;
 }
 #seguimiento #est.saved {color:#4ade80;border-color:color-mix(in srgb,#4ade80 42%,transparent);background:color-mix(in srgb,#16a34a 16%,var(--pn))}
 #seguimiento #est.unsaved {color:#f87171;border-color:color-mix(in srgb,#f87171 48%,transparent);background:color-mix(in srgb,#dc2626 18%,var(--pn))}
-#seguimiento #est.saved {
-  position:absolute;
-  inline-size:1px;
-  block-size:1px;
-  margin:-1px;
-  padding:0;
-  overflow:hidden;
-  clip:rect(0,0,0,0);
-  clip-path:inset(50%);
-  border:0;
-  white-space:nowrap;
-}
+#seguimiento #est.pending {color:var(--ac-soft);border-color:color-mix(in srgb,var(--ac-soft) 42%,transparent);background:color-mix(in srgb,var(--ac) 14%,var(--pn))}
+#seguimiento #est.error {color:#f87171;border-color:color-mix(in srgb,#f87171 48%,transparent);background:color-mix(in srgb,#dc2626 18%,var(--pn))}
 #seguimiento .kp {display:grid;grid-template-columns:minmax(150px,1.35fr) minmax(105px,.8fr) repeat(3,minmax(90px,.7fr)) minmax(200px,2fr);align-items:center;gap:18px;padding:18px}
 #seguimiento .kp > * {min-width:0;margin:0}
 #seguimiento .kp label {gap:7px}
@@ -180,13 +168,11 @@
   #seguimiento .kp {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   #seguimiento .kp .goal-progress {grid-column:1/-1}
   #seguimiento .ctl {width:100%;display:grid;grid-template-columns:minmax(180px,1fr) auto auto;align-items:end}
-  #seguimiento #est {grid-column:1/-1;justify-self:start}
 }
 @media (max-width:640px) {
   #seguimiento .ctl label {min-width:0;margin:0}
   #seguimiento .ctl label select {margin:0}
   #seguimiento .ctl button {margin:0;white-space:normal;line-height:1.15}
-  #seguimiento #est {grid-column:1/-1;justify-self:start}
   #seguimiento .kp {gap:12px}
   #seguimiento .kp .big b {font-size:1.55rem}
   #seguimiento .kp .goal-progress {grid-column:1/-1;min-width:0}
@@ -303,13 +289,12 @@
 #seguimiento .incidence-table tbody th {border-bottom:1px solid color-mix(in srgb,var(--border-color) 72%,transparent)}
 #seguimiento .incidence-day {
   display:grid;
-  grid-template-columns:auto minmax(0,1fr);
-  align-items:center;
-  gap:4px;
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+  gap:5px;
   min-width:0
 }
 #seguimiento .incidence-state {
-  grid-column:1/-1;
   min-height:0;
   color:var(--t2);
   font-size:.72rem;
@@ -318,10 +303,11 @@
 }
 #seguimiento .incidence-state[data-state="justified"] {color:var(--ok)}
 #seguimiento .incidence-state[data-state="unjustified"] {color:var(--bd)}
-#seguimiento .incidence-justified {display:flex;align-items:center;gap:3px;margin:0;font-size:.68rem}
-#seguimiento .incidence-justified input {width:18px;height:18px;margin:0;accent-color:var(--ac)}
+#seguimiento .incidence-controls {display:grid;gap:5px}
+#seguimiento .incidence-justified {display:flex;align-items:center;gap:5px;margin:0;color:var(--t2);font-size:.66rem}
+#seguimiento .incidence-justified input {flex:none;width:18px;height:18px;margin:0;accent-color:var(--ac)}
 #seguimiento .incidence-justified input:disabled + span {color:var(--t2);opacity:.7}
-#seguimiento .incidence-retards {display:flex;align-items:center;justify-self:end;gap:4px;margin:0;color:var(--t2);font-size:.72rem}
+#seguimiento .incidence-retards {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;margin:0;color:var(--t2);font-size:.66rem}
 #seguimiento .incidence-bonus label > span {
   position:absolute;
   inline-size:1px;
@@ -333,7 +319,7 @@
   white-space:nowrap;
   border:0
 }
-#seguimiento .incidence-table td .incidence-retards input {box-sizing:border-box;width:50px;min-height:32px;margin:0;border:1px solid var(--border-color);border-radius:5px;background:var(--pn);padding:4px;text-align:center}
+#seguimiento .incidence-table td .incidence-retards input {box-sizing:border-box;width:44px;min-height:32px;margin:0;border:1px solid var(--border-color);border-radius:5px;background:var(--pn);padding:4px;text-align:center}
 #seguimiento .incidence-retards input[aria-invalid="true"] {border-color:var(--bd)}
 #seguimiento .incidence-bonus label {display:flex;justify-content:center;margin:0;color:var(--t2);font-size:.72rem}
 #seguimiento .incidence-bonus input {
@@ -352,6 +338,40 @@
 #seguimiento .incidence-total {font-weight:750}
 #seguimiento .incidence-day-label,
 #seguimiento .incidence-total-label {display:none}
+#seguimiento .incidence-reasons {
+  margin-block-start:12px;
+  padding:12px;
+  border:1px solid var(--border-color);
+  border-radius:8px;
+  background:var(--field)
+}
+#seguimiento .incidence-reasons[hidden],
+#seguimiento .incidence-reason-item[hidden] {display:none!important}
+#seguimiento .incidence-reasons h3 {margin:0 0 4px;font-size:.9rem}
+#seguimiento .incidence-reasons > p {margin:0 0 10px;color:var(--t2);font-size:.8rem;line-height:1.4}
+#seguimiento .incidence-reasons-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  gap:10px
+}
+#seguimiento .incidence-reason-item {min-width:0}
+#seguimiento .incidence-reason-item label {display:grid;gap:5px;margin:0;color:var(--t2);font-size:.8rem;font-weight:600}
+#seguimiento .incidence-reason-item textarea {
+  box-sizing:border-box;
+  width:100%;
+  min-height:68px;
+  padding:8px 10px;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:var(--pn);
+  color:var(--tx);
+  font-size:max(1rem,1em);
+  line-height:1.4;
+  resize:vertical
+}
+#seguimiento .incidence-reason-item textarea[aria-invalid="true"] {border-color:var(--bd)}
+#seguimiento .incidence-reason-error {display:block;margin-block-start:4px;color:var(--bd);font-size:.76rem;line-height:1.35}
+#seguimiento .incidence-reason-error[hidden] {display:none}
 
 
 /* Totales mas visibles sin sombras */
@@ -449,16 +469,6 @@
   #seguimiento .incidence-state,
   #seguimiento .incidence-retards {font-size:.68rem}
   #seguimiento .incidence-justified {font-size:.68rem}
-  #seguimiento #est {
-    position:static;
-    width:fit-content;
-    max-width:100%;
-    grid-column:1/-1;
-    justify-self:start;
-    white-space:normal;
-    overflow-wrap:anywhere;
-    text-align:left;
-  }
   #seguimiento .attendance-table-card {flex:0 0 auto}
   #seguimiento .attendance-table-card .wrap {flex:0 0 auto;block-size:auto;min-block-size:0;max-block-size:none}
 }
@@ -496,32 +506,119 @@
   #seguimiento .incidence-bonus input {font-size:.68rem}
 }
 
-#seguimiento {padding-block-end:144px}
+#seguimiento {padding-block-end:112px}
 #seguimiento .attendance-actions {
   position:fixed;
-  right:max(16px,env(safe-area-inset-right,0px));
-  bottom:max(16px,env(safe-area-inset-bottom,0px));
+  inset-inline-end:max(16px,env(safe-area-inset-right,0px));
+  inset-block-end:max(16px,env(safe-area-inset-bottom,0px));
   z-index:90;
   display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
-  width:min(300px,calc(100vw - 32px));
-  padding:8px;
-  border:1px solid var(--border-color);
-  border-radius:12px;
-  background:var(--pn);
-  box-shadow:0 8px 24px rgb(0 0 0 / 22%);
+  inline-size:min(440px,calc(100% - 32px));
+  box-sizing:border-box;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
 }
-#seguimiento .attendance-actions button {width:100%;min-height:44px;margin:0;white-space:normal;line-height:1.2}
+#seguimiento .attendance-actions #est {
+  position:absolute;
+  inset-inline-end:0;
+  inset-block-end:calc(100% + 10px);
+  z-index:1;
+  width:fit-content;
+  max-width:min(360px,100%);
+}
+#seguimiento .attendance-actions #est.status-expired {
+  inset:auto;
+  inline-size:1px;
+  block-size:1px;
+  margin:-1px;
+  padding:0;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  clip-path:inset(50%);
+  border:0;
+  white-space:nowrap;
+}
+#seguimiento .attendance-actions button {
+  min-inline-size:0;
+  min-block-size:58px;
+  margin:0;
+  padding:10px 12px;
+  border:1px solid #14288f;
+  border-radius:9px;
+  background:#263bc5;
+  color:#fff;
+  box-shadow:3px 4px 0 rgb(0 0 0 / 32%);
+  font-size:clamp(.82rem,3.8vw,1.08rem);
+  font-weight:750;
+  text-align:center;
+  white-space:normal;
+  line-height:1.2;
+}
+#seguimiento .attendance-actions button:focus-visible {
+  outline:3px solid #fff;
+  outline-offset:3px;
+  box-shadow:0 0 0 6px #14288f,3px 4px 0 rgb(0 0 0 / 32%);
+}
+#seguimiento .attendance-actions button.is-busy {display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#seguimiento .attendance-actions button:disabled {cursor:wait;opacity:.82}
+#seguimiento .action-spinner {
+  display:none;
+  inline-size:14px;
+  block-size:14px;
+  flex:none;
+  box-sizing:border-box;
+  border:2px solid currentColor;
+  border-inline-end-color:transparent;
+  border-radius:50%;
+}
+#seguimiento .attendance-actions button.is-busy .action-spinner {display:inline-block;animation:attendance-action-spin .9s linear infinite}
+@keyframes attendance-action-spin {to {transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce) {
+  #seguimiento .attendance-actions button.is-busy .action-spinner {animation-duration:6s}
+}
 
 @media (max-width:899px) {
-  #seguimiento {padding-block-end:250px}
+  #seguimiento {padding-block-end:176px}
   #seguimiento .attendance-actions {
-    right:12px;
-    bottom:calc(120px + env(safe-area-inset-bottom,0px));
-    width:min(320px,calc(100vw - 24px));
+    inset-inline-start:50%;
+    inset-inline-end:auto;
+    inset-block-end:calc(76px + env(safe-area-inset-bottom,0px));
+    inline-size:min(440px,calc(100% - 24px));
+    transform:translateX(-50%);
   }
 }
 
+@media (max-width:380px) {
+  #seguimiento .attendance-actions {inline-size:calc(100% - 16px);gap:6px;padding:0}
+  #seguimiento .attendance-actions button {padding:8px 6px;font-size:.82rem}
+}
+
+@media (hover:hover) {
+  #seguimiento .attendance-actions button:not(:disabled):hover {background:#3048dc}
+}
+
+#seguimiento .attendance-actions button:not(:disabled):active {
+  transform:translateY(2px);
+  box-shadow:1px 2px 0 rgb(0 0 0 / 32%);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  #seguimiento .attendance-actions button {transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease}
+}
+
+@media (forced-colors:active) {
+  #seguimiento .attendance-actions button {
+    border-color:ButtonText;
+    background:Highlight;
+    color:HighlightText;
+    box-shadow:none;
+  }
+  #seguimiento .attendance-actions button:focus-visible {outline-color:ButtonText;box-shadow:none}
+}
 
 @media (hover:hover) {
   #seguimiento .attendance-table tbody tr[data-a] th,
@@ -604,7 +701,7 @@
     background:var(--pn);
     text-align:left
   }
-  #seguimiento .incidence-day {width:100%;grid-template-columns:auto minmax(0,1fr);gap:5px}
+  #seguimiento .incidence-day {width:100%;grid-template-columns:minmax(0,1fr);gap:6px}
   #seguimiento .incidence-day-label,
   #seguimiento .incidence-total-label {display:block;color:var(--t2);font-size:.64rem;font-weight:650;line-height:1.2}
   #seguimiento .incidence-total b {align-self:flex-end;font-size:1.05rem}

@@ -12,7 +12,7 @@ const API = window.SEGUIMIENTO_API || {
   async guardar(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
 };
 
-const dia = () => ({ a: "", u: "", p: "", j: false, r: 0 });
+const dia = () => ({ a: "", u: "", p: "", j: false, motivo_justificacion: "", r: 0 });
 const DIAS = ["LUNES","MARTES","MI\u00c9RCOLES","JUEVES","VIERNES","S\u00c1BADO"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -25,14 +25,39 @@ const rango = ini => { if (!ini) return "Sin fecha"; const a = f2(ini), b = new 
 
 let ALL = [], W = null, sucio = false, PERSONAL = [], filtroMes = "", filtroAnio = "", selectedIncidenceExecutiveId = "";
 let bonosEjecutivos = new Map();
+let estadoTimer = 0, estadoVersion = 0;
 
 function marcar(v) {
   sucio = v;
+  mostrarEstado(v ? "Cambios sin guardar" : "", v ? "unsaved" : "", v ? 4000 : 0);
+}
+
+function mostrarEstado(mensaje, tipo, duracion = 4000) {
   const estado = $("est");
   if (!estado) return;
-  estado.textContent = v ? "Cambios sin guardar" : "Todo guardado";
-  estado.classList.toggle("unsaved", v);
-  estado.classList.toggle("saved", !v);
+  window.clearTimeout(estadoTimer);
+  const version = ++estadoVersion;
+  estado.textContent = mensaje;
+  ["saved", "unsaved", "pending", "error"].forEach(clase => estado.classList.toggle(clase, clase === tipo));
+  estado.classList.toggle("status-expired", !mensaje);
+  if (!mensaje || tipo === "pending" || duracion <= 0) return;
+  estadoTimer = window.setTimeout(() => {
+    if (version === estadoVersion) estado.classList.add("status-expired");
+  }, duracion);
+}
+
+function iniciarAccion(boton, mensaje) {
+  const textoOriginal = boton.firstChild.textContent;
+  boton.disabled = true;
+  boton.setAttribute("aria-busy", "true");
+  boton.classList.add("is-busy");
+  boton.firstChild.textContent = mensaje;
+  return () => {
+    boton.disabled = false;
+    boton.removeAttribute("aria-busy");
+    boton.classList.remove("is-busy");
+    boton.firstChild.textContent = textoOriginal;
+  };
 }
 
 function soloNomina(nombre) {
@@ -81,12 +106,12 @@ async function cargarPersonalYAsistencia() {
       agentes: roster.filter(person => {
         if (person.equipo !== equipo) return false;
         if (soloNomina(person.nombre)) return false;
-        if (person.archivado && inicio >= inicioSemanaActual) return false;
         const key = `${inicio}|${person.tipo}|${person.id}`;
         const end = f2(inicio); end.setDate(end.getDate() + 6);
         const fin = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
         if (String(person.created_at || "0000-01-01").slice(0, 10) > fin && !guardados.has(key)) return false;
-        return !person.archivado || (inicio <= person.fecha_baja && (guardados.has(key) || localByName.has(normalizarNombre(person.nombre))));
+        return !person.archivado || (inicio <= person.fecha_baja
+          && (inicio === inicioSemanaActual || guardados.has(key) || localByName.has(normalizarNombre(person.nombre))));
       }).map(person => {
         const row = guardados.get(`${inicio}|${person.tipo}|${person.id}`);
         const prior = localByName.get(normalizarNombre(person.nombre));
@@ -102,12 +127,18 @@ async function cargarPersonalYAsistencia() {
           rfc: semanaActualOFutura
             ? (person.rfc || row?.rfc || prior?.rfc || "")
             : (row?.rfc || prior?.rfc || person.rfc || ""),
-          dias: Array.from({ length: 6 }, (_, index) => ({
-            ...dia(),
-            ...(diasGuardados?.[index] || {}),
-            j: diasGuardados?.[index]?.a === "F" && diasGuardados?.[index]?.j === true,
-            r: diasGuardados?.[index]?.r ?? 0,
-          })),
+          dias: Array.from({ length: 6 }, (_, index) => {
+            const guardado = diasGuardados?.[index] || {};
+            return {
+              ...dia(),
+              ...guardado,
+              j: guardado.a === "F" && guardado.j === true,
+              motivo_justificacion: guardado.a === "F" && guardado.j === true
+                ? String(guardado.motivo_justificacion ?? "")
+                : "",
+              r: guardado.r ?? 0,
+            };
+          }),
         };
       }),
     }));
@@ -133,6 +164,7 @@ async function guardarAsistenciaEnBase(semana) {
     dias: a.dias.map(d => ({
       ...d,
       j: d.a === "F" && d.j === true,
+      motivo_justificacion: d.a === "F" && d.j === true ? String(d.motivo_justificacion || "").trim() : "",
       r: Number(d.r) || 0,
     })),
   })), { onConflict: "semana_inicio,tipo,empleado_id" }));
@@ -263,14 +295,31 @@ function render() {
         <td><div class="incidence-day">
           <span class="incidence-day-label" aria-hidden="true">${DIAS[i]}</span>
           <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : "Sin captura"}</span>
-          <label class="incidence-justified" title="Justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span aria-hidden="true">J</span></label>
-          <label class="incidence-retards"><span aria-hidden="true">R</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}" value="${esc(d.r ?? 0)}"></label>
+          <div class="incidence-controls">
+            <label class="incidence-justified" title="Marcar esta falta como justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span>Justificar</span></label>
+            <label class="incidence-retards"><span>Retardos</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}" value="${esc(d.r ?? 0)}"></label>
+          </div>
         </div></td>`).join("")}
       <td class="incidence-total" data-incidence-total="faltas"><span class="incidence-total-label" aria-hidden="true">Faltas sin justificar</span><b data-incidence-value>0</b></td>
       <td class="incidence-total" data-incidence-total="justificadas"><span class="incidence-total-label" aria-hidden="true">Faltas justificadas</span><b data-incidence-value>0</b></td>
       <td class="incidence-total" data-incidence-total="retardos"><span class="incidence-total-label" aria-hidden="true">Retardos</span><b data-incidence-value>0</b></td>
       <td class="incidence-bonus"><span class="incidence-total-label" aria-hidden="true">Bonos semanales</span><label><span>Bonos semanales</span><input type="number" name="bonos-${esc(agente.empleado_id)}" min="0" step="0.01" inputmode="decimal" data-incidence="bonos" data-ie="${ei}" data-ia="${ai}" aria-label="Bonos de ${esc(agente.nombre)}" value="${esc(bonosEjecutivos.get(agente.empleado_id) ?? 0)}"></label></td>
     </tr>`).join("");
+  const motivosIncidencias = ejecutivos.map(({ agente, ei, ai }) => `
+    <section class="incidence-reasons" data-incidence-reasons="${esc(agente.empleado_id)}" data-ie="${ei}" data-ia="${ai}" hidden>
+      <h3>Motivos de faltas justificadas</h3>
+      <p>Escribe un motivo para cada falta que marques como justificada.</p>
+      <div class="incidence-reasons-grid">
+        ${agente.dias.map((d, index) => `
+          <div class="incidence-reason-item" data-incidence-reason-item="${index}" hidden>
+            <label>
+              <span>${DIAS[index]} · Motivo de la falta (obligatorio)</span>
+              <textarea name="motivo-${esc(agente.empleado_id)}-${index}" rows="2" maxlength="240" data-incidence="motivo" data-ie="${ei}" data-ia="${ai}" data-d="${index}" aria-invalid="false">${esc(d.motivo_justificacion ?? "")}</textarea>
+            </label>
+            <span class="incidence-reason-error" id="incidence-reason-error-${ei}-${ai}-${index}" hidden>Describe brevemente el motivo para guardar.</span>
+          </div>`).join("")}
+      </div>
+    </section>`).join("");
   const eqs = W.equipos.map((e, ei) => `
     <tr class="grp"><td colspan="4" class="sg">${esc(e.nombre)}</td><td colspan="23"></td></tr>
     ${e.agentes.map((a, ai) => `
@@ -296,10 +345,10 @@ function render() {
       <div class="week-select"><span>Semana</span>${dropdownMarkup("sem", semanasFiltradas().map(w => [w.id, rango(w.inicio)]), W.id)}</div>
       <button data-act="nuevaSem">Crear siguiente semana</button>
       <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
-        <button type="button" data-act="guardar" title="Guarda asistencia, incidencias y bonos">Guardar asistencia</button>
-        <button type="button" class="pri" data-act="nomina" title="Registra ventas e incidencias en nómina">Registrar ventas</button>
+        <span id="est" class="status-expired" role="status"></span>
+        <button type="button" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar asistencia</span><span class="action-spinner" aria-hidden="true"></span></button>
+        <button type="button" class="pri" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar ventas</span><span class="action-spinner" aria-hidden="true"></span></button>
       </div>
-      <span id="est" role="status"></span>
     </div>
   </div>
   <div class="card kp">
@@ -329,7 +378,7 @@ function render() {
     </div>
     <details open>
       <summary class="incidence-summary"><span>${ejecutivos.length} ejecutivo(s) - Editar incidencias y bonos semanales</span></summary>
-      <p class="incidence-help">Marca F en la tabla para habilitar J (falta justificada); R indica los retardos del día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
+      <p class="incidence-help">La asistencia del día se elige en la tabla superior. Cuando un día está marcado como falta, activa «Justificar» si corresponde; aparecerá un campo obligatorio para explicar el motivo. Captura también el número de retardos de cada día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
       <label class="incidence-executive-select" for="incidence-executive">Ejecutivo
         <select id="incidence-executive" name="ejecutivo" ${ejecutivos.length ? "" : "disabled"}>
           ${opcionesIncidencias || '<option value="">No hay ejecutivos disponibles</option>'}
@@ -342,6 +391,7 @@ function render() {
           <tbody>${filasIncidencias || '<tr><td colspan="11">No hay ejecutivos disponibles para esta semana.</td></tr>'}</tbody>
         </table>
       </div>
+      ${motivosIncidencias}
     </details>
   </section>`;
   const syncAttendanceColumnPositions = () => {
@@ -395,7 +445,7 @@ function render() {
     if (sucio) {
       fijarFiltro("filtro-mes", filtroMes);
       fijarFiltro("filtro-anio", filtroAnio);
-      $("est").textContent = "Guarda los cambios de esta semana antes de cambiar el periodo.";
+      mostrarEstado("Guarda los cambios de esta semana antes de cambiar el periodo.", "unsaved");
       return;
     }
     const mesAnterior = filtroMes, anioAnterior = filtroAnio;
@@ -423,7 +473,7 @@ function render() {
       filtroAnio = anioAnterior;
       fijarFiltro("filtro-mes", filtroMes);
       fijarFiltro("filtro-anio", filtroAnio);
-      $("est").textContent = `No se pudieron cargar los bonos: ${error.message || "error de conexión"}`;
+      mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
       return;
     }
     W = semanaSeleccionada;
@@ -437,11 +487,15 @@ function render() {
     document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
       row.hidden = row.dataset.incidenceExecutive !== selectedIncidenceExecutiveId;
     });
+    document.querySelectorAll("#seguimiento [data-incidence-reasons]").forEach(panel => {
+      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
+        || !panel.querySelector(".incidence-reason-item:not([hidden])");
+    });
   };
   $("sem").onchange = async e => {
     if (sucio) {
       fijarFiltro("sem", W.id);
-      $("est").textContent = "Guarda los cambios de esta semana antes de cambiar de semana.";
+      mostrarEstado("Guarda los cambios de esta semana antes de cambiar de semana.", "unsaved");
       return;
     }
     const semanaSeleccionada = ALL.find(w => w.id === e.target.value);
@@ -449,7 +503,7 @@ function render() {
     try {
       await cargarBonosEjecutivos(semanaSeleccionada);
     } catch (error) {
-      $("est").textContent = `No se pudieron cargar los bonos: ${error.message || "error de conexión"}`;
+      mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
       fijarFiltro("sem", W.id);
       return;
     }
@@ -503,29 +557,74 @@ function actualizarIncidencias() {
     row.querySelector('[data-incidence-total="faltas"] [data-incidence-value]').textContent = resumen.faltas;
     row.querySelector('[data-incidence-total="justificadas"] [data-incidence-value]').textContent = resumen.justificadas;
     row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]').textContent = resumen.retardos;
+    const panel = document.querySelector(`#seguimiento [data-incidence-reasons][data-ie="${row.dataset.ie}"][data-ia="${row.dataset.ia}"]`);
     agente.dias.forEach((dia, index) => {
       const justificadas = row.querySelector(`[data-incidence="justificada"][data-d="${index}"]`);
       justificadas.checked = dia.a === "F" && dia.j === true;
       justificadas.disabled = dia.a !== "F";
+      const item = panel?.querySelector(`[data-incidence-reason-item="${index}"]`);
+      const motivo = item?.querySelector('[data-incidence="motivo"]');
+      if (item && motivo) {
+        const requiereMotivo = dia.a === "F" && dia.j === true;
+        item.hidden = !requiereMotivo;
+        motivo.required = requiereMotivo;
+        if (requiereMotivo) {
+          if (motivo.value !== dia.motivo_justificacion) motivo.value = dia.motivo_justificacion;
+        } else {
+          dia.motivo_justificacion = "";
+          motivo.value = "";
+          motivo.removeAttribute("aria-invalid");
+          motivo.removeAttribute("aria-describedby");
+          item.querySelector(".incidence-reason-error").hidden = true;
+        }
+      }
       const estado = row.querySelector(`[data-incidence-state="${index}"]`);
       estado.textContent = dia.a === "F" ? dia.j === true ? "Falta justificada" : "Falta sin justificar" : dia.a === "A" ? "Asistió" : dia.a === "H" ? "Festivo" : "Sin captura";
       estado.dataset.state = dia.a === "F" ? dia.j === true ? "justified" : "unjustified" : dia.a === "A" ? "present" : dia.a === "H" ? "holiday" : "empty";
     });
+    if (panel) {
+      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
+        || !agente.dias.some(dia => dia.a === "F" && dia.j === true);
+    }
   });
 }
 
 function validarIncidencias() {
   const input = $("seguimiento").querySelector('[data-incidence="retardos"]:invalid, [data-incidence="bonos"]:invalid');
-  if (!input) return true;
+  if (input) {
+    marcar(true);
+    mostrarEstado(input.dataset.incidence === "bonos"
+      ? `${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`
+      : `${input.getAttribute("aria-label")} debe ser un entero no negativo.`, "error");
+    input.closest("details")?.setAttribute("open", "");
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", "est");
+    input.focus();
+    input.reportValidity();
+    return false;
+  }
+  const causaFaltante = W.equipos.flatMap((equipo, ei) => equipo.agentes.flatMap((agente, ai) => (
+    agente.tipo === "EJECUTIVO" && !esSoloVentas(agente.nombre)
+      ? agente.dias.map((dia, index) => ({ agente, ei, ai, index, dia }))
+      : []
+  ))).find(({ dia }) => dia.a === "F" && dia.j === true && !String(dia.motivo_justificacion || "").trim());
+  if (!causaFaltante) return true;
+  selectedIncidenceExecutiveId = String(causaFaltante.agente.empleado_id);
+  const selector = $("incidence-executive");
+  if (selector.value !== selectedIncidenceExecutiveId) {
+    selector.value = selectedIncidenceExecutiveId;
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const motivo = document.querySelector(`[data-incidence="motivo"][data-ie="${causaFaltante.ei}"][data-ia="${causaFaltante.ai}"][data-d="${causaFaltante.index}"]`);
+  const item = motivo.closest(".incidence-reason-item");
+  const error = item.querySelector(".incidence-reason-error");
+  error.hidden = false;
+  motivo.setAttribute("aria-invalid", "true");
+  motivo.setAttribute("aria-describedby", error.id);
   marcar(true);
-  $("est").textContent = input.dataset.incidence === "bonos"
-    ? `${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`
-    : `${input.getAttribute("aria-label")} debe ser un entero no negativo.`;
-  input.closest("details")?.setAttribute("open", "");
-  input.setAttribute("aria-invalid", "true");
-  input.setAttribute("aria-describedby", "est");
-  input.focus();
-  input.reportValidity();
+  mostrarEstado(`Escribe el motivo de ${DIAS[causaFaltante.index]} para guardar la falta justificada.`, "error");
+  $("seguimiento").querySelector(".incidence-card details")?.setAttribute("open", "");
+  motivo.focus();
   return false;
 }
 
@@ -547,6 +646,16 @@ document.addEventListener("input", e => {
     t.removeAttribute("aria-describedby");
     marcar(true); calc(); return;
   }
+  if (t.dataset.incidence === "motivo") {
+    const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
+    agente.dias[Number(t.dataset.d)].motivo_justificacion = t.value;
+    if (t.value.trim()) {
+      t.setAttribute("aria-invalid", "false");
+      t.removeAttribute("aria-describedby");
+      t.closest(".incidence-reason-item").querySelector(".incidence-reason-error").hidden = true;
+    }
+    marcar(true); return;
+  }
   if (t.dataset.w === "meta") W.meta = num(t.value);
   else if (t.dataset.f) {
     const tr = t.closest("tr[data-a]"); if (!tr) return;
@@ -562,7 +671,9 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.incidence === "justificada" && W) {
     const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
-    agente.dias[Number(t.dataset.d)].j = t.checked;
+    const diaCapturado = agente.dias[Number(t.dataset.d)];
+    diaCapturado.j = t.checked;
+    if (!t.checked) diaCapturado.motivo_justificacion = "";
     marcar(true); calc(); return;
   }
   if (t.dataset.f !== "a" || t.dataset.d === undefined) return;
@@ -570,7 +681,10 @@ document.addEventListener("change", e => {
   if (!tr || !W) return;
   const agente = W.equipos[tr.dataset.e].agentes[tr.dataset.a];
   const dia = agente.dias[t.dataset.d];
-  if (dia.a !== "F" || t.value !== "F") dia.j = false;
+  if (dia.a !== "F" || t.value !== "F") {
+    dia.j = false;
+    dia.motivo_justificacion = "";
+  }
   dia.a = t.value;
   const trigger = t.closest("[data-dropdown]")?.querySelector(".dropdown-trigger");
   trigger?.classList.toggle("attendance-present", t.value === "A");
@@ -594,38 +708,45 @@ document.addEventListener("click", async e => {
       })),
     };
     const semanas = ALL.map(item => item.id === semana.id ? semana : item);
-    b.disabled = true;
-    const ok = await API.guardar(semanas);
-    if (!ok) { marcar(true); $("est").textContent = "No se pudo guardar la asistencia."; b.disabled = false; return; }
+    const finalizarAccion = iniciarAccion(b, "Guardando...");
+    mostrarEstado("Guardando asistencia, incidencias y bonos...", "pending");
     try {
+      const ok = await API.guardar(semanas);
+      if (!ok) {
+        marcar(true);
+        mostrarEstado("No se pudo guardar la asistencia.", "error");
+        return;
+      }
       const guardados = await guardarAsistenciaEnBase(semana);
       if (W.id === semana.id) {
         marcar(false);
-        $("est").textContent = `Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`;
+        mostrarEstado(`Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`, "saved");
       }
     } catch (error) {
       marcar(true);
-      $("est").textContent = `No se pudo guardar la asistencia: ${error.message || "error de conexión"}`;
-    } finally { b.disabled = false; }
+      mostrarEstado(`No se pudo guardar la asistencia: ${error.message || "error de conexión"}`, "error");
+    } finally { finalizarAccion(); }
     return;
   }
   if (act === "nomina") {
+    if (!validarIncidencias()) return;
     if (sucio) {
-      $("est").textContent = "Guarda primero la asistencia antes de registrar ventas e incidencias en nómina.";
+      mostrarEstado("Guarda primero la asistencia antes de registrar ventas e incidencias en nómina.", "unsaved");
       return;
     }
-    b.disabled = true;
+    const finalizarAccion = iniciarAccion(b, "Registrando...");
+    mostrarEstado("Registrando ventas e incidencias en nómina...", "pending");
     try {
       const r = await registrarVentasEnNomina();
-      $("est").textContent = `Ventas e incidencias registradas en nómina para ${r.actualizados} empleado(s)${r.omitidos ? `; ${r.omitidos} sin captura` : ""}.`;
+      mostrarEstado(`Ventas e incidencias registradas en nómina para ${r.actualizados} empleado(s)${r.omitidos ? `; ${r.omitidos} sin captura` : ""}.`, "saved");
     } catch (error) {
-      $("est").textContent = `No se pudieron registrar las ventas en nómina: ${error.message || "error de conexión"}`;
-    } finally { b.disabled = false; }
+      mostrarEstado(`No se pudieron registrar las ventas en nómina: ${error.message || "error de conexión"}`, "error");
+    } finally { finalizarAccion(); }
     return;
   }
   if (act === "nuevaSem") {
     if (sucio) {
-      $("est").textContent = "Guarda los cambios de esta semana antes de crear otra.";
+      mostrarEstado("Guarda los cambios de esta semana antes de crear otra.", "unsaved");
       return;
     }
     await cargarPersonalYAsistencia();
@@ -639,7 +760,7 @@ document.addEventListener("click", async e => {
       try {
         await cargarBonosEjecutivos(existing);
       } catch (error) {
-        $("est").textContent = `No se pudieron cargar los bonos: ${error.message || "error de conexión"}`;
+        mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
         return;
       }
       W = existing;
@@ -671,11 +792,11 @@ document.addEventListener("click", async e => {
       if (!saved) throw new Error("No se pudo guardar la nueva semana en este navegador");
       marcar(false);
     } catch (error) {
-      $("est").textContent = `No se pudo crear la semana: ${error.message || "error de conexion"}`;
+      mostrarEstado(`No se pudo crear la semana: ${error.message || "error de conexión"}`, "error");
       return;
     }
     render();
-    $("est").textContent = `Semana ${rango(ini)} creada con el personal vigente.`;
+    mostrarEstado(`Semana ${rango(ini)} creada con el personal vigente.`, "saved");
     return;
   }
   marcar(true); render();
