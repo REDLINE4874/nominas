@@ -17,14 +17,13 @@ win.CFG={SUPABASE_URL:'http://x',SUPABASE_ANON_KEY:'k'};
 win.eval(['calculations','supabase','utils','periodo','dashboard','plantillas','movimientos','nominas','historial','ajustes','app','auth'].map(f=>fs.readFileSync(`${root}/js/${f}.js`,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n'));// un solo eval: emula el ámbito compartido de <script> clásicos
 const wait=()=>new Promise(r=>setTimeout(r,50)),$=s=>win.document.querySelector(s),txt=()=>$('#main').textContent;let n=0;const ok=m=>console.log('ok',++n,m);
 await wait();assert(!$('#app').hidden);ok('sesión válida muestra la app');
+assert.equal($('[data-v=movimientos] .nav-label').textContent,'Sueldo admin');ok('navegación nombra la captura de sueldo administrativo');
 assert.match(txt(),/\$7,350\.00|7,350/);assert.match(txt(),/Vista previa/);ok('dashboard: total $7,350 (2000+1850+3500) en vista previa');
 for(const v of['ejecutivos','administrativos','movimientos','nomina','historial','config']){$(`[data-v=${v}]`).click();await wait();assert(!/Error|undefined/.test(txt()),v+': '+txt().slice(0,120));}
 ok('todas las vistas renderizan sin errores');
 $('[data-v=nomina]').click();await wait();assert.match(txt(),/Ana/);assert.match(txt(),/\$2,000\.00/);assert.match(txt(),/\$1,850\.00/);assert.match(txt(),/\$3,500\.00/);ok('vista previa de nómina con pagos esperados');
 win.confirm=()=>true;$('#gen').click();await wait();assert(calls.some(c=>c[0]==='rpc'&&c[1]==='generar_nomina'&&c[2].p_periodo===PID));ok('generar llama a la RPC con el periodo');
-$('[data-v=movimientos]').click();await wait();const card=win.document.querySelector('.mov');card.querySelector('[data-k="Ventas"]').value='-2';card.querySelector('.sv').click();await wait();
-assert(!calls.some(c=>c[0]==='upsert'));assert.match($('#toast').textContent,/entero no negativo/);ok('ventas negativas bloqueadas en el cliente');
-card.querySelector('[data-k="Ventas"]').value='3';card.querySelector('.sv').click();await wait();assert.equal(calls.find(c=>c[0]==='upsert')[2].ventas,3);ok('captura valida envía upsert');
+$('[data-v=movimientos]').click();await wait();assert.equal(win.document.querySelector('.mov[data-t="e"]'),null);assert.match(txt(),/bonos de ejecutivos se capturan desde Asistencia/);ok('captura de ejecutivos centralizada en asistencia');
 $('[data-v=ejecutivos]').click();await wait();$('#nw').click();await wait();$('#fn').value='Nuevo';$('#fe').value='COMISIONISTA';$('#fe').dispatchEvent(new win.Event('change'));$('#df').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();
 const ins=calls.find(c=>c[0]==='insert'&&c[1]==='ejecutivos');assert.deepEqual(ins[2],{nombre:'Nuevo',esquema:'COMISIONISTA',horario:null});ok('alta de comisionista sin horario');
 $('[data-v=config]').click();await wait();$('#ue').value='x@y.co';$('#up').value='12345678';$('#nu').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();assert.equal(calls.find(c=>c[0]==='fn')[2].body.rol,'operador');ok('formulario de usuario invoca la función');

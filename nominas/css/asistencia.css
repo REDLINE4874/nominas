@@ -196,6 +196,31 @@
 
 #seguimiento .incidence-card {flex:0 0 auto;min-height:0;padding:12px 16px;overflow:hidden}
 #seguimiento .incidence-title {margin:0 0 6px;font-size:1rem;font-weight:750}
+#seguimiento .incidence-general {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:8px 0 10px
+}
+#seguimiento .incidence-general-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  padding:8px 10px;
+  border:1px solid var(--border-color);
+  border-radius:7px;
+  background:var(--field);
+  color:var(--t2);
+  font-size:.78rem;
+  font-weight:700
+}
+#seguimiento .incidence-general-item b {
+  color:var(--tx);
+  font-size:1.15rem;
+  font-variant-numeric:tabular-nums
+}
 #seguimiento .incidence-summary {display:flex;justify-content:space-between;align-items:center;gap:12px;min-block-size:32px;cursor:pointer;list-style:none;color:var(--tx)}
 #seguimiento .incidence-summary::-webkit-details-marker {display:none}
 #seguimiento .incidence-summary > span {min-width:0;overflow-wrap:break-word}
@@ -241,21 +266,77 @@
 }
 #seguimiento .incidence-wrap {border-top:1px solid var(--border-color)}
 #seguimiento .incidence-wrap:focus-visible {outline:2px solid var(--ac-soft);outline-offset:-2px}
-#seguimiento .incidence-table {width:max-content;min-width:100%}
-#seguimiento .incidence-table caption {padding:8px;color:var(--t2);font-size:.78rem;text-align:left}
+#seguimiento .incidence-table {width:min(100%,1280px);min-width:1120px;table-layout:fixed}
+#seguimiento .incidence-table caption {padding:4px 0 8px;color:var(--t2);font-size:.78rem;text-align:left}
 #seguimiento .incidence-table thead th {top:0}
-#seguimiento .incidence-table th,#seguimiento .incidence-table td {padding:6px 8px;vertical-align:middle}
-#seguimiento .incidence-table tbody th {text-align:left}
-#seguimiento .incidence-day {display:grid;justify-items:start;gap:5px;min-width:118px}
-#seguimiento .incidence-state {min-height:2em;color:var(--t2);font-size:.72rem;white-space:normal}
+#seguimiento .incidence-table th,#seguimiento .incidence-table td {padding:6px;vertical-align:middle;border-right:0;white-space:normal}
+#seguimiento .incidence-table thead th {
+  padding:8px 6px;
+  background:var(--field);
+  color:var(--t2);
+  font-size:.72rem;
+  line-height:1.2;
+  white-space:normal;
+  border-bottom:1px solid var(--border-color)
+}
+#seguimiento .incidence-table thead th:first-child,
+#seguimiento .incidence-table tbody th {width:112px}
+#seguimiento .incidence-table thead th:nth-child(n+2):nth-child(-n+7) {width:106px}
+#seguimiento .incidence-table thead th:nth-child(8),
+#seguimiento .incidence-table thead th:nth-child(9) {width:104px}
+#seguimiento .incidence-table thead th:nth-child(10) {width:80px}
+#seguimiento .incidence-table thead th:nth-child(11) {width:94px}
+#seguimiento .incidence-table tbody th {text-align:left;font-weight:650}
+#seguimiento .incidence-table tbody td,
+#seguimiento .incidence-table tbody th {border-bottom:1px solid color-mix(in srgb,var(--border-color) 72%,transparent)}
+#seguimiento .incidence-day {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:4px;
+  min-width:0
+}
+#seguimiento .incidence-state {
+  grid-column:1/-1;
+  min-height:0;
+  color:var(--t2);
+  font-size:.72rem;
+  line-height:1.2;
+  white-space:normal
+}
 #seguimiento .incidence-state[data-state="justified"] {color:var(--ok)}
 #seguimiento .incidence-state[data-state="unjustified"] {color:var(--bd)}
-#seguimiento .incidence-justified {display:flex;align-items:center;gap:5px;font-size:.75rem}
+#seguimiento .incidence-justified {display:flex;align-items:center;gap:3px;margin:0;font-size:.68rem}
 #seguimiento .incidence-justified input {width:18px;height:18px;margin:0;accent-color:var(--ac)}
 #seguimiento .incidence-justified input:disabled + span {color:var(--t2);opacity:.7}
-#seguimiento .incidence-retards {display:grid;gap:3px;color:var(--t2);font-size:.72rem}
-#seguimiento .incidence-table td .incidence-retards input {width:72px;min-height:38px;border:1px solid var(--border-color);border-radius:5px;background:var(--pn);padding:4px 7px;text-align:center}
+#seguimiento .incidence-retards {display:flex;align-items:center;justify-self:end;gap:4px;margin:0;color:var(--t2);font-size:.72rem}
+#seguimiento .incidence-bonus label > span {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0
+}
+#seguimiento .incidence-table td .incidence-retards input {box-sizing:border-box;width:50px;min-height:32px;margin:0;border:1px solid var(--border-color);border-radius:5px;background:var(--pn);padding:4px;text-align:center}
 #seguimiento .incidence-retards input[aria-invalid="true"] {border-color:var(--bd)}
+#seguimiento .incidence-bonus label {display:flex;justify-content:center;margin:0;color:var(--t2);font-size:.72rem}
+#seguimiento .incidence-bonus input {
+  box-sizing:border-box;
+  width:76px;
+  min-height:32px;
+  margin:0;
+  border:1px solid var(--border-color);
+  border-radius:5px;
+  background:var(--pn);
+  color:var(--tx);
+  padding:4px 7px;
+  text-align:center
+}
+#seguimiento .incidence-bonus input[aria-invalid="true"] {border-color:var(--bd)}
 #seguimiento .incidence-total {font-weight:750}
 
 
@@ -379,13 +460,24 @@
   #seguimiento thead th {font-size:.62rem}
   #seguimiento th,
   #seguimiento td {padding-inline:2px}
+  #seguimiento .incidence-general {gap:5px}
+  #seguimiento .incidence-general-item {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:3px;
+    padding:7px;
+    font-size:.68rem
+  }
+  #seguimiento .incidence-general-item b {font-size:1rem}
   #seguimiento td input[type=number],
   #seguimiento td select,
   #seguimiento .attendance-cell .dropdown-trigger,
   #seguimiento .attendance-cell .dropdown-option {font-size:.68rem}
   #seguimiento .incidence-state,
   #seguimiento .incidence-retards,
-  #seguimiento .incidence-justified {font-size:.64rem}
+  #seguimiento .incidence-justified,
+  #seguimiento .incidence-bonus label {font-size:.64rem}
+  #seguimiento .incidence-bonus input {font-size:.68rem}
 }
 
 @media (hover:hover) {
@@ -418,7 +510,8 @@
   #seguimiento td input[type=number] {min-inline-size:44px}
   #seguimiento .incidence-summary {min-block-size:44px}
   #seguimiento .incidence-justified input,
-  #seguimiento .incidence-retards input {min-block-size:44px}
+  #seguimiento .incidence-retards input,
+  #seguimiento .incidence-bonus input {min-block-size:44px}
 }
 
 #seguimiento tr[data-a] td.tu,

@@ -106,23 +106,10 @@ const $ = (selector) => window.document.querySelector(selector);
 const wait = () => new Promise((resolve) => window.setTimeout(resolve, 0));
 
 await window.testViews.movimientos();
-const movementCard = $('.mov[data-t="e"]');
-assert.equal(movementCard.querySelector('[data-k="Faltas"]'), null);
-assert.equal(movementCard.querySelector('[data-k="Retardos"]'), null);
-assert.match($("#main").textContent, /faltas sin justificar y retardos de ejecutivos llegan desde Asistencia/);
-movementCard.querySelector('[data-k="Bonos"]').value = "-1";
-$("#save-all").click();
-await wait();
-assert.match($("#toast").textContent, /importe no negativo/);
+assert.equal($('.mov[data-t="e"]'), null);
+assert.equal($(".capture-executives"), null);
+assert.match($("#main").textContent, /bonos de ejecutivos se capturan desde Asistencia/);
 assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_ejecutivos"), false);
-movementCard.querySelector('[data-k="Bonos"]').value = "125.5";
-$("#save-all").click();
-await wait();
-const manualRows = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos").rows;
-assert.deepEqual(JSON.parse(JSON.stringify(manualRows.map(({ faltas, retardos }) => ({ faltas, retardos })))), [
-  { faltas: 7, retardos: 8 },
-  { faltas: 2, retardos: 3 },
-]);
 
 await window.testViews.asistencia();
 await wait();
@@ -135,6 +122,7 @@ assert.equal($('tr[data-e="1"] td.s2').textContent, "Agente01_TGT");
 assert.equal($('tr[data-e="1"] td.s3[title="Nuevo administrativo"]'), null);
 const anaRow = $('[data-incidence-row]');
 assert.equal(anaRow.hidden, false);
+assert.equal(anaRow.querySelector('[data-incidence="bonos"]').value, "100");
 assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
 assert.deepEqual(
   [...$(".attendance-cell .dropdown-menu").querySelectorAll("[role='option']")].map((option) => option.textContent.trim()),
@@ -172,6 +160,16 @@ assert.equal($(".incidence-card details").open, true);
 assert.equal(calls.some((call) => call.type === "upsert" && call.table === "asistencia_registros"), false);
 betoRetardos.value = "2";
 betoRetardos.dispatchEvent(new window.Event("input", { bubbles: true }));
+const betoBonus = $('[data-incidence="bonos"][data-ie="0"][data-ia="1"]');
+assert.equal(betoBonus.value, "50");
+betoBonus.value = "-1";
+betoBonus.dispatchEvent(new window.Event("input", { bubbles: true }));
+$("#seguimiento [data-act='guardar']").click();
+await wait();
+assert.equal(betoBonus.getAttribute("aria-invalid"), "true");
+assert.equal(calls.some((call) => call.type === "upsert" && call.table === "asistencia_registros"), false);
+betoBonus.value = "125.5";
+betoBonus.dispatchEvent(new window.Event("input", { bubbles: true }));
 const betoAttendanceDay = $('tr[data-e="0"][data-a="1"] [data-f="a"][data-d="0"]');
 betoAttendanceDay.value = "F";
 betoAttendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -187,8 +185,10 @@ assert.equal(attendanceWrite.rows[0].dias[1].r, 1);
 const betoAttendanceWrite = attendanceWrite.rows.find((row) => row.empleado_id === "e2");
 assert.equal(betoAttendanceWrite.dias[0].j, true);
 assert.equal(betoAttendanceWrite.dias[0].r, 2);
+const bonusWrite = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos");
+assert.equal(bonusWrite.rows.find((row) => row.ejecutivo_id === "e2").bonos, 125.5);
 assert.match($("#seguimiento [data-act='guardar']").textContent, /Guardar asistencia e incidencias/);
-assert.match($("#est").textContent, /Asistencia, incidencias y retardos guardados/);
+assert.match($("#est").textContent, /Asistencia, incidencias, retardos y bonos guardados/);
 
 $("#seguimiento [data-act='nomina']").click();
 await wait();
@@ -196,6 +196,10 @@ const payrollRows = calls.filter((call) => call.type === "upsert" && call.table 
 assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, faltas, retardos }) => ({ ejecutivo_id, faltas, retardos })))), [
   { ejecutivo_id: "e1", faltas: 1, retardos: 1 },
   { ejecutivo_id: "e2", faltas: 0, retardos: 2 },
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, bonos }) => ({ ejecutivo_id, bonos })))), [
+  { ejecutivo_id: "e1", bonos: 100 },
+  { ejecutivo_id: "e2", bonos: 125.5 },
 ]);
 
 const attendanceWritesBeforeRace = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
