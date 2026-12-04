@@ -1,65 +1,103 @@
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("../assets/fonts/Inter-latin.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
-    U+FFFD;
+/* ==========================================================
+   SISTEMA DE DISEÑO — MATERIAL DESIGN 3 / GEMINI UI
+   ========================================================== */
+
+:root {
+  color-scheme: light;
+  --bg: #F8FAFD;
+  --pn: #FFFFFF;
+  --field: #F0F4F9;
+  --tx: #1F1F1F;
+  --t2: #444746;
+  --ac: #0B57D0;
+  --ac-hover: #0842A0;
+  --ac-strong: #0B57D0;
+  --ac-soft: #D3E3FD;
+  --on: #FFFFFF;
+  --gemini-grad: linear-gradient(135deg, #1A73E8 0%, #65558F 55%, #B53970 100%);
+  --gemini-grad-hover: linear-gradient(135deg, #1557B0 0%, #524378 55%, #962B5A 100%);
+  --paid: #146C2E;
+  --paid-bright: #198639;
+  --ok: #146C2E;
+  --wn: #8F4E00;
+  --bd: #B3261E;
+  --tot: #E8F0FE;
+  --border-color: #DDE3EA;
+  --surface-muted: #F0F4F9;
+  --surface-muted-strong: #E9EEF6;
+  --surface-info: #D3E3FD;
+  --surface-info-strong: #C2E7FF;
+  --surface-success: #E6F4EA;
+  --surface-success-soft: #F1F8F3;
+  --surface-success-strong: #CEEAD6;
+  --surface-danger: #FCE8E6;
+  --surface-warning: #FEF7E0;
+  --surface-warning-strong: #FEEFC3;
+  --text-accent: #0B57D0;
+  --text-success: #146C2E;
+  --text-success-strong: #137333;
+  --text-danger: #B3261E;
+  --text-warning: #8F4E00;
+  --border-accent: #A8C7FA;
+  --border-success: #A8DAB5;
+  --border-danger: #F6AEA9;
+  --border-warning: #FDE293;
+  --shadow-color: rgba(11, 87, 208, 0.06);
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-panel-hover: 0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 20px rgba(0, 0, 0, 0.05);
+  --shadow-control: none;
+  --shadow-active: none;
+  --focus: 0 0 0 3px rgba(11, 87, 208, 0.2);
 }
 
-/* Dark theme palette and component overrides. */
+/* Dark theme palette (Gemini Dark Mode: #131314 & #1E1F20) */
 @media (forced-colors: none) {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #202124;
-    --pn: #2B2D31;
-    --field: #36393F;
-    --tx: #E7E9ED;
-    --t2: #B0B5BD;
-    --ac: #AAB8FF;
-    --ac-hover: #7182E0;
-    --ac-strong: #5365C7;
-    --ac-soft: #323A53;
-    --on: #FFFFFF;
-    --paid: #34D399;
-    --paid-bright: #6EE7B7;
-    --ok: #6EE7B7;
-    --wn: #FCD34D;
-    --bd: #FDA4AF;
-    --tot: #323A53;
-    --border-color: #45484F;
-    --surface-muted: #2E3035;
-    --surface-muted-strong: #34373E;
-    --surface-info: #323A53;
-    --surface-info-strong: #384361;
-    --surface-success: #203A32;
-    --surface-success-soft: #1D342D;
-    --surface-success-strong: #264438;
-    --surface-danger: #442D33;
-    --surface-warning: #423826;
-    --surface-warning-strong: #4B3D25;
-    --text-accent: #AAB8FF;
-    --text-success: #6EE7B7;
-    --text-success-strong: #6EE7B7;
-    --text-danger: #FDA4AF;
-    --text-warning: #FCD34D;
-    --border-accent: rgba(170, 184, 255, 0.3);
-    --border-success: #355E4E;
-    --border-danger: #71434B;
-    --border-warning: #6B592F;
-    --shadow-color: rgba(0, 0, 0, 0.28);
-    --shadow-panel: 0 2px 4px rgba(0, 0, 0, 0.12),
-      0 8px 16px -6px rgba(0, 0, 0, 0.18),
-      0 22px 44px -20px rgba(0, 0, 0, 0.26);
-    --shadow-panel-hover: 0 3px 6px rgba(0, 0, 0, 0.14),
-      0 12px 24px -8px rgba(0, 0, 0, 0.2),
-      0 28px 48px -20px rgba(0, 0, 0, 0.3);
-    --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.22);
-    --shadow-active: 0 1px 1px rgba(0, 0, 0, 0.2);
-    --focus: 0 0 0 3px rgba(170, 184, 255, 0.35);
+    --bg: #131314;
+    --pn: #1E1F20;
+    --field: #282A2C;
+    --tx: #E3E3E3;
+    --t2: #C4C7C5;
+    --ac: #A8C7FA;
+    --ac-hover: #D3E3FD;
+    --ac-strong: #004A77;
+    --ac-soft: #004A77;
+    --on: #041E49;
+    --gemini-grad: linear-gradient(135deg, #4285F4 0%, #9B72CB 55%, #D96570 100%);
+    --gemini-grad-hover: linear-gradient(135deg, #669DF6 0%, #AF8CD6 55%, #E07D87 100%);
+    --paid: #6DD58C;
+    --paid-bright: #8CE0A5;
+    --ok: #6DD58C;
+    --wn: #FDD663;
+    --bd: #F2B8B5;
+    --tot: #004A77;
+    --border-color: #333537;
+    --surface-muted: #282A2C;
+    --surface-muted-strong: #333537;
+    --surface-info: #004A77;
+    --surface-info-strong: #08578A;
+    --surface-success: #0F3822;
+    --surface-success-soft: #132F21;
+    --surface-success-strong: #17492E;
+    --surface-danger: #4C1D1B;
+    --surface-warning: #412D00;
+    --surface-warning-strong: #543B00;
+    --text-accent: #A8C7FA;
+    --text-success: #6DD58C;
+    --text-success-strong: #8CE0A5;
+    --text-danger: #F2B8B5;
+    --text-warning: #FDD663;
+    --border-accent: rgba(168, 199, 250, 0.25);
+    --border-success: #245A3B;
+    --border-danger: #7A322F;
+    --border-warning: #705000;
+    --shadow-color: rgba(0, 0, 0, 0.35);
+    --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.24);
+    --shadow-panel-hover: 0 4px 16px rgba(0, 0, 0, 0.34);
+    --shadow-control: none;
+    --shadow-active: none;
+    --focus: 0 0 0 3px rgba(168, 199, 250, 0.3);
   }
 
   :root[data-theme="dark"] body,
@@ -69,7 +107,7 @@
   }
 
   :root[data-theme="dark"] #login {
-    background: linear-gradient(180deg, #202124 0%, #17181B 100%);
+    background: radial-gradient(circle at 50% 0%, #1E2433 0%, #131314 70%);
   }
 
   :root[data-theme="dark"] .brand-logo {
@@ -81,13 +119,12 @@
   :root[data-theme="dark"] .mov,
   :root[data-theme="dark"] .dashboard-stat,
   :root[data-theme="dark"] .payroll-detail-grid > div {
-    border-color: var(--border-color);
+    background: var(--pn);
     color: var(--tx);
   }
 
   :root[data-theme="dark"] .dashboard-stat--featured {
-    border-color: #355E4E;
-    background: linear-gradient(180deg, #303338 0%, #2B2D31 100%);
+    background: linear-gradient(145deg, #1E1F20 0%, #143324 100%);
   }
 
   :root[data-theme="dark"] .dashboard-stat--featured b {
@@ -97,8 +134,7 @@
   :root[data-theme="dark"] input,
   :root[data-theme="dark"] select,
   :root[data-theme="dark"] textarea {
-    border-color: var(--border-color);
-    background-color: var(--pn);
+    background-color: var(--field);
     color: var(--tx);
   }
 
@@ -115,61 +151,56 @@
   :root[data-theme="dark"] input:hover:not(:disabled),
   :root[data-theme="dark"] select:hover:not(:disabled),
   :root[data-theme="dark"] .btn:hover:not(:disabled) {
-    border-color: #62666F;
-    background-color: var(--field);
+    background-color: var(--surface-muted-strong);
   }
 
   :root[data-theme="dark"] .btn.pri,
-  :root[data-theme="dark"] .btn.pri:hover:not(:disabled),
   :root[data-theme="dark"] #app > aside nav button.on,
-  :root[data-theme="dark"] .payroll thead th,
-  :root[data-theme="dark"] thead th,
   :root[data-theme="dark"] .tag.warn {
-    border-color: var(--ac-strong);
-    background: var(--ac-strong);
+    background: var(--ac);
     color: var(--on);
   }
 
   :root[data-theme="dark"] .btn.pri:hover:not(:disabled) {
     background: var(--ac-hover);
-    border-color: var(--ac-hover);
+    color: var(--on);
+  }
+
+  :root[data-theme="dark"] .payroll thead th,
+  :root[data-theme="dark"] thead th {
+    background: var(--surface-muted-strong);
+    color: var(--tx);
   }
 
   :root[data-theme="dark"] header,
   :root[data-theme="dark"] #app > aside,
   :root[data-theme="dark"] #app > .mobile-topbar {
-    border-color: var(--border-color);
-    background: rgba(32, 33, 36, 0.94);
+    background: rgba(19, 19, 20, 0.88);
   }
 
   :root[data-theme="dark"] #app > .mobile-menu .mobile-menu-panel {
-    border-color: var(--border-color);
     background: var(--pn);
   }
 
   :root[data-theme="dark"] #app > .mobile-menu .mobile-menu-links button[aria-current="page"],
   :root[data-theme="dark"] #app > aside nav button[aria-current="page"] {
-    border-color: var(--border-accent);
     background: var(--surface-info);
     color: var(--text-accent);
   }
 
   :root[data-theme="dark"] #app > .mobile-menu .mobile-menu-footer button {
-    border-color: var(--border-danger);
     background: var(--surface-danger);
     color: var(--text-danger);
   }
 
   :root[data-theme="dark"] #net,
   :root[data-theme="dark"] #app > aside .nav-actions #net {
-    border-color: var(--border-success);
     background: var(--surface-success);
     color: var(--text-success);
   }
 
   :root[data-theme="dark"] #net.off,
   :root[data-theme="dark"] #app > aside .nav-actions #net.off {
-    border-color: var(--border-danger);
     background: var(--surface-danger);
     color: var(--text-danger);
   }
@@ -177,20 +208,17 @@
   :root[data-theme="dark"] .tag,
   :root[data-theme="dark"] .week-current span,
   :root[data-theme="dark"] .payroll-detail-btn {
-    border-color: var(--border-accent);
     background: var(--surface-info);
     color: var(--text-accent);
   }
 
   :root[data-theme="dark"] .payroll-detail-btn:hover,
   :root[data-theme="dark"] .theme-toggle:hover:not(:disabled) {
-    border-color: var(--border-accent);
     background: var(--surface-info-strong);
     color: var(--text-accent);
   }
 
   :root[data-theme="dark"] .dropdown-option.selected {
-    border-color: var(--border-accent);
     background: var(--surface-info);
     color: var(--text-accent);
   }
@@ -211,9 +239,8 @@
 
   :root[data-theme="dark"] .payroll tbody tr.payroll-paid [data-col="total"] b,
   :root[data-theme="dark"] .payroll .paid-tag {
-    border-color: transparent;
-    background: #10B981;
-    color: #FFFFFF;
+    background: var(--paid);
+    color: #04210F;
   }
 
   :root[data-theme="dark"] .payroll [data-col="total"] b,
@@ -228,12 +255,10 @@
 
   :root[data-theme="dark"] .payroll [data-col="total"] b,
   :root[data-theme="dark"] .payroll-detail-grid > div.is-positive {
-    border-color: var(--border-success);
     background: var(--surface-success);
   }
 
   :root[data-theme="dark"] .payroll-detail-grid > div.is-negative {
-    border-color: var(--border-danger);
     background: var(--surface-danger);
   }
 
@@ -253,13 +278,12 @@
 
   :root[data-theme="dark"] .week-arrow:hover:not(:disabled),
   :root[data-theme="dark"] .week-today:hover:not(:disabled) {
-    border-color: var(--ac-strong);
-    background: var(--ac-strong);
-    color: var(--on);
+    background: var(--surface-info);
+    color: var(--text-accent);
   }
 
   :root[data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #555960;
+    background: #444746;
   }
 
   :root[data-theme="dark"] .login-theme-toggle {
@@ -268,61 +292,6 @@
     right: max(16px, env(safe-area-inset-right));
     z-index: 1;
   }
-}
-
-/* ==========================================================
-   SISTEMA DE DISEÑO — CARD UI & MINIMALISMO MODERNO (LIGHT/DARK)
-   Paleta: Fondo Gris Suave (#F1F5F9), Tarjetas Blancas (#FFFFFF),
-         Acento Principal Azul Cobalto (#1c2b8c) & Esmeralda (#10B981)
-   ========================================================== */
-
-:root {
-  color-scheme: light;
-  --bg: #F1F5F9;
-  --pn: #FFFFFF;
-  --field: #F8FAFC;
-  --tx: #0F172A;
-  --t2: #64748B;
-  --ac: #1c2b8c;
-  --ac-hover: #2639B3;
-  --ac-soft: #1c2b8c;
-  --on: #FFFFFF;
-  --paid: #10B981;
-  --paid-bright: #047857;
-  --ok: #047857;
-  --wn: #92400E;
-  --bd: #EF4444;
-  --tot: #EFF6FF;
-  --border-color: #E2E8F0;
-  --surface-muted: #F8FAFC;
-  --surface-muted-strong: #F1F5F9;
-  --surface-info: #EFF6FF;
-  --surface-info-strong: #DBEAFE;
-  --surface-success: #ECFDF5;
-  --surface-success-soft: #F0FDF4;
-  --surface-success-strong: #DCFCE7;
-  --surface-danger: #FEF2F2;
-  --surface-warning: #FFFBEB;
-  --surface-warning-strong: #FEF3C7;
-  --text-accent: #1c2b8c;
-  --text-success: #047857;
-  --text-success-strong: #059669;
-  --text-danger: #B91C1C;
-  --text-warning: #92400E;
-  --border-accent: rgba(28, 43, 140, 0.25);
-  --border-success: #A7F3D0;
-  --border-danger: #FECACA;
-  --border-warning: #FDE68A;
-  --shadow-color: rgba(15, 23, 42, 0.08);
-  --shadow-panel: 0 2px 4px rgba(15, 23, 42, 0.03),
-    0 8px 16px -6px rgba(15, 23, 42, 0.07),
-    0 22px 44px -20px rgba(15, 23, 42, 0.14);
-  --shadow-panel-hover: 0 3px 6px rgba(15, 23, 42, 0.04),
-    0 12px 24px -8px rgba(15, 23, 42, 0.1),
-    0 28px 48px -20px rgba(15, 23, 42, 0.18);
-  --shadow-control: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-active: 0 1px 1px rgba(15, 23, 42, 0.04);
-  --focus: 0 0 0 3px rgba(28, 43, 140, 0.16);
 }
 
 * {
@@ -334,10 +303,10 @@
   font-family: "Material Symbols Rounded";
   font-size: 24px;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
   font-feature-settings: "liga";
   -webkit-font-feature-settings: "liga";
-  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
   line-height: 1;
   letter-spacing: normal;
   white-space: nowrap;
@@ -352,7 +321,7 @@ body {
   background: var(--bg);
   color: var(--tx);
   font:
-    16px/1.45 "Inter",
+    16px/1.5 "Plus Jakarta Sans",
     system-ui,
     -apple-system,
     "Segoe UI",
@@ -364,8 +333,8 @@ body {
 
 body {
   transition:
-    background-color 0.2s,
-    color 0.2s;
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 button,
@@ -377,18 +346,18 @@ textarea {
 }
 
 button {
-  border: 1px solid var(--border-color);
+  border: 0;
   cursor: pointer;
   transition:
     transform 120ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 button:active:not(:disabled),
 select:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 
 button:focus-visible,
@@ -407,14 +376,14 @@ select:focus-visible {
 }
 
 .err {
-  color: #DC2626;
+  color: var(--text-danger);
 }
 
+/* Superficies redondeadas estilo Material 3 */
 .card {
   background: var(--pn);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: 24px;
+  padding: 22px 24px;
   margin: 16px 0;
   box-shadow: var(--shadow-panel);
 }
@@ -423,14 +392,13 @@ input,
 select {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--pn);
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: var(--field);
   color: var(--tx);
   font-weight: 500;
-  box-shadow: var(--shadow-control);
   transition:
     box-shadow 0.16s ease,
     background-color 0.16s ease,
@@ -439,13 +407,12 @@ select {
 
 input:hover:not(:disabled),
 select:hover:not(:disabled) {
-  border-color: #CBD5E1;
-  background: var(--field);
+  background: var(--surface-muted-strong);
 }
 
 input::placeholder {
-  color: #94A3B8;
-  opacity: 1;
+  color: var(--t2);
+  opacity: 0.75;
 }
 
 input:focus,
@@ -458,24 +425,19 @@ select:focus {
 
 input:disabled,
 select:disabled {
-  opacity: 0.55;
-  background: #F1F5F9;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 select {
   appearance: none;
   padding-right: 42px;
-  transition:
-    box-shadow 0.16s ease,
-    background-color 0.16s ease,
-    border-color 0.16s ease;
   background-image:
     linear-gradient(45deg, transparent 50%, var(--t2) 50%),
     linear-gradient(135deg, var(--t2) 50%, transparent 50%);
   background-position:
-    calc(100% - 18px) 20px,
-    calc(100% - 13px) 20px;
+    calc(100% - 18px) 21px,
+    calc(100% - 13px) 21px;
   background-size: 5px 5px;
   background-repeat: no-repeat;
   cursor: pointer;
@@ -500,7 +462,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 label {
   display: block;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   color: var(--t2);
   font-size: 0.84rem;
   font-weight: 600;
@@ -511,6 +473,7 @@ label select {
   margin-top: 6px;
 }
 
+/* Botones tipo píldora (Pill-shaped) */
 .btn {
   display: inline-flex;
   min-height: 42px;
@@ -519,51 +482,32 @@ label select {
   justify-content: center;
   gap: 8px;
   margin: 0 8px 8px 0;
-  padding: 9px 18px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--pn);
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: var(--field);
   color: var(--tx);
   font-weight: 600;
-  box-shadow: var(--shadow-control);
-  transition:
-    transform 120ms ease,
-    box-shadow 150ms ease,
-    color 150ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--field);
-  border-color: #CBD5E1;
+  background: var(--surface-muted-strong);
   color: var(--tx);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.1);
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--shadow-active);
 }
 
 .btn.pri {
-  border-color: var(--ac);
   background: var(--ac);
   color: var(--on);
-  box-shadow: 0 6px 16px -4px rgba(28, 43, 140, 0.35);
   max-width: fit-content;
 }
 
 .btn.pri:hover:not(:disabled) {
   background: var(--ac-hover);
-  border-color: var(--ac-hover);
   color: var(--on);
-  box-shadow: 0 8px 20px -4px rgba(28, 43, 140, 0.45);
+  box-shadow: 0 4px 12px rgba(11, 87, 208, 0.25);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
   transform: none;
 }
@@ -577,19 +521,14 @@ label select {
   place-items: center;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 9999px;
   background: var(--field);
   color: var(--tx);
-  box-shadow: none;
 }
 
 .theme-toggle:hover:not(:disabled) {
-  border-color: var(--ac);
   background: var(--surface-info);
   color: var(--text-accent);
-  transform: none;
-  box-shadow: none;
 }
 
 .theme-toggle .material-symbols-rounded {
@@ -646,7 +585,7 @@ label select {
   display: block;
   margin-top: 6px;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -656,7 +595,7 @@ label select {
 }
 
 .dashboard-section > h2 {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--tx);
@@ -669,41 +608,40 @@ label select {
   gap: 16px;
 }
 
-/* Estilo Card UI con micro-acento inferior debajo de la cifra (estilo Lamine Yamal) */
+/* Tarjetas KPI estilo Gemini */
 .dashboard-stat {
   position: relative;
   display: flex;
   min-width: 0;
-  min-height: 112px;
+  min-height: 116px;
   flex-direction: column;
   justify-content: space-between;
   margin: 0;
-  padding: 18px 20px 22px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 20px;
+  padding: 20px 22px;
+  border-radius: 24px;
   background: var(--pn);
   box-shadow: var(--shadow-panel);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .dashboard-stat:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-panel-hover);
+  background: var(--field);
 }
 
 .dashboard-stat::after {
   content: "";
   display: block;
-  width: 34px;
-  height: 3.5px;
+  width: 32px;
+  height: 4px;
   margin-top: 10px;
   border-radius: 99px;
-  background: #10B981;
+  background: var(--ac);
 }
 
 .dashboard-stat > span {
   color: var(--t2);
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 500;
   line-height: 1.3;
 }
@@ -711,7 +649,7 @@ label select {
 .dashboard-stat b {
   margin-top: 6px;
   font-size: clamp(1.35rem, 5vw, 1.75rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--tx);
   line-height: 1.15;
@@ -719,29 +657,28 @@ label select {
 }
 
 .dashboard-section--people .dashboard-stat::after {
-  background: #2563EB;
+  background: #4285F4;
 }
 
 .dashboard-section--sales .dashboard-stat::after {
-  background: #F59E0B;
+  background: #9B72CB;
 }
 
 .dashboard-section--payroll .dashboard-stat::after {
-  background: #7C3AED;
+  background: #D96570;
 }
 
 .dashboard-stat--featured {
-  border: 1px solid rgba(16, 185, 129, 0.28);
-  background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%);
+  background: linear-gradient(145deg, #FFFFFF 0%, #E8F0FE 100%);
 }
 
 .dashboard-stat--featured::after {
-  background: #10B981;
-  width: 44px;
+  background: var(--gemini-grad);
+  width: 48px;
 }
 
 .dashboard-stat--featured b {
-  color: #059669;
+  color: var(--text-accent);
 }
 
 @media (min-width: 900px) {
@@ -761,15 +698,14 @@ label select {
   gap: 14px;
   flex-wrap: wrap;
   background: var(--pn);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 18px;
+  border-radius: 22px;
   box-shadow: var(--shadow-panel);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
 .item:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-panel-hover);
+  background: var(--field);
 }
 
 .f4 {
@@ -799,75 +735,65 @@ td {
 }
 
 thead th {
-  background: var(--ac);
-  color: var(--on);
+  background: var(--surface-muted-strong);
+  color: var(--tx);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  border: 0;
 }
 
 thead th:first-child {
-  border-radius: 12px 0 0 12px;
+  border-radius: 16px 0 0 16px;
 }
 
 thead th:last-child {
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 16px 16px 0;
 }
 
 tbody tr {
   background: var(--pn);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-
-tbody td {
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
 }
 
 tbody td:first-child {
-  border-left: 1px solid var(--border-color);
-  border-radius: 14px 0 0 14px;
+  border-radius: 16px 0 0 16px;
 }
 
 tbody td:last-child {
-  border-right: 1px solid var(--border-color);
-  border-radius: 0 14px 14px 0;
+  border-radius: 0 16px 16px 0;
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border: 1px solid rgba(28, 43, 140, 0.16);
+  padding: 4px 12px;
   border-radius: 999px;
-  background: #EFF6FF;
-  color: var(--ac);
+  background: var(--surface-info);
+  color: var(--text-accent);
   font-size: 0.75rem;
   font-weight: 600;
-  box-shadow: none;
 }
 
 .tag.warn {
-  border-color: transparent;
   background: var(--ac);
   color: var(--on);
 }
 
+/* Pantalla Login estilo Gemini */
 #login {
   display: grid;
   min-height: 100dvh;
   place-items: center;
   padding: 18px;
-  background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+  background: radial-gradient(circle at 50% 0%, #E8F0FE 0%, #F8FAFD 70%);
 }
 
 #login form {
   width: min(100%, 400px);
-  padding: 32px 28px;
-  border-radius: 24px;
-  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.12);
+  padding: 36px 32px;
+  border-radius: 28px;
+  background: var(--pn);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
 }
 
 .brand-logo {
@@ -876,7 +802,7 @@ tbody td:last-child {
 }
 
 .login-logo {
-  width: min(100%, 220px);
+  width: min(100%, 210px);
   margin: 0 auto 24px;
 }
 
@@ -888,7 +814,7 @@ tbody td:last-child {
 #login h2 {
   margin: 0 0 22px;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-align: center;
 }
@@ -896,8 +822,15 @@ tbody td:last-child {
 #login .btn {
   width: 100%;
   max-width: none;
-  margin-top: 12px;
-  min-height: 46px;
+  margin-top: 14px;
+  min-height: 48px;
+  background: var(--gemini-grad);
+  color: #FFFFFF;
+}
+
+#login .btn:hover:not(:disabled) {
+  background: var(--gemini-grad-hover);
+  color: #FFFFFF;
 }
 
 #app {
@@ -913,9 +846,8 @@ header {
   justify-content: flex-end;
   flex-wrap: wrap;
   padding: 14px 20px;
-  border-bottom: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
+  background: rgba(248, 250, 253, 0.85);
+  backdrop-filter: blur(16px);
 }
 
 header span {
@@ -928,19 +860,16 @@ header span {
 header #net {
   margin: 0;
   padding: 5px 12px;
-  border: 1px solid rgba(16, 185, 129, 0.25);
   border-radius: 999px;
-  background: #ECFDF5;
-  color: #059669;
+  background: var(--surface-success);
+  color: var(--text-success);
   font-size: 0.78rem;
   font-weight: 700;
-  box-shadow: none;
 }
 
 #net.off {
-  border-color: rgba(239, 68, 68, 0.25);
-  background: #FEF2F2;
-  color: #DC2626;
+  background: var(--surface-danger);
+  color: var(--text-danger);
 }
 
 header .btn {
@@ -965,9 +894,8 @@ aside {
   left: 0;
   z-index: 5;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border-color);
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
+  background: rgba(248, 250, 253, 0.9);
+  backdrop-filter: blur(16px);
 }
 
 nav {
@@ -981,18 +909,12 @@ nav button {
   flex: 1 0 auto;
   min-width: 64px;
   min-height: 42px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  border-radius: 12px;
+  padding: 8px 16px;
+  border-radius: 9999px;
   background: transparent;
   color: var(--t2);
   font-size: 0.84rem;
   font-weight: 600;
-  box-shadow: none;
-  transition:
-    transform 120ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
 }
 
 nav button:hover {
@@ -1001,36 +923,34 @@ nav button:hover {
 }
 
 nav button.on {
-  background: var(--ac);
-  color: var(--on);
-  font-weight: 600;
-  box-shadow: 0 4px 12px -2px rgba(28, 43, 140, 0.3);
+  background: var(--surface-info);
+  color: var(--text-accent);
+  font-weight: 700;
 }
 
 dialog {
   width: min(92vw, 460px);
-  padding: 24px;
-  border: 1px solid var(--border-color);
-  border-radius: 22px;
+  padding: 28px;
+  border-radius: 28px;
   background: var(--pn);
   color: var(--tx);
-  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
 }
 
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px);
 }
 
 dialog form h3 {
   margin: 0 0 18px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 dialog .btns {
   justify-content: flex-end;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 #toast {
@@ -1039,15 +959,13 @@ dialog .btns {
   bottom: calc(92px + env(safe-area-inset-bottom));
   z-index: 9;
   max-width: 90vw;
-  padding: 12px 20px;
+  padding: 12px 22px;
   transform: translateX(-50%);
-  border: 1px solid var(--border-color);
-  border-left: 4px solid var(--ac);
-  border-radius: 14px;
-  background: var(--pn);
-  color: var(--tx);
+  border-radius: 9999px;
+  background: var(--tx);
+  color: var(--pn);
   font-weight: 600;
-  box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
@@ -1058,8 +976,8 @@ dialog .btns {
 }
 
 #toast.err {
-  border-left-color: #EF4444;
-  color: #DC2626;
+  background: var(--surface-danger);
+  color: var(--text-danger);
 }
 
 .week-picker {
@@ -1068,7 +986,8 @@ dialog .btns {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 16px 20px;
+  padding: 14px 20px;
+  border-radius: 24px;
 }
 
 .week-current {
@@ -1080,11 +999,10 @@ dialog .btns {
 .week-current span {
   display: inline-block;
   width: fit-content;
-  padding: 3px 9px;
-  border: 0;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: #EFF6FF;
-  color: var(--ac);
+  background: var(--surface-info);
+  color: var(--text-accent);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -1092,7 +1010,7 @@ dialog .btns {
 
 .week-current b {
   font-size: 1.12rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -1102,31 +1020,16 @@ dialog .btns {
   min-width: 44px;
   min-height: 44px;
   place-items: center;
-  padding: 8px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  padding: 8px 18px;
+  border-radius: 9999px;
   background: var(--field);
   color: var(--tx);
-  box-shadow: var(--shadow-control);
-  transition:
-    transform 120ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
 }
 
 .week-arrow:hover:not(:disabled),
 .week-today:hover:not(:disabled) {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--on);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px -4px rgba(28, 43, 140, 0.3);
-}
-
-.week-arrow:active:not(:disabled),
-.week-today:active:not(:disabled) {
-  transform: scale(0.98);
+  background: var(--surface-info);
+  color: var(--text-accent);
 }
 
 .week-today {
@@ -1145,7 +1048,7 @@ dialog .btns {
 
 .payroll-title h2 {
   margin: 8px 0;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -1162,8 +1065,8 @@ dialog .btns {
 
 .payroll thead th {
   padding: 12px 10px;
-  background: var(--ac);
-  color: var(--on);
+  background: var(--surface-muted-strong);
+  color: var(--tx);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -1176,63 +1079,56 @@ dialog .btns {
 
 .payroll tbody tr:not(.payroll-section) {
   background: var(--pn);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .payroll tbody tr:not(.payroll-section):hover {
-  background: #F8FAFC;
+  background: var(--field);
 }
 
 .payroll tbody tr:not(.payroll-section) td:first-child {
-  border-radius: 14px 0 0 14px;
+  border-radius: 16px 0 0 16px;
   color: var(--t2);
   font-weight: 700;
 }
 
 .payroll tbody tr:not(.payroll-section) td:last-child {
-  border-radius: 0 14px 14px 0;
+  border-radius: 0 16px 16px 0;
 }
 
 .payroll tbody tr.payroll-section {
   background: transparent;
-  box-shadow: none;
 }
 
 .payroll-section th {
   width: 100%;
-  padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
-  border-left: 4px solid color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
-  color: #fff;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--surface-info);
+  color: var(--text-accent);
   text-align: left;
   font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .payroll [data-col="total"] b {
   display: inline-block;
-  padding: 5px 12px;
-  border: 0;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: #ECFDF5;
-  color: #059669;
-  font-weight: 800;
+  background: var(--surface-success);
+  color: var(--text-success);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  box-shadow: none;
 }
 
 .payroll-total {
-  border-radius: 18px;
+  border-radius: 24px;
 }
 
 .payroll-total b {
   font-size: 1.3rem;
-  font-weight: 800;
-  color: #059669;
+  font-weight: 700;
+  color: var(--text-success);
 }
 
 .payroll-total span {
@@ -1248,7 +1144,7 @@ dialog .btns {
 ::-webkit-scrollbar-thumb {
   border: 2px solid var(--bg);
   border-radius: 99px;
-  background: #CBD5E1;
+  background: #C4C7C5;
 }
 
 ::-webkit-scrollbar-track {
@@ -1266,9 +1162,6 @@ dialog .btns {
     left: 0;
     width: 224px;
     padding: 22px 14px;
-    border-top: 0;
-    border-right: 1px solid var(--border-color);
-    border-radius: 0;
     background: var(--pn);
   }
 
@@ -1278,9 +1171,8 @@ dialog .btns {
     gap: 10px;
     margin: 2px 4px 22px;
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--border-color);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 700;
   }
 
   .logo .brand-logo {
@@ -1299,7 +1191,7 @@ dialog .btns {
   nav button {
     flex: 0 0 auto;
     text-align: left;
-    padding: 0 14px;
+    padding: 0 16px;
     font-size: 0.94rem;
   }
 }
@@ -1371,21 +1263,19 @@ dialog .btns {
     padding: 4px 6px;
     border-radius: 999px;
     font-size: 0.72rem;
-    box-shadow: none;
   }
 
   .payroll tbody tr:not(.payroll-section) td:first-child {
-    border-radius: 12px 0 0 12px;
+    border-radius: 14px 0 0 14px;
   }
 
   .payroll tbody tr:not(.payroll-section) td:last-child {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 14px 14px 0;
   }
 
   .payroll .tag {
     font-size: 0.58rem;
     padding: 2px 6px;
-    box-shadow: none;
   }
 
   .payroll-section th {
@@ -1437,18 +1327,14 @@ dialog .btns {
 
   .payroll [data-col="total"] b {
     background: none;
-    border: 0;
-    box-shadow: none;
     color: #000;
     padding: 0;
   }
 
   .payroll-section th {
     background: transparent;
-    border: 0;
     border-radius: 0;
     color: #333 !important;
-    box-shadow: none;
   }
 }
 
@@ -1467,33 +1353,29 @@ dialog .btns {
 .dropdown-trigger {
   display: flex;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--pn);
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--field);
   color: var(--tx);
   font-weight: 600;
   text-align: left;
-  box-shadow: var(--shadow-control);
 }
 
 .dropdown-trigger:hover {
-  background: var(--field);
-  border-color: #CBD5E1;
+  background: var(--surface-muted-strong);
   color: var(--tx);
 }
 
 .dropdown-trigger:active:not(:disabled) {
   transform: scale(0.99);
-  border-color: var(--ac);
 }
 
 .dropdown-trigger[aria-expanded="true"] {
-  border-color: var(--ac);
+  background: var(--pn);
   box-shadow: var(--focus);
 }
 
@@ -1524,10 +1406,9 @@ dialog .btns {
   gap: 4px;
   overflow-y: auto;
   padding: 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--pn);
-  box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
 }
 
 .dropdown-menu[hidden] {
@@ -1538,15 +1419,13 @@ dialog .btns {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 38px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
   background: transparent;
   color: var(--tx);
   font-weight: 500;
   text-align: left;
-  box-shadow: none;
   transition:
     background-color 0.12s,
     color 0.12s;
@@ -1558,9 +1437,8 @@ dialog .btns {
 }
 
 .dropdown-option.selected {
-  border: 0;
-  background: #EFF6FF;
-  color: var(--ac);
+  background: var(--surface-info);
+  color: var(--text-accent);
   font-weight: 700;
 }
 
@@ -1581,15 +1459,14 @@ dialog .btns {
 
 .item {
   min-height: 68px;
-  padding: 14px 18px;
-  border-radius: 18px;
+  padding: 16px 20px;
+  border-radius: 22px;
 }
 
 .mov {
   margin-bottom: 14px;
-  padding: 16px 18px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 18px;
+  padding: 18px 20px;
+  border-radius: 24px;
   background: var(--pn);
   box-shadow: var(--shadow-panel);
   max-width: 650px;
@@ -1612,8 +1489,7 @@ dialog .btns {
 
 .mov-role {
   flex: none;
-  padding: 3px 10px;
-  border: 0;
+  padding: 4px 12px;
   border-radius: 999px;
   background: var(--field);
   color: var(--t2);
@@ -1636,9 +1512,9 @@ dialog .btns {
 .mov .f4 input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 7px 10px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -1647,7 +1523,7 @@ dialog .btns {
 
 .capture-group h3 {
   margin: 24px 2px 10px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -1675,11 +1551,18 @@ dialog .btns {
   display: flex;
   width: 100%;
   max-width: none;
-  min-height: 52px;
+  min-height: 54px;
   justify-content: center;
   margin: 18px 0;
-  padding: 13px;
-  border-radius: 16px;
+  padding: 14px;
+  border-radius: 9999px;
+  background: var(--gemini-grad);
+  color: #FFFFFF;
+}
+
+.save-all:hover:not(:disabled) {
+  background: var(--gemini-grad-hover);
+  color: #FFFFFF;
 }
 
 .save-all span {
@@ -1687,12 +1570,11 @@ dialog .btns {
   min-width: 26px;
   height: 26px;
   place-items: center;
-  border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--on);
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (max-width: 760px) {
@@ -1708,7 +1590,7 @@ dialog .btns {
   }
 
   .mov {
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
 
   .mov .f4 {
@@ -1742,7 +1624,7 @@ dialog .btns {
 
   .item {
     min-height: 60px;
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
 }
 
@@ -2003,17 +1885,16 @@ dialog .btns {
 
   header .btn {
     min-height: 38px;
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: 0.82rem;
   }
 
   .card {
-    padding: 14px;
+    padding: 16px;
     margin: 12px 0;
-    border-radius: 18px;
+    border-radius: 22px;
   }
 
-  /* Selector de semana limpio en 2 filas para cualquier celular (<=640px) */
   .week-picker {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
@@ -2078,7 +1959,7 @@ dialog .btns {
 
   .payroll-title .btn {
     min-height: 38px;
-    padding: 7px 12px;
+    padding: 7px 14px;
     font-size: 0.8rem;
     margin: 0;
   }
@@ -2093,7 +1974,7 @@ dialog .btns {
 
   dialog {
     width: calc(100vw - 24px);
-    padding: 18px;
+    padding: 20px;
   }
 
   #login {
@@ -2101,7 +1982,7 @@ dialog .btns {
   }
 
   #login form {
-    padding: 24px 18px;
+    padding: 28px 20px;
   }
 }
 
@@ -2122,7 +2003,6 @@ dialog .btns {
     font-size: 0.68rem;
     line-height: 1.15;
     white-space: normal;
-    box-shadow: none;
   }
 }
 
@@ -2131,7 +2011,6 @@ dialog .btns {
   cursor: not-allowed;
 }
 
-/* Encabezados de tabla de nómina con acento #1c2b8c */
 :root {
   --app-fixed-topbar-height: 68px;
 }
@@ -2145,8 +2024,8 @@ dialog .btns {
 }
 
 .payroll thead th {
-  background: var(--ac);
-  color: var(--on);
+  background: var(--surface-muted-strong);
+  color: var(--tx);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2161,11 +2040,11 @@ dialog .btns {
 }
 
 .payroll thead th:first-child {
-  border-radius: 12px 0 0 12px;
+  border-radius: 16px 0 0 16px;
 }
 
 .payroll thead th:last-child {
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 16px 16px 0;
 }
 
 @media (max-width: 640px) {
@@ -2182,7 +2061,6 @@ dialog .btns {
   }
 }
 
-/* Filtros de Personal e Historial */
 .staff-filters > .custom-dropdown,
 .history-filters > .custom-dropdown {
   min-width: 0;
@@ -2213,18 +2091,16 @@ dialog .btns {
 
 .payroll-detail-btn {
   min-height: 36px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: #EFF6FF;
-  color: var(--ac);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: var(--surface-info);
+  color: var(--text-accent);
   font-size: 0.74rem;
   font-weight: 700;
-  box-shadow: none;
 }
 
 .payroll-detail-btn:hover {
-  background: #DBEAFE;
+  background: var(--surface-info-strong);
 }
 
 .payroll-detail {
@@ -2249,11 +2125,9 @@ dialog .btns {
   display: grid;
   gap: 4px;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
   background: var(--field);
-  box-shadow: none;
 }
 
 .payroll-detail-grid span {
@@ -2265,7 +2139,7 @@ dialog .btns {
 .payroll-detail-grid b {
   overflow-wrap: anywhere;
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .payroll-detail > .btn {
@@ -2321,7 +2195,7 @@ dialog .btns {
 
   .payroll-detail-btn {
     min-height: 34px;
-    padding: 5px 8px;
+    padding: 5px 10px;
     font-size: 0.68rem;
   }
 
@@ -2332,7 +2206,7 @@ dialog .btns {
 
   .payroll [data-col="actions"] .btn {
     margin: 2px;
-    padding: 5px 7px;
+    padding: 5px 9px;
     font-size: 0.65rem;
   }
 }
@@ -2392,7 +2266,7 @@ dialog .btns {
 
 .mov-heading:focus-visible {
   outline: none;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--focus);
 }
 
@@ -2411,18 +2285,17 @@ button {
 }
 
 .payroll tbody tr.payroll-paid {
-  background: #ECFDF5;
+  background: var(--surface-success-soft);
 }
 
 .payroll tbody tr.payroll-paid [data-col="total"] b {
-  background: #10B981;
+  background: var(--paid);
   color: #FFFFFF;
 }
 
 .payroll .paid-tag {
-  background: #10B981;
+  background: var(--paid);
   color: #FFFFFF;
-  border-color: transparent;
 }
 
 .week-arrow {
@@ -2441,11 +2314,11 @@ button {
   color: currentColor;
   font-family: "Material Symbols Rounded";
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 24px;
   font-feature-settings: "liga";
   -webkit-font-feature-settings: "liga";
-  font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
 .week-today {
@@ -2467,7 +2340,6 @@ button {
 .history-page .payroll-mobile-actions {
   display: none;
   background: transparent !important;
-  box-shadow: none !important;
 }
 
 thead th {
@@ -2484,8 +2356,6 @@ table tbody td {
 
 .payroll tbody tr:not(.payroll-section) {
   background: transparent;
-  box-shadow: none;
-  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.05));
 }
 
 .payroll tbody tr:not(.payroll-section) td {
@@ -2493,33 +2363,31 @@ table tbody td {
 }
 
 .payroll-detail-grid > div.is-positive {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: #ECFDF5;
+  background: var(--surface-success);
 }
 
 .payroll-detail-grid > div.is-positive b {
-  color: #059669;
+  color: var(--text-success);
 }
 
 .payroll-detail-grid > div.is-negative {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: #FEF2F2;
+  background: var(--surface-danger);
 }
 
 .payroll-detail-grid > div.is-negative b {
-  color: #DC2626;
+  color: var(--text-danger);
 }
 
 .payroll td[data-col="base"],
 .payroll td[data-col="bonus"],
 .payroll td[data-col="rate"],
 .payroll td[data-col="commission"] {
-  color: #059669;
+  color: var(--text-success);
   font-weight: 600;
 }
 
 .payroll td[data-col="sales"] {
-  color: var(--ac);
+  color: var(--text-accent);
   font-weight: 600;
 }
 
@@ -2527,54 +2395,54 @@ table tbody td {
 .payroll td[data-col="tardy"],
 .payroll td[data-col="discount"],
 .payroll td[data-col="excess"] {
-  color: #DC2626;
+  color: var(--text-danger);
   font-weight: 600;
 }
 
 .payroll td[data-col="total"] b {
-  background: #ECFDF5;
-  color: #059669;
+  background: var(--surface-success);
+  color: var(--text-success);
 }
 
 .payroll tbody tr:not(.payroll-section):hover td {
-  background: #F8FAFC;
+  background: var(--field);
 }
 
 .payroll tbody tr.payroll-paid td {
-  background: #F0FDF4;
+  background: var(--surface-success-soft);
 }
 
 .payroll tbody tr.payroll-paid:hover td {
-  background: #DCFCE7;
+  background: var(--surface-success-strong);
 }
 
 .payroll tbody tr:not(.payroll-section) td {
-  transition: background-color 100ms ease-out;
+  transition: background-color 120ms ease-out;
 }
 
 @media (max-width: 640px) {
   .payroll thead th[data-col="name"] {
-    border-radius: 12px 0 0 12px !important;
+    border-radius: 14px 0 0 14px !important;
   }
 
   .payroll thead th[data-col="total"]:last-of-type,
   .payroll thead th[data-col="details"] {
-    border-radius: 0 12px 12px 0 !important;
+    border-radius: 0 14px 14px 0 !important;
   }
 
   .payroll tbody tr:not(.payroll-section) td[data-col="name"] {
-    border-radius: 12px 0 0 12px !important;
+    border-radius: 14px 0 0 14px !important;
     background: var(--pn);
   }
 
   .payroll tbody tr:not(.payroll-section) td[data-col="details"] {
-    border-radius: 0 12px 12px 0 !important;
+    border-radius: 0 14px 14px 0 !important;
     background: var(--pn);
   }
 
   .payroll tbody tr.payroll-paid td[data-col="name"],
   .payroll tbody tr.payroll-paid td[data-col="details"] {
-    background: #F0FDF4;
+    background: var(--surface-success-soft);
   }
 }
 
@@ -2625,7 +2493,7 @@ table tbody td {
   .history-page .payroll.has-actions [data-col="actions"] .btn {
     min-width: 0;
     margin: 2px;
-    padding: 7px 8px;
+    padding: 7px 10px;
     font-size: 0.72rem;
   }
 }
@@ -2685,7 +2553,6 @@ table tbody td {
     gap: 6px;
     width: 100%;
     padding: 0 4px 12px !important;
-    border: 0 !important;
     background: transparent !important;
   }
 
@@ -2695,7 +2562,7 @@ table tbody td {
     min-width: 76px;
     min-height: 40px;
     margin: 0;
-    padding: 7px 8px;
+    padding: 7px 10px;
     font-size: 0.72rem;
     white-space: nowrap;
   }
@@ -2705,7 +2572,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td:first-child {
-    border-radius: 12px 0 0 12px;
+    border-radius: 14px 0 0 14px;
   }
 
   .history-page
@@ -2713,7 +2580,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td:last-child {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 14px 14px 0;
   }
 }
 
@@ -2757,7 +2624,6 @@ table tbody td {
     gap: 6px;
     width: 100%;
     padding: 0 4px 12px !important;
-    border: 0 !important;
     background: transparent !important;
   }
 
@@ -2767,7 +2633,7 @@ table tbody td {
     min-width: 76px;
     min-height: 40px;
     margin: 0;
-    padding: 7px 8px;
+    padding: 7px 10px;
     font-size: 0.72rem;
     white-space: nowrap;
   }
@@ -2777,7 +2643,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td:first-child {
-    border-radius: 12px 0 0 12px;
+    border-radius: 14px 0 0 14px;
   }
 
   .payroll-page
@@ -2785,7 +2651,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td:last-child {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 14px 14px 0;
   }
 }
 
@@ -2820,7 +2686,7 @@ table tbody td {
   .payroll-page .payroll-detail-btn {
     min-width: 0;
     min-height: 38px;
-    padding: 5px 7px;
+    padding: 5px 9px;
     font-size: 0.64rem;
   }
 
@@ -2828,7 +2694,7 @@ table tbody td {
     min-width: 0;
     min-height: 38px;
     margin: 0;
-    padding: 5px 7px;
+    padding: 5px 9px;
     font-size: 0.64rem;
     white-space: nowrap;
   }
@@ -2836,7 +2702,7 @@ table tbody td {
 
 @media (min-width: 641px) {
   .payroll-page .payroll thead th[data-col="total"] {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 16px 16px 0;
   }
 
   .payroll-page .payroll.has-actions thead th[data-col="total"] {
@@ -2844,7 +2710,7 @@ table tbody td {
   }
 
   .payroll-page .payroll.has-actions thead th[data-col="actions"] {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 16px 16px 0;
   }
 
   .payroll-page
@@ -2852,7 +2718,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td[data-col="total"] {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 16px 16px 0;
   }
 
   .payroll-page
@@ -2868,7 +2734,7 @@ table tbody td {
     tbody
     tr:not(.payroll-section)
     td[data-col="actions"] {
-    border-radius: 0 14px 14px 0;
+    border-radius: 0 16px 16px 0;
   }
 }
 
@@ -2881,7 +2747,7 @@ nav button {display:flex;align-items:center;gap:12px}
 @media (min-width:900px) {
   .sidebar-head {margin-bottom:22px}
   .sidebar-head .logo {margin:2px 4px 0;padding-bottom:16px;flex:1;min-width:0}
-  .sidebar-toggle {display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--border-color);border-radius:10px;background:var(--field);color:var(--tx);cursor:pointer}
+  .sidebar-toggle {display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:9999px;background:var(--field);color:var(--tx);cursor:pointer}
   .sidebar-toggle .material-symbols-rounded {font-size:21px}
   #app.sidebar-compact {padding-left:80px}
   #app.sidebar-compact aside {width:72px;padding:22px 10px}
@@ -2907,16 +2773,15 @@ nav button {display:flex;align-items:center;gap:12px}
     top:50%;
     z-index:100;
     transform:translateY(-50%);
-    padding:7px 12px;
-    border:1px solid var(--border-color);
-    border-radius:10px;
+    padding:7px 14px;
+    border-radius:9999px;
     background:var(--pn);
     color:var(--tx);
     font-size:.82rem;
     font-weight:600;
     line-height:1.2;
     white-space:nowrap;
-    box-shadow:0 8px 20px rgba(15,23,42,.12);
+    box-shadow:0 8px 20px rgba(0,0,0,.14);
     opacity:0;
     visibility:hidden;
     pointer-events:none;
@@ -2937,9 +2802,8 @@ nav button {display:flex;align-items:center;gap:12px}
   #app {padding-bottom:calc(136px + env(safe-area-inset-bottom));}
   aside {
     padding:6px 8px calc(7px + env(safe-area-inset-bottom));
-    border-top:1px solid var(--border-color);
-    background:rgba(255,255,255,.92);
-    backdrop-filter:blur(14px);
+    background:rgba(248,250,253,.9);
+    backdrop-filter:blur(16px);
   }
   nav {
     display:grid;
@@ -2959,12 +2823,11 @@ nav button {display:flex;align-items:center;gap:12px}
     min-width:0;
     min-height:48px;
     padding:4px 2px;
-    border-radius:12px;
+    border-radius:9999px;
     font-size:.62rem;
     line-height:1.05;
     white-space:normal;
     text-align:center;
-    box-shadow:none;
   }
   nav button .nav-icon {font-size:19px}
   nav button .nav-label {
@@ -2981,8 +2844,8 @@ nav button {display:flex;align-items:center;gap:12px}
     padding:8px 12px;
   }
   header .app-mobile-logo {width:76px;max-width:24vw}
-  header #net {justify-self:end;margin:0;padding:4px 9px;font-size:.68rem;box-shadow:none}
-  header #logout {min-height:36px;padding:5px 10px;font-size:.76rem}
+  header #net {justify-self:end;margin:0;padding:4px 10px;font-size:.68rem}
+  header #logout {min-height:36px;padding:5px 12px;font-size:.76rem}
   main {min-width:0;padding:8px 10px 16px}
   dialog {max-height:calc(100dvh - 24px);overflow:auto}
 }
@@ -2996,7 +2859,7 @@ nav button {display:flex;align-items:center;gap:12px}
   nav button .nav-icon {font-size:18px}
 }
 
-/* Isla flotante de navegacion movil */
+/* Isla flotante de navegacion movil estilo Material 3 Pill */
 @media (max-width:899px) {
   #app {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   aside {
@@ -3007,12 +2870,15 @@ nav button {display:flex;align-items:center;gap:12px}
     width:min(calc(100% - 24px),620px);
     padding:6px;
     transform:translateX(50%);
-    border:1px solid rgba(226,232,240,.9);
-    border-radius:26px;
-    background:rgba(255,255,255,.88);
-    box-shadow:0 12px 32px rgba(15,23,42,.12);
-    -webkit-backdrop-filter:blur(18px) saturate(150%);
-    backdrop-filter:blur(18px) saturate(150%);
+    border-radius:9999px;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 8px 28px rgba(0,0,0,.1);
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    backdrop-filter:blur(20px) saturate(160%);
+  }
+  :root[data-theme="dark"] aside {
+    background:rgba(30,31,32,.92);
+    box-shadow:0 8px 28px rgba(0,0,0,.4);
   }
   nav {
     grid-template-columns:repeat(6,minmax(0,1fr));
@@ -3024,12 +2890,10 @@ nav button {display:flex;align-items:center;gap:12px}
     min-height:58px;
     gap:4px;
     padding:5px 1px;
-    border:1px solid transparent;
-    border-radius:18px;
+    border-radius:9999px;
     background:transparent;
     font-size:.57rem;
     line-height:1.05;
-    box-shadow:none;
   }
   nav button .nav-icon {font-size:20px}
   nav button .nav-label {
@@ -3041,18 +2905,16 @@ nav button {display:flex;align-items:center;gap:12px}
     text-wrap:balance;
   }
   nav button.on {
-    border-color:transparent;
-    border-radius:18px;
-    background:var(--ac);
-    color:#fff;
+    border-radius:9999px;
+    background:var(--surface-info);
+    color:var(--text-accent);
   }
 }
 @media (max-width:380px) {
   #app {padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-  aside {width:calc(100% - 16px);padding:5px;border-radius:22px}
+  aside {width:calc(100% - 16px);padding:5px}
   nav {gap:1px}
-  nav button {min-height:56px;font-size:.53rem;border-radius:16px}
-  nav button.on {border-radius:16px}
+  nav button {min-height:56px;font-size:.53rem}
   nav button .nav-icon {font-size:19px}
 }
 
@@ -3073,75 +2935,71 @@ nav button {display:flex;align-items:center;gap:12px}
 #app > aside {
   position:fixed;top:env(safe-area-inset-top);right:0;bottom:auto;left:0;z-index:100;
   display:flex;align-items:center;gap:18px;width:100%;height:68px;box-sizing:border-box;
-  padding:8px 20px;border:0;border-bottom:1px solid var(--border-color);border-radius:0;
-  background:rgba(255,255,255,.9);box-shadow:0 4px 20px rgba(15,23,42,.05);
+  padding:8px 20px;border-radius:0;
+  background:rgba(248,250,253,.9);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:none;
 }
 #app > aside .sidebar-head {display:flex;align-items:center;flex:0 0 auto;margin:0}
-#app > aside .logo {display:flex;align-items:center;margin:0;padding:0;border:0}
+#app > aside .logo {display:flex;align-items:center;margin:0;padding:0}
 #app > aside .logo .brand-logo {display:block;width:126px;max-height:42px;object-fit:contain}
 #app > aside .sidebar-toggle {display:none}
 #app > aside nav {display:flex;flex:1;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;width:auto;padding:0;overflow-x:auto;overflow-y:visible}
-#app > aside nav button {flex:0 0 auto;min-width:0;min-height:44px;padding:0 14px;white-space:nowrap;text-align:center}
+#app > aside nav button {flex:0 0 auto;min-width:0;min-height:42px;padding:0 16px;white-space:nowrap;text-align:center}
 #app > aside .nav-actions {display:flex;flex:0 0 auto;align-items:center;gap:10px;margin-left:auto}
-#app > aside .nav-actions #net {margin:0;padding:4px 12px;border:1px solid rgba(16,185,129,.25);border-radius:999px;background:#ECFDF5;color:#047857;font-size:.78rem;font-weight:700;white-space:nowrap}
-#app > aside .nav-actions #net.off {border-color:rgba(239,68,68,.25);background:#FEF2F2;color:#DC2626}
-#app > aside .nav-actions #logout {min-height:44px;margin:0;padding:0 16px;white-space:nowrap}
+#app > aside .nav-actions #net {margin:0;padding:5px 12px;border-radius:999px;background:var(--surface-success);color:var(--text-success);font-size:.78rem;font-weight:700;white-space:nowrap}
+#app > aside .nav-actions #net.off {background:var(--surface-danger);color:var(--text-danger)}
+#app > aside .nav-actions #logout {min-height:42px;margin:0;padding:0 18px;white-space:nowrap}
 @media (min-width:900px) {
-  #app > aside nav {gap:3px}
+  #app > aside nav {gap:6px}
   #app > aside nav button {
-    gap:9px;padding-inline:11px;border-bottom:2px solid transparent;border-radius:10px;
-    color:var(--t2);font-size:.82rem;font-weight:500;box-shadow:none
+    gap:8px;padding-inline:16px;border-radius:9999px;
+    color:var(--t2);font-size:.84rem;font-weight:500
   }
   #app > aside nav button:hover:not([aria-current="page"]) {
-    background:var(--surface-muted);color:var(--tx)
+    background:var(--field);color:var(--tx)
   }
   #app > aside nav button.on,
   #app > aside nav button[aria-current="page"] {
-    border-color:transparent;border-bottom-color:var(--text-accent);
-    background:transparent;color:var(--text-accent);font-weight:650;box-shadow:none
+    background:var(--surface-info);color:var(--text-accent);font-weight:700
   }
-  #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info)}
+  #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info-strong)}
   :root[data-theme="dark"] #app > aside nav button.on,
   :root[data-theme="dark"] #app > aside nav button[aria-current="page"] {
-    border-color:transparent;border-bottom-color:var(--text-accent);
-    background:transparent;color:var(--text-accent)
+    background:var(--surface-info);color:var(--text-accent)
   }
-  :root[data-theme="dark"] #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info)}
+  :root[data-theme="dark"] #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info-strong)}
   #app > aside nav button .nav-icon {font-size:19px;color:inherit}
-  #app > aside .nav-actions {gap:8px;padding-inline-start:14px;border-inline-start:1px solid var(--border-color)}
+  #app > aside .nav-actions {gap:8px;padding-inline-start:14px}
   #app > aside .nav-actions #net {
-    padding:4px 10px;border-color:transparent;background:var(--surface-success);
+    padding:5px 12px;background:var(--surface-success);
     color:var(--text-success);font-weight:600
   }
   #app > aside .nav-actions #net.off {
-    border-color:transparent;background:var(--surface-danger);color:var(--text-danger)
+    background:var(--surface-danger);color:var(--text-danger)
   }
   #app > aside .nav-actions .theme-toggle {
-    border-color:transparent;background:transparent;color:var(--t2)
+    background:transparent;color:var(--t2)
   }
   #app > aside .nav-actions .theme-toggle:hover:not(:disabled) {
-    border-color:var(--border-accent);background:var(--surface-info);color:var(--text-accent)
+    background:var(--surface-info);color:var(--text-accent)
   }
   #app > aside .nav-actions #logout {
-    border-color:var(--border-color);background:transparent;color:var(--t2);
-    font-weight:500;box-shadow:none
+    background:var(--field);color:var(--tx);
+    font-weight:600
   }
   #app > aside .nav-actions #logout:hover:not(:disabled) {
-    border-color:var(--border-color);background:var(--surface-muted);color:var(--tx);
-    transform:none;box-shadow:none
+    background:var(--surface-muted-strong);color:var(--tx)
   }
 }
 @media (min-width:900px) and (forced-colors:active) {
   #app > aside nav button {color:ButtonText}
   #app > aside nav button.on,
   #app > aside nav button[aria-current="page"] {
-    border-bottom-color:Highlight;background:Canvas;color:Highlight
+    background:Canvas;color:Highlight
   }
-  #app > aside .nav-actions {border-inline-start-color:CanvasText}
   #app > aside .nav-actions #net,
   #app > aside .nav-actions #logout {
-    border-color:ButtonText;background:Canvas;color:ButtonText
+    background:Canvas;color:ButtonText
   }
 }
 #app > .mobile-topbar {display:none}
@@ -3150,7 +3008,7 @@ nav button {display:flex;align-items:center;gap:12px}
 #app.sidebar-compact > aside {width:100%;padding:8px 20px}
 #app.sidebar-compact > aside .sidebar-head {display:none}
 #app.sidebar-compact > aside nav {width:auto;flex-direction:row;overflow-x:auto}
-#app.sidebar-compact > aside nav button {width:auto;flex:0 0 auto;min-width:0;min-height:42px;padding:0 14px}
+#app.sidebar-compact > aside nav button {width:auto;flex:0 0 auto;min-width:0;min-height:42px;padding:0 16px}
 #app.sidebar-compact > aside nav .nav-label {display:inline}
 #app.sidebar-compact > aside nav .nav-icon {font-size:21px}
 #app.attendance-app {padding-top:calc(82px + env(safe-area-inset-top))}
@@ -3160,77 +3018,78 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > .mobile-topbar {
     position:fixed;top:env(safe-area-inset-top);right:0;left:0;z-index:101;
     display:flex;align-items:center;justify-content:space-between;height:58px;padding:7px 16px;
-    border-bottom:1px solid var(--border-color);background:rgba(255,255,255,.92);
-    box-shadow:0 4px 16px rgba(15,23,42,.05);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+    background:rgba(248,250,253,.92);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
   }
   #app > .mobile-topbar .brand-logo {display:block;width:118px;max-height:42px;object-fit:contain}
   #app > .mobile-topbar .mobile-topbar-actions {display:flex;align-items:center;gap:8px}
   #app > .mobile-topbar button,
   #app > .mobile-menu .mobile-menu-head button {
     display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;
-    border:1px solid var(--border-color);border-radius:12px;background:var(--field);color:var(--tx);
-    box-shadow:none;cursor:pointer
+    border-radius:9999px;background:var(--field);color:var(--tx);
+    cursor:pointer
   }
   #app > .mobile-topbar button .material-symbols-rounded,
   #app > .mobile-menu .mobile-menu-head button .material-symbols-rounded {font-size:24px}
   #app > .mobile-menu {
     position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;max-height:none;
-    margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;color:var(--tx);box-shadow:none
+    margin:0;padding:0;overflow:hidden;border-radius:0;background:transparent;color:var(--tx)
   }
-  #app > .mobile-menu::backdrop {background:rgba(15,23,42,.42)}
+  #app > .mobile-menu::backdrop {background:rgba(0,0,0,.42)}
   #app > .mobile-menu .mobile-menu-panel {
     position:absolute;inset-block:0;inset-inline-start:0;
     display:flex;flex-direction:column;width:min(86vw,340px);height:100%;max-height:100dvh;
     margin:0;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
-    border:0;border-inline-end:1px solid var(--border-color);border-radius:0 24px 24px 0;
-    background:var(--pn);box-shadow:12px 0 36px rgba(15,23,42,.16);
+    border-radius:0 28px 28px 0;
+    background:var(--pn);box-shadow:12px 0 36px rgba(0,0,0,.18);
     animation:mobile-menu-enter .22s cubic-bezier(.2,.8,.2,1) both
   }
   @keyframes mobile-menu-enter {from {transform:translateX(-100%)} to {transform:translateX(0)}}
-  #app > .mobile-menu .mobile-menu-head {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--border-color)}
+  #app > .mobile-menu .mobile-menu-head {display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:16px}
   #app > .mobile-menu .mobile-menu-head .brand-logo {display:block;width:112px;max-height:38px;object-fit:contain}
   #app > .mobile-menu .mobile-menu-section-label {
-    margin:22px 10px 8px;color:var(--t2);font-size:.7rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase
+    margin:22px 12px 8px;color:var(--t2);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase
   }
   #app > .mobile-menu .mobile-menu-links {
     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;
     gap:6px;margin:0
   }
   #app > .mobile-menu .mobile-menu-links button {
-    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:50px;padding:8px 12px;
-    border:1px solid transparent;border-radius:14px;background:transparent;color:var(--tx);
-    font-size:.88rem;font-weight:600;text-align:left;box-shadow:none;cursor:pointer
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:50px;padding:8px 16px;
+    border-radius:9999px;background:transparent;color:var(--tx);
+    font-size:.88rem;font-weight:600;text-align:left;cursor:pointer
   }
   #app > .mobile-menu .mobile-menu-links button:hover {background:var(--field)}
-  #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:24px;color:var(--ac)}
-  #app > .mobile-menu .mobile-menu-links button[aria-current="page"] {border-color:rgba(28,43,140,.16);background:#EFF6FF;color:var(--ac);font-weight:700}
-  #app > .mobile-menu .mobile-menu-footer {margin-top:auto;padding-top:16px;border-top:1px solid var(--border-color)}
+  #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:24px;color:var(--text-accent)}
+  #app > .mobile-menu .mobile-menu-links button[aria-current="page"] {background:var(--surface-info);color:var(--text-accent);font-weight:700}
+  #app > .mobile-menu .mobile-menu-footer {margin-top:auto;padding-top:16px}
   #app > .mobile-menu .mobile-menu-footer button {
-    display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:8px 12px;
-    border:1px solid rgba(239,68,68,.2);border-radius:14px;
-    background:#FEF2F2;color:#DC2626;font-size:.86rem;font-weight:700;
-    box-shadow:none;cursor:pointer
+    display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:8px 16px;
+    border-radius:9999px;
+    background:var(--surface-danger);color:var(--text-danger);font-size:.86rem;font-weight:700;
+    cursor:pointer
   }
   #app > .mobile-menu .mobile-menu-footer button .material-symbols-rounded {font-size:24px}
-  #app > aside {top:auto;right:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:auto;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 24px),620px);height:auto;padding:5px;border:1px solid rgba(226,232,240,.9);border-radius:26px;transform:translateX(50%);background:rgba(255,255,255,.88);box-shadow:0 12px 32px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+  #app > aside {top:auto;right:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:auto;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 24px),620px);height:auto;padding:5px;border-radius:9999px;transform:translateX(50%);background:rgba(255,255,255,.92);box-shadow:0 8px 28px rgba(0,0,0,.1);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+  :root[data-theme="dark"] #app > aside {background:rgba(30,31,32,.92);box-shadow:0 8px 28px rgba(0,0,0,.45)}
   #app > aside .sidebar-head {display:none}
-  #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:2px;width:100%;min-height:0;overflow:visible}
+  #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:4px;width:100%;min-height:0;overflow:visible}
   #app > aside nav button[data-v="movimientos"],
   #app > aside nav button[data-v="personal"],
   #app > aside nav button[data-v="historial"],
   #app > aside nav button[data-v="config"] {display:none}
-  #app > aside nav button {min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--t2);font-size:clamp(.49rem,2.1vw,.57rem);font-weight:600;line-height:1;box-shadow:none}
+  #app > aside nav button {min-height:54px;padding:4px 4px;border-radius:9999px;background:transparent;color:var(--t2);font-size:clamp(.49rem,2.1vw,.57rem);font-weight:600;line-height:1}
   #app > aside nav button .nav-icon {font-size:24px;color:inherit}
   #app > aside nav button .nav-label {display:block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
   #app > aside nav button .nav-label-full {display:inline}
   #app > aside nav button .nav-label-short {display:none}
-  #app > aside nav button[aria-current="page"] {border-color:transparent;background:#EFF6FF;color:var(--ac);font-weight:700;box-shadow:none}
+  #app > aside nav button[aria-current="page"] {background:var(--surface-info);color:var(--text-accent);font-weight:700}
   #app > aside nav button:active:not(:disabled) {transform:scale(0.97)}
   #app > aside .nav-actions {display:none}
   #app.attendance-app {padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media (max-width:380px) {
-  #app > aside {width:calc(100% - 16px);padding:5px;border-radius:22px}
+  #app > aside {width:calc(100% - 16px);padding:5px}
   #app > aside nav button {font-size:.49rem;min-height:54px}
   #app > aside nav button .nav-icon {font-size:19px}
 }
@@ -3242,14 +3101,14 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > aside nav button {transition:transform 120ms ease,background-color .16s ease,color .16s ease}
 }
 @media (max-width:899px) and (forced-colors:active) {
-  #app > aside {border-color:CanvasText;background:Canvas;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app > aside {background:Canvas}
   #app > aside nav button {color:ButtonText}
-  #app > aside nav button[aria-current="page"] {border-color:Highlight;background:Highlight;color:HighlightText;box-shadow:none}
-  #app > .mobile-topbar {border-color:CanvasText;background:Canvas;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #app > aside nav button[aria-current="page"] {background:Highlight;color:HighlightText}
+  #app > .mobile-topbar {background:Canvas}
   #app > .mobile-topbar button,
   #app > .mobile-menu .mobile-menu-head button,
   #app > .mobile-menu .mobile-menu-links button,
-  #app > .mobile-menu .mobile-menu-footer button {border-color:ButtonText;background:Canvas;color:ButtonText;box-shadow:none}
+  #app > .mobile-menu .mobile-menu-footer button {background:Canvas;color:ButtonText}
 }
 .staff-filters > .custom-dropdown {display:flex;align-items:stretch}
 .staff-filters > .custom-dropdown .dropdown-trigger {height:50px;min-height:50px}
@@ -3276,31 +3135,30 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > .mobile-topbar .mobile-topbar-actions {gap:6px}
   #app > .mobile-topbar button {width:44px;height:44px;min-height:44px}
   #app > .mobile-topbar button .material-symbols-rounded {font-size:24px}
-  #app > aside {bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 16px),520px);padding:4px;border-radius:22px}
-  #app > aside nav button {min-height:48px;padding:3px 1px;border-radius:16px;font-size:clamp(.72rem,2.9vw,.75rem)}
+  #app > aside {bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 16px),520px);padding:4px}
+  #app > aside nav button {min-height:48px;padding:3px 1px;font-size:clamp(.72rem,2.9vw,.75rem)}
   #app > aside nav button .nav-icon {font-size:24px}
-  #app > aside nav button.on {border-radius:16px}
   #app > main#main:not(.attendance-page) {padding:8px 10px 14px}
-  #app > main#main:not(.attendance-page) .card {padding:14px}
+  #app > main#main:not(.attendance-page) .card {padding:16px}
   #main.payroll-page .payroll {margin-bottom:10px}
   #main.payroll-page .payroll table {border-spacing:0 4px}
   #main.payroll-page .payroll th,
   #main.payroll-page .payroll td {padding-block:6px}
   #main.payroll-page .payroll-section th {padding-block:8px}
   #main.payroll-page .payroll-title h2 {margin-block:6px}
-  #main.payroll-page .payroll-total {gap:8px;padding:10px 12px}
+  #main.payroll-page .payroll-total {gap:8px;padding:12px 16px}
   #main.payroll-page .payroll-total b {font-size:1.1rem}
-  #main.payroll-page .payroll-detail-btn {padding:4px 8px}
+  #main.payroll-page .payroll-detail-btn {padding:4px 10px}
  #app > .mobile-menu .mobile-menu-panel {width:min(86vw,320px);padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
  #app > .mobile-menu .mobile-menu-head {gap:8px;padding-bottom:14px}
  #app > .mobile-menu .mobile-menu-head .brand-logo {width:102px;max-height:34px}
   #app > .mobile-menu .mobile-menu-head button {width:44px;height:44px;min-height:44px}
  #app > .mobile-menu .mobile-menu-section-label {margin:18px 8px 7px}
  #app > .mobile-menu .mobile-menu-links {gap:5px}
- #app > .mobile-menu .mobile-menu-links button {min-height:48px;padding:6px 10px;font-size:.84rem}
+ #app > .mobile-menu .mobile-menu-links button {min-height:48px;padding:6px 14px;font-size:.84rem}
  #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:24px}
  #app > .mobile-menu .mobile-menu-footer {padding-top:14px}
- #app > .mobile-menu .mobile-menu-footer button {min-height:46px;padding:7px 10px;font-size:.82rem}
+ #app > .mobile-menu .mobile-menu-footer button {min-height:46px;padding:7px 14px;font-size:.82rem}
 }
 @media (prefers-reduced-motion: reduce) {
  #app > .mobile-menu .mobile-menu-panel {animation:none}
@@ -3310,7 +3168,7 @@ nav button {display:flex;align-items:center;gap:12px}
   body {font-size:14px}
 }
 
-/* Nómina generada: conserva las columnas de la vista previa y agrega Acciones. */
+/* Nómina generada */
 @media (max-width:640px) {
   .payroll-page .payroll.has-actions {
     overflow:visible;
@@ -3352,7 +3210,7 @@ nav button {display:flex;align-items:center;gap:12px}
   .payroll-page .payroll.has-actions [data-col="actions"] .btn {
     min-width:0;
     margin:0;
-    padding:5px 7px;
+    padding:5px 9px;
     font-size:.64rem;
     white-space:nowrap;
   }
@@ -3361,16 +3219,16 @@ nav button {display:flex;align-items:center;gap:12px}
     border-radius:0 !important;
   }
   .payroll-page .payroll.has-actions thead [data-col="actions"] {
-    border-radius:0 12px 12px 0 !important;
+    border-radius:0 14px 14px 0 !important;
   }
   .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="name"] {
-    border-radius:12px 0 0 12px !important;
+    border-radius:14px 0 0 14px !important;
   }
   .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="details"] {
     border-radius:0 !important;
   }
   .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="actions"] {
-    border-radius:0 12px 12px 0 !important;
+    border-radius:0 14px 14px 0 !important;
   }
   .payroll-page .payroll.has-actions thead th {
     position:sticky;
@@ -3397,7 +3255,7 @@ nav button {display:flex;align-items:center;gap:12px}
   .payroll:not(.has-actions) thead [data-col="absence"],
   .payroll:not(.has-actions) thead [data-col="tardy"],
   .payroll:not(.has-actions) thead [data-col="sales"] {font-size:.56rem;letter-spacing:-.025em}
-  .payroll:not(.has-actions) .payroll-detail-btn {padding-inline:2px;font-size:.6rem}
+  .payroll:not(.has-actions) .payroll-detail-btn {padding-inline:4px;font-size:.6rem}
 }
 
 @media screen and (forced-colors: none) {
