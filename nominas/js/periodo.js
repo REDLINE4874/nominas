@@ -8,7 +8,7 @@ const ventasDeSemana = (asistencia, movimientosEjecutivos, movimientosAdministra
     totales.set(
       registro.tipo,
       (totales.get(registro.tipo) || 0) +
-        (registro.dias || []).reduce((total, dia) => total + (Number(dia.p) || 0), 0),
+      (registro.dias || []).reduce((total, dia) => total + (dia.a === "B" ? 0 : Number(dia.p) || 0), 0),
     );
   });
   const agregarMovimientos = (tipo, movimientos, campoId) => {
@@ -69,10 +69,14 @@ async function periodData() {
   const fechaFin = fmt(fin);
   const creadoAntesDeCierre = (e) => String(e.created_at).slice(0, 10) <= fechaFin;
   const registradosEnAsistencia = new Set(asistenciaSemana.map((r) => `${r.tipo}:${r.empleado_id}`));
-  const ventasPorEmpleado = new Map(
+  const asistenciaPorEmpleado = new Map(
     asistenciaSemana.map((registro) => [
       `${registro.tipo}:${registro.empleado_id}`,
-      (registro.dias || []).reduce((total, dia) => total + (Number(dia.p) || 0), 0),
+      (registro.dias || []).reduce((resumen, dia) => {
+        if (dia.a === "B") resumen.diasBaja++;
+        else resumen.ventas += Number(dia.p) || 0;
+        return resumen;
+      }, { ventas: 0, diasBaja: 0 }),
     ]),
   );
   const ej = [
@@ -86,12 +90,14 @@ async function periodData() {
   const rows = [];
   ej.forEach((e) => {
     const m = me.find((x) => x.ejecutivo_id === e.id);
-    const ventasAsistencia = ventasPorEmpleado.get(`EJECUTIVO:${e.id}`);
+    const asistencia = asistenciaPorEmpleado.get(`EJECUTIVO:${e.id}`);
     const mov = {
       ...(m || { ventas: 0, bonos: 0, faltas: 0, retardos: 0 }),
-      ventas: ventasAsistencia !== undefined ? ventasAsistencia : (m?.ventas ?? 0),
+      ventas: asistencia ? asistencia.ventas : (m?.ventas ?? 0),
     };
-    const c = calcEjecutivo({ ...e, ...mov, nombre: e.nombre, bonos: +mov.bonos });
+    const diasBaja = asistencia?.diasBaja ?? 0;
+    const salarioBaseSemanal = e.esquema === "BASE" ? (e.horario === "9-4" ? 1600 : 1300) : 0;
+    const c = calcEjecutivo({ ...e, ...mov, nombre: e.nombre, bonos: +mov.bonos, diasBaja });
     rows.push({
       tipo: "EJECUTIVO",
       nombre: e.nombre,
@@ -99,6 +105,8 @@ async function periodData() {
       horario: e.horario,
       ventas: mov.ventas,
       salario_base: c.salario,
+      salario_base_semanal: salarioBaseSemanal,
+      dias_baja: diasBaja,
       tarifa: c.tarifa,
       comision: c.comision,
       bonos: esSoloVentas(e.nombre) ? 0 : +mov.bonos,
@@ -111,17 +119,20 @@ async function periodData() {
   });
   ad.forEach((a) => {
     const m = ma.find((x) => x.admin_id === a.id);
-    const ventasAsistencia = ventasPorEmpleado.get(`ADMIN:${a.id}`);
+    const asistencia = asistenciaPorEmpleado.get(`ADMIN:${a.id}`);
     const mov = {
       ...(m || { ventas: 0, salario_base: 0, bonos: 0 }),
-      ventas: ventasAsistencia !== undefined ? ventasAsistencia : (m?.ventas ?? 0),
+      ventas: asistencia ? asistencia.ventas : (m?.ventas ?? 0),
     };
-    const c = calcAdmin({ nombre: a.nombre, ventas: +mov.ventas, salario_base: +mov.salario_base, bonos: +mov.bonos });
+    const diasBaja = asistencia?.diasBaja ?? 0;
+    const c = calcAdmin({ nombre: a.nombre, ventas: +mov.ventas, salario_base: +mov.salario_base, bonos: +mov.bonos, diasBaja });
     rows.push({
       tipo: "ADMIN",
       nombre: a.nombre,
       ventas: mov.ventas,
       salario_base: c.salario,
+      salario_base_semanal: +mov.salario_base,
+      dias_baja: diasBaja,
       tarifa: c.tarifa,
       comision: c.comision,
       bonos: esSoloVentas(a.nombre) ? 0 : +mov.bonos,

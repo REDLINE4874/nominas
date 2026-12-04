@@ -88,7 +88,7 @@ V.historial = async () => {
           const f = (id, l, v, st = 1) =>
             `<label>${l}<input id="${id}" type="number" inputmode="decimal" min="0" step="${st}" value="${v}"></label>`;
           $("#dlg").innerHTML =
-            `<form method="dialog" id="cf"><h3>Corregir: ${esc(r.nombre)}</h3>${f("cv", "Ventas", r.ventas)}${esSoloVentas(r.nombre) ? "" : ad ? f("cs", "Salario base", r.salario_base, "0.01") + f("cb", "Bonos", r.bonos, "0.01") : f("cb", "Bonos", r.bonos, "0.01") + f("cf2", "Faltas", r.faltas) + f("cr", "Retardos", r.retardos)}<label>Motivo (obligatorio)<input id="cm" required></label><div class="btns"><button type="button" class="btn" id="cc">Cancelar</button><button class="btn pri">Guardar</button></div></form>`;
+            `<form method="dialog" id="cf"><h3>Corregir: ${esc(r.nombre)}</h3>${f("cv", "Ventas", r.ventas)}${esSoloVentas(r.nombre) ? "" : ad ? f("cs", "Salario base semanal", r.salario_base_semanal ?? r.salario_base, "0.01") + f("cb", "Bonos", r.bonos, "0.01") : f("cb", "Bonos", r.bonos, "0.01") + f("cf2", "Faltas", r.faltas) + f("cr", "Retardos", r.retardos)}<label>Motivo (obligatorio)<input id="cm" required></label><div class="btns"><button type="button" class="btn" id="cc">Cancelar</button><button class="btn pri">Guardar</button></div></form>`;
           $("#cc").onclick = () => $("#dlg").close();
           $("#cf").onsubmit = run(async () => {
             const n = (id) => ($(id) ? Number($(id).value) : 0),

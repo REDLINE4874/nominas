@@ -14,6 +14,9 @@ const previousWeek = `${previousDate.getFullYear()}-${String(previousDate.getMon
 const lateHireDate = new Date(today);
 lateHireDate.setDate(lateHireDate.getDate() + 14);
 const lateHire = `${lateHireDate.getFullYear()}-${String(lateHireDate.getMonth() + 1).padStart(2, "0")}-${String(lateHireDate.getDate()).padStart(2, "0")}`;
+const bajaDate = new Date(today);
+bajaDate.setDate(bajaDate.getDate() + 3);
+const fechaBaja = `${bajaDate.getFullYear()}-${String(bajaDate.getMonth() + 1).padStart(2, "0")}-${String(bajaDate.getDate()).padStart(2, "0")}`;
 const periodId = "period-1";
 let delayNextPeriod = false;
 let releaseDelayedPeriod;
@@ -33,7 +36,7 @@ const data = {
     nombre: "Zzz Baja esta semana",
     usuario: "AgenteBaja",
     created_at: "2025-01-01",
-    fecha_baja: week,
+    fecha_baja: fechaBaja,
   }],
   asistencia_semanas: [{ inicio: previousWeek, meta: 30 }, { inicio: week, meta: 30 }],
   asistencia_registros: [{
@@ -52,6 +55,13 @@ const data = {
     rfc: "DERL960328",
     equipo: "ADMINISTRATIVOS",
     dias: Array.from({ length: 6 }, () => ({ a: "", u: "", p: "", j: false, r: 0 })),
+  }, {
+    semana_inicio: week,
+    tipo: "ADMIN",
+    empleado_id: "a-archived",
+    nombre: "Zzz Baja esta semana",
+    equipo: "ADMINISTRATIVOS",
+    dias: [{ a: "A", p: 2 }, { a: "A", p: 3 }, { a: "", p: 0 }, { a: "", p: 100 }, { a: "", p: 200 }, { a: "", p: 300 }],
   }],
   mov_ejecutivos: [
     { ejecutivo_id: "e1", ventas: 6, bonos: 100, faltas: 7, retardos: 8 },
@@ -126,11 +136,14 @@ assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_
 
 await window.testViews.asistencia();
 await wait();
+assert.equal($("#van").classList.contains("ok"), true);
+assert.equal($("#falt").classList.contains("wn"), true);
 assert.equal($("#est").parentElement.classList.contains("attendance-actions"), true);
 assert.equal($(".top").nextElementSibling.classList.contains("attendance-actions"), true);
 assert.equal($("#seguimiento [data-act='guardar']").classList.contains("pri"), true);
 assert.equal($("#seguimiento [data-act='nomina']").classList.contains("pri"), false);
-assert($("#est").classList.contains("status-expired"));
+assert($("#est").classList.contains("unsaved"));
+assert.match($("#est").textContent, /Cambios sin guardar/);
 assert.equal($(".incidence-card details").open, true);
 assert($(".attendance-table-card").compareDocumentPosition($(".incidence-card")) & window.Node.DOCUMENT_POSITION_FOLLOWING);
 const incidenceExecutive = $("#incidence-executive");
@@ -140,9 +153,17 @@ assert.equal($('tr[data-e="1"] td.s2').textContent, "Agente01_TGT");
 assert.equal($('tr[data-e="1"] th.s3[title="Nuevo administrativo"]'), null);
 const archivedAdminRow = $('tr th.s3[title="Zzz Baja esta semana"]').closest("tr");
 assert(archivedAdminRow);
-const archivedAttendance = archivedAdminRow.querySelector('[data-f="a"][data-d="0"]');
-archivedAttendance.value = "A";
-archivedAttendance.dispatchEvent(new window.Event("change", { bubbles: true }));
+const archivedMondayAttendance = archivedAdminRow.querySelector('[data-f="a"][data-d="0"]');
+const archivedThursdayAttendance = archivedAdminRow.querySelector('[data-f="a"][data-d="3"]');
+const archivedThursdayTrigger = archivedThursdayAttendance.closest("[data-dropdown]").querySelector(".dropdown-trigger");
+assert.equal(archivedMondayAttendance.value, "A");
+assert.equal(archivedMondayAttendance.disabled, true);
+assert.equal(archivedThursdayAttendance.value, "B");
+assert.equal(archivedThursdayAttendance.disabled, true);
+assert.equal(archivedThursdayTrigger.disabled, true);
+assert.equal(archivedThursdayTrigger.getAttribute("aria-label"), "Asistencia JUEVES: Baja · bloqueada por baja");
+assert.equal(archivedAdminRow.querySelector('.pre-cell input[data-d="3"]').disabled, true);
+assert.equal(archivedAdminRow.querySelector('.pre-cell input[data-d="3"]').getAttribute("aria-label"), "PRE JUEVES: Baja, no editable");
 const anaRow = $('[data-incidence-row]');
 assert.equal(anaRow.hidden, false);
 assert.equal(anaRow.querySelector('[data-incidence="bonos"]').value, "100");
@@ -236,6 +257,10 @@ const attendanceWrite = calls.find((call) => call.type === "upsert" && call.tabl
 assert.equal(attendanceWrite.rows[0].dias[1].j, true);
 assert.equal(attendanceWrite.rows[0].dias[1].r, 1);
 assert.equal(attendanceWrite.rows.find((row) => row.empleado_id === "e1").dias[1].motivo_justificacion, "Consulta médica");
+assert.deepEqual(
+  JSON.parse(JSON.stringify(attendanceWrite.rows.find((row) => row.empleado_id === "a-archived").dias.map((day) => day.a))),
+  ["A", "A", "", "B", "B", "B"],
+);
 const betoAttendanceWrite = attendanceWrite.rows.find((row) => row.empleado_id === "e2");
 assert.equal(betoAttendanceWrite.dias[0].j, true);
 assert.equal(betoAttendanceWrite.dias[0].motivo_justificacion, "Consulta médica");
@@ -251,6 +276,8 @@ assert.equal($("#est").classList.contains("status-expired"), false);
 $("#seguimiento [data-act='nomina']").click();
 await wait();
 const payrollRows = calls.filter((call) => call.type === "upsert" && call.table === "mov_ejecutivos").slice(-1)[0].rows;
+const archivedAdminSales = calls.filter((call) => call.type === "upsert" && call.table === "mov_administrativos").slice(-1)[0].rows;
+assert.equal(archivedAdminSales.find((row) => row.admin_id === "a-archived").ventas, 5);
 assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, faltas, retardos }) => ({ ejecutivo_id, faltas, retardos })))), [
   { ejecutivo_id: "e1", faltas: 1, retardos: 1 },
   { ejecutivo_id: "e2", faltas: 0, retardos: 2 },

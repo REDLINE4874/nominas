@@ -9,10 +9,15 @@ as.strictEqual(c({esquema:'COMISIONISTA',ventas:0,bonos:100}).pago,100);
 as.strictEqual(c({esquema:'COMISIONISTA',ventas:0}).salario,0);
 const x=c({esquema:'COMISIONISTA',ventas:0,bonos:0,faltas:2,retardos:1});as.strictEqual(x.pago,0);as.strictEqual(x.excedente,450);
 as.strictEqual(a({ventas:5,salario_base:1500}).pago,3500);
+as.strictEqual(c({esquema:'BASE',horario:'9-3',ventas:3,bonos:50,diasBaja:1}).salario,1083.33);
+as.strictEqual(c({esquema:'BASE',horario:'9-3',ventas:3,bonos:50,diasBaja:1}).pago,1433.33);
+as.strictEqual(a({ventas:4,salario_base:1500,bonos:75,diasBaja:2}).salario,1000);
+as.strictEqual(a({ventas:4,salario_base:1500,bonos:75,diasBaja:2}).pago,2675);
 as.deepStrictEqual(resumenIncidencias([
   {a:'F',j:true,r:1},
   {a:'F',j:false,r:2},
   {a:'A',r:1},
 ]),{faltas:1,justificadas:1,retardos:4});
 as.deepStrictEqual(resumenIncidencias([{a:'F'},{a:'F',j:true},{a:'A'}]),{faltas:1,justificadas:1,retardos:0});
+as.deepStrictEqual(resumenIncidencias([{a:'B',r:8},{a:'F',r:1}]),{faltas:1,justificadas:0,retardos:1});
 console.log('calc OK');

@@ -11,11 +11,12 @@ Asistencia compartida, historial y bajas: vuelve a ejecutar `database/migration_
 4. Local: `npx serve .` (o `python3 -m http.server`) y abre http://localhost:3000. Para PWA en móvil se requiere HTTPS.
 5. Android: Chrome > menú > Instalar app. iPhone/iPad: abrir en **Safari** > Compartir > Agregar a pantalla de inicio.
 En Asistencia, abre **Incidencias de ejecutivos** para justificar faltas y capturar retardos por fecha; las faltas justificadas no se descuentan y las demás incidencias se transfieren a nómina al registrar las ventas. La captura manual de faltas y retardos ya no está en Capturar nómina.
+Cuando una persona se da de baja durante la semana en curso, sus días desde la fecha de baja se marcan automáticamente con **B** y quedan bloqueados; guarda la asistencia antes de registrar las ventas. Los días B no generan productividad ni comisión y reducen el sueldo base semanal en una sexta parte por día (semana laboral de lunes a sábado). Los bonos semanales se conservan completos.
 Limitaciones: sin conexión solo carga la interfaz; no se guardan ni generan datos offline. En iOS las notificaciones push no están implementadas.
 
 ## Pruebas
 - Cálculos: `node tests/calc.test.cjs`
-- Base de datos (schema, RLS, RPC) en Postgres local WASM: `npm i @electric-sql/pglite` y `node tests/db.test.mjs`
+- Base de datos (schema, migración, RLS, RPC y nómina con días B) en Postgres local WASM: `npm i @electric-sql/pglite` y `node tests/db.test.mjs`
 - UI (jsdom, Supabase simulado): `npm i jsdom` y `node tests/ui.test.mjs`
 - Login por usuario (jsdom): `node tests/login.test.mjs`
 

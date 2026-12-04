@@ -5,6 +5,7 @@ await db.exec(`create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
 create role anon;create role authenticated;create role service_role;grant usage on schema auth to authenticated;`);
 await db.exec(fs.readFileSync(new URL('../database/schema.sql',import.meta.url),'utf8'));
+await db.exec(fs.readFileSync(new URL('../database/migration_asistencia_nomina.sql',import.meta.url),'utf8'));
 await db.exec(`grant usage on schema public to authenticated;grant all on all tables in schema public to authenticated;grant execute on all functions in schema public to authenticated;
 insert into auth.users values('${A}'),('${O}');insert into profiles(id,rol) values('${A}','administrador'),('${O}','operador');`);
 const as=async(u,sql,p=[])=>{await db.exec(`set role authenticated;set app.uid='${u}'`);try{return await db.query(sql,p)}finally{await db.exec('reset role')}};
@@ -42,4 +43,30 @@ await as(A,`update ejecutivos set activo=false where nombre in('E1','E3')`);awai
 await as(O,`insert into mov_ejecutivos(periodo_id,ejecutivo_id,ventas,bonos,faltas,retardos) values('${p2}','${ids.E2}',0,0,2,1)`);
 await as(A,`select generar_nomina('${p2}')`);const x=(await as(A,`select pago_final::float p,excedente_descuento::float e from nomina_detalle where nombre='E2' and nomina_id=(select id from nominas where periodo_id='${p2}')`)).rows[0];
 assert.deepEqual(x,{p:0,e:450});ok('pago mínimo $0 y excedente conservado');
+const p3=(await as(A,`select get_periodo('2026-11-16') p`)).rows[0].p;
+const b1=(await as(A,`insert into ejecutivos(nombre,esquema,horario) values('B1','BASE','9-3') returning id`)).rows[0].id;
+const bad=(await as(A,`insert into administrativos(nombre,salario_base) values('BADMIN',1500) returning id`)).rows[0].id;
+await as(A,`update ejecutivos set created_at='2026-11-01' where id='${b1}'`);
+await as(A,`update administrativos set created_at='2026-11-01' where id='${bad}'`);
+await as(O,`insert into mov_ejecutivos(periodo_id,ejecutivo_id,ventas,bonos,faltas,retardos) values('${p3}','${ids.E2}',0,0,0,0),('${p3}','${b1}',999,100,0,0)`);
+await as(O,`insert into mov_administrativos(periodo_id,admin_id,ventas,salario_base,bonos) values('${p3}','${bad}',999,1500,75)`);
+await as(O,`insert into asistencia_semanas(inicio,meta) values('2026-11-16',30)`);
+await as(O,`insert into asistencia_registros(semana_inicio,tipo,empleado_id,nombre,equipo,dias) values
+('2026-11-16','EJECUTIVO','${b1}','B1','EJECUTIVOS','[{"a":"A","p":2},{"a":"B","p":100},{"a":"A","p":3},{"a":"B","p":200},{"a":"A","p":0},{"a":"A","p":0}]'),
+('2026-11-16','ADMIN','${bad}','BADMIN','ADMINISTRATIVOS','[{"a":"A","p":1},{"a":"B","p":200},{"a":"A","p":2},{"a":"B","p":100},{"a":"A","p":0},{"a":"A","p":0}]')`);
+const n3=(await as(A,`select generar_nomina('${p3}') n`)).rows[0].n;
+const bSnapshot=(await as(A,`select nombre,ventas,salario_base::float base,salario_base_semanal::float semanal,dias_baja,bonos::float bonos,pago_final::float pago from nomina_detalle where nomina_id='${n3}' and nombre in('B1','BADMIN') order by nombre`)).rows;
+assert.deepEqual(bSnapshot,[
+ {nombre:'B1',ventas:5,base:866.67,semanal:1300,dias_baja:2,bonos:100,pago:1466.67},
+ {nombre:'BADMIN',ventas:3,base:1000,semanal:1500,dias_baja:2,bonos:75,pago:2275},
+]);ok('nómina excluye productividad B y prorratea sueldo sin reducir bonos');
+const bExec=(await as(A,`select id from nomina_detalle where nomina_id='${n3}' and nombre='B1'`)).rows[0].id;
+const bAdmin=(await as(A,`select id from nomina_detalle where nomina_id='${n3}' and nombre='BADMIN'`)).rows[0].id;
+await as(A,`select corregir_detalle('${bExec}',5,100,0,0,0,'Verificar baja')`);
+await as(A,`select corregir_detalle('${bAdmin}',3,75,0,0,1500,'Verificar baja')`);
+const corrected=(await as(A,`select nombre,salario_base::float base,salario_base_semanal::float semanal,dias_baja,pago_final::float pago from nomina_detalle where id in('${bExec}','${bAdmin}') order by nombre`)).rows;
+assert.deepEqual(corrected,[
+ {nombre:'B1',base:866.67,semanal:1300,dias_baja:2,pago:1466.67},
+ {nombre:'BADMIN',base:1000,semanal:1500,dias_baja:2,pago:2275},
+]);ok('corrección conserva prorrateo y base semanal');
 console.log('DB OK');

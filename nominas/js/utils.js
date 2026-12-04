@@ -45,6 +45,18 @@ const initDropdowns = (root = document) => {
     dropdown.dataset.ready = "true";
     const setOpen = (open) => {
       menu.hidden = !open;
+      if (open && dropdown.closest(".attendance-cell")) {
+        const triggerRect = trigger.getBoundingClientRect();
+        const menuRect = menu.getBoundingClientRect();
+        const menuWidth = menuRect.width;
+        const menuHeight = menuRect.height;
+        const gap = 6;
+        const opensLeft = window.innerWidth - triggerRect.right < menuWidth + gap;
+        const centeredTop = triggerRect.top + (triggerRect.height - menuHeight) / 2;
+        menu.classList.toggle("opens-left", opensLeft);
+        menu.classList.toggle("align-top", centeredTop < 8);
+        menu.classList.toggle("align-bottom", centeredTop + menuHeight > window.innerHeight - 8);
+      }
       trigger.setAttribute("aria-expanded", String(open));
       dropdown.classList.toggle("is-open", open);
       dropdown.closest("td")?.classList.toggle("dropdown-cell-open", open);

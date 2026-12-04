@@ -21,9 +21,10 @@ const pct = (p, t) => t > 0 ? p / t : null;
 const fmt = v => v === null ? "\u2014" : (v * 100).toFixed(1).replace(".0", "") + "%";
 const tone = v => v === null ? "na" : v >= .5 ? "ok" : v >= .3 ? "wn" : "bd";
 const f2 = d => new Date(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10));
+const fechaISO = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const rango = ini => { if (!ini) return "Sin fecha"; const a = f2(ini), b = new Date(a); b.setDate(a.getDate() + 5); const o = { day: "numeric", month: "short" }; return a.toLocaleDateString("es-MX", o) + " \u2013 " + b.toLocaleDateString("es-MX", o); };
 
-let ALL = [], W = null, sucio = false, PERSONAL = [], filtroMes = "", filtroAnio = "", selectedIncidenceExecutiveId = "";
+let ALL = [], W = null, sucio = false, PERSONAL = [], filtroMes = "", filtroAnio = "", selectedIncidenceExecutiveId = "", inicioSemanaActual = "", asistenciaBajaPendiente = false;
 let bonosEjecutivos = new Map();
 let estadoTimer = 0, estadoVersion = 0;
 
@@ -85,7 +86,7 @@ async function cargarPersonalYAsistencia() {
   if (!dates.size) dates.set(lastClosedWeek(), 30);
   const hoy = new Date();
   hoy.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
-  const inicioSemanaActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+  inicioSemanaActual = fechaISO(hoy);
   // La lista de asistencia debe ofrecer la semana en curso aunque solo existan
   // semanas futuras guardadas o todavía no se haya creado un registro para ella.
   if (!dates.has(inicioSemanaActual)) {
@@ -98,6 +99,7 @@ async function cargarPersonalYAsistencia() {
   anteriorDate.setDate(anteriorDate.getDate() - 7);
   const inicioSemanaAnterior = `${anteriorDate.getFullYear()}-${String(anteriorDate.getMonth() + 1).padStart(2, "0")}-${String(anteriorDate.getDate()).padStart(2, "0")}`;
   if (!dates.has(inicioSemanaAnterior)) dates.set(inicioSemanaAnterior, dates.get(inicioSemanaActual));
+  let bajasPendientes = false;
   ALL = [...dates].map(([inicio, meta]) => {
     const previous = local.find(w => w.inicio === inicio);
     const localByName = new Map((previous?.equipos || []).flatMap(e => e.agentes).map(a => [normalizarNombre(a.nombre), a]));
@@ -129,11 +131,18 @@ async function cargarPersonalYAsistencia() {
             : (row?.rfc || prior?.rfc || person.rfc || ""),
           dias: Array.from({ length: 6 }, (_, index) => {
             const guardado = diasGuardados?.[index] || {};
+            const fechaDia = f2(inicio);
+            fechaDia.setDate(fechaDia.getDate() + index);
+            const esDiaBaja = person.archivado
+              && inicio === inicioSemanaActual
+              && fechaISO(fechaDia) >= person.fecha_baja;
+            if (esDiaBaja && guardado.a !== "B") bajasPendientes = true;
             return {
               ...dia(),
               ...guardado,
-              j: guardado.a === "F" && guardado.j === true,
-              motivo_justificacion: guardado.a === "F" && guardado.j === true
+              a: esDiaBaja ? "B" : guardado.a || "",
+              j: !esDiaBaja && guardado.a === "F" && guardado.j === true,
+              motivo_justificacion: !esDiaBaja && guardado.a === "F" && guardado.j === true
                 ? String(guardado.motivo_justificacion ?? "")
                 : "",
               r: guardado.r ?? 0,
@@ -144,6 +153,7 @@ async function cargarPersonalYAsistencia() {
     }));
     return { id: inicio, inicio, meta, equipos: teams };
   }).sort((a, b) => a.inicio.localeCompare(b.inicio));
+  asistenciaBajaPendiente = bajasPendientes;
   return roster;
 }
 
@@ -210,9 +220,9 @@ async function registrarVentasEnNomina() {
   let omitidos = 0;
   agentes.forEach(a => {
     if (soloNomina(a.nombre)) { omitidos++; return; }
-    const capturado = a.dias.some(d => d.a === "A" || d.a === "F" || d.a === "H" || d.u !== "" || d.p !== "" || (a.tipo === "EJECUTIVO" && Number(d.r) > 0));
+    const capturado = a.dias.some(d => d.a === "A" || d.a === "F" || d.a === "H" || d.a === "B" || d.u !== "" || d.p !== "" || (a.tipo === "EJECUTIVO" && Number(d.r) > 0));
     if (!capturado) { omitidos++; return; }
-    const ventas = a.dias.reduce((total, d) => total + num(d.p), 0);
+    const ventas = a.dias.reduce((total, d) => total + (d.a === "B" ? 0 : num(d.p)), 0);
     const movimiento = a.tipo === "EJECUTIVO" ? ejById.get(a.empleado_id) : adById.get(a.empleado_id);
     if (a.tipo === "EJECUTIVO") {
       const incidencias = resumenIncidencias(a.dias);
@@ -233,21 +243,25 @@ async function registrarVentasEnNomina() {
   return { actualizados: ejRows.length + adRows.length, omitidos };
 }
 
-function asistenciaSelect(d, ei, ai, i) {
+function asistenciaSelect(d, ei, ai, i, bloqueada = false) {
   const id = `att-${W.id}-${ei}-${ai}-${i}`;
-  const labels = { "": "Sin captura", A: "Asistió", F: "Falta", H: "Festivo" };
+  const labels = { "": "Sin captura", A: "Asistió", F: "Falta", H: "Festivo", B: "Baja" };
   const value = d.a || "";
   const statusLabel = labels[value] || labels[""];
-  const shortLabel = value === "A" || value === "F" || value === "H" ? value : "\u2014";
-  let html = dropdownMarkup(id, [["", labels[""]], ["A", labels.A], ["F", labels.F], ["H", labels.H]], value);
-  html = html.replace('type="hidden"', `type="hidden" data-f="a" data-d="${i}" aria-label="Asistencia ${DIAS[i]}"`);
+  const shortLabel = value === "A" || value === "F" || value === "H" || value === "B" ? value : "\u2014";
+  const options = [["", labels[""]], ["A", labels.A], ["F", labels.F], ["H", labels.H]];
+  if (bloqueada || value === "B") options.push(["B", labels.B]);
+  let html = dropdownMarkup(id, options, value);
+  html = html.replace('type="hidden"', `type="hidden"${bloqueada ? " disabled" : ""} data-f="a" data-d="${i}" aria-label="Asistencia ${DIAS[i]}"`);
   html = html.replace('data-value=""', 'data-value="" data-short-label="\u2014" data-attendance="empty"')
     .replace('data-value="A"', 'data-value="A" data-short-label="A" data-attendance="present"')
     .replace('data-value="F"', 'data-value="F" data-short-label="F" data-attendance="absent"')
-    .replace('data-value="H"', 'data-value="H" data-short-label="H" data-attendance="holiday"');
+    .replace('data-value="H"', 'data-value="H" data-short-label="H" data-attendance="holiday"')
+    .replace('data-value="B"', 'data-value="B" data-short-label="B" data-attendance="withdrawn"');
   html = html.replace(/<span class="dropdown-label">.*?<\/span>/, `<span class="dropdown-label">${shortLabel}</span>`);
-  const statusClass = value === "A" ? " attendance-present" : value === "F" ? " attendance-absent" : value === "H" ? " attendance-holiday" : "";
-  html = html.replace('class="dropdown-trigger"', `class="dropdown-trigger${statusClass}" aria-label="Asistencia ${DIAS[i]}: ${statusLabel}" data-label-prefix="Asistencia ${DIAS[i]}"`);
+  const statusClass = value === "A" ? " attendance-present" : value === "F" ? " attendance-absent" : value === "H" ? " attendance-holiday" : value === "B" ? " attendance-withdrawn" : "";
+  const readOnlyLabel = bloqueada ? " · bloqueada por baja" : "";
+  html = html.replace('class="dropdown-trigger"', `class="dropdown-trigger${statusClass}" aria-label="Asistencia ${DIAS[i]}: ${statusLabel}${readOnlyLabel}" data-label-prefix="Asistencia ${DIAS[i]}"`);
   return html;
 }
 
@@ -301,10 +315,10 @@ function render() {
       ${agente.dias.map((d, i) => `
         <td><div class="incidence-day">
           <span class="incidence-day-label" aria-hidden="true">${DIAS[i]}</span>
-          <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : "Sin captura"}</span>
+          <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : d.a === "B" ? "Baja" : "Sin captura"}</span>
           <div class="incidence-controls">
             <label class="incidence-justified" title="Marcar esta falta como justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span>Justificar</span></label>
-            <label class="incidence-retards"><span>Retardos</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}" value="${esc(d.r ?? 0)}"></label>
+            <label class="incidence-retards"><span>Retardos</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" value="${esc(d.r ?? 0)}" ${d.a === "B" ? "disabled" : ""}></label>
           </div>
         </div></td>`).join("")}
       <td class="incidence-total" data-incidence-total="faltas"><span class="incidence-total-label" aria-hidden="true">Faltas sin justificar</span><b data-incidence-value>0</b></td>
@@ -336,9 +350,9 @@ function render() {
       <th scope="row" class="s3" title="${esc(a.nombre)}">${esc(nombreVisible(a.nombre))}</th>
       <td class="s4">${esc(a.rfc)}</td>
       ${a.dias.map((d, i) => `
-        <td class="g attendance-cell">${asistenciaSelect(d, ei, ai, i)}</td>
-        <td><input type="number" min="0" data-f="u" data-d="${i}" value="${d.u}" aria-label="AU ${DIAS[i]}"></td>
-        <td class="pre-cell"><input type="number" min="0" data-f="p" data-d="${i}" value="${d.p}" aria-label="PRE ${DIAS[i]}"></td>`).join("")}
+        <td class="g attendance-cell">${asistenciaSelect(d, ei, ai, i, a.archivado && W.inicio === inicioSemanaActual)}</td>
+        <td><input type="number" min="0" data-f="u" data-d="${i}" value="${d.u}" aria-label="AU ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" ${d.a === "B" ? "disabled" : ""}></td>
+        <td class="pre-cell"><input type="number" min="0" data-f="p" data-d="${i}" value="${d.p}" aria-label="PRE ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" ${d.a === "B" ? "disabled" : ""}></td>`).join("")}
       <td class="g ta"></td><td class="tu"></td><td class="tp"></td><td class="tc"></td>
     </tr>`).join("")}`).join("");
 
@@ -569,7 +583,9 @@ function calc() {
   r2.querySelectorAll(".pc").forEach((el, i) => { const v = pct(D[i].p, D[i].u); el.textContent = fmt(v); el.className = "g pc " + tone(v); });
   r1.querySelector(".sa").textContent = A; r1.querySelector(".su").textContent = U; r1.querySelector(".sp").textContent = P;
   const g = pct(P, U), sc = r1.querySelector(".sc"); sc.textContent = fmt(g); sc.className = "sc " + tone(g);
-  $("bar").style.width = Math.min(100, W.meta > 0 ? P / W.meta * 100 : 0) + "%"; $("van").textContent = P; $("falt").textContent = Math.max(num(W.meta) - P, 0);
+  $("bar").style.width = Math.min(100, W.meta > 0 ? P / W.meta * 100 : 0) + "%";
+  $("van").textContent = P; $("van").className = "ok";
+  $("falt").textContent = Math.max(num(W.meta) - P, 0); $("falt").className = "wn";
   const pg = $("pg"); pg.textContent = fmt(g); pg.className = tone(g);
   actualizarIncidencias();
 }
@@ -738,6 +754,7 @@ document.addEventListener("change", e => {
   trigger?.classList.toggle("attendance-present", t.value === "A");
   trigger?.classList.toggle("attendance-absent", t.value === "F");
   trigger?.classList.toggle("attendance-holiday", t.value === "H");
+  trigger?.classList.toggle("attendance-withdrawn", t.value === "B");
   if (trigger) trigger.title = t.value === "H" ? "D\u00eda festivo" : "";
   marcar(true); calc();
 });
@@ -767,6 +784,7 @@ document.addEventListener("click", async e => {
       }
       const guardados = await guardarAsistenciaEnBase(semana);
       if (W.id === semana.id) {
+        asistenciaBajaPendiente = false;
         marcar(false);
         mostrarEstado(`Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`, "saved");
       }
@@ -859,7 +877,7 @@ document.addEventListener("click", async e => {
   ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
   await cargarBonosEjecutivos(W);
   render();
-  marcar(false);
+  marcar(asistenciaBajaPendiente);
 })();
 
   })();

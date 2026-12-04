@@ -3063,6 +3063,63 @@ nav button {display:flex;align-items:center;gap:12px}
 #app > aside .nav-actions #net {margin:0;padding:4px 12px;border:1px solid rgba(16,185,129,.25);border-radius:999px;background:#ECFDF5;color:#047857;font-size:.78rem;font-weight:700;white-space:nowrap}
 #app > aside .nav-actions #net.off {border-color:rgba(239,68,68,.25);background:#FEF2F2;color:#DC2626}
 #app > aside .nav-actions #logout {min-height:44px;margin:0;padding:0 16px;white-space:nowrap}
+@media (min-width:900px) {
+  #app > aside nav {gap:3px}
+  #app > aside nav button {
+    gap:9px;padding-inline:11px;border-bottom:2px solid transparent;border-radius:10px;
+    color:var(--t2);font-size:.82rem;font-weight:500;box-shadow:none
+  }
+  #app > aside nav button:hover:not([aria-current="page"]) {
+    background:var(--surface-muted);color:var(--tx)
+  }
+  #app > aside nav button.on,
+  #app > aside nav button[aria-current="page"] {
+    border-color:transparent;border-bottom-color:var(--text-accent);
+    background:transparent;color:var(--text-accent);font-weight:650;box-shadow:none
+  }
+  #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info)}
+  :root[data-theme="dark"] #app > aside nav button.on,
+  :root[data-theme="dark"] #app > aside nav button[aria-current="page"] {
+    border-color:transparent;border-bottom-color:var(--text-accent);
+    background:transparent;color:var(--text-accent)
+  }
+  :root[data-theme="dark"] #app > aside nav button[aria-current="page"]:hover {background:var(--surface-info)}
+  #app > aside nav button .nav-icon {font-size:19px;color:inherit}
+  #app > aside .nav-actions {gap:8px;padding-inline-start:14px;border-inline-start:1px solid var(--border-color)}
+  #app > aside .nav-actions #net {
+    padding:4px 10px;border-color:transparent;background:var(--surface-success);
+    color:var(--text-success);font-weight:600
+  }
+  #app > aside .nav-actions #net.off {
+    border-color:transparent;background:var(--surface-danger);color:var(--text-danger)
+  }
+  #app > aside .nav-actions .theme-toggle {
+    border-color:transparent;background:transparent;color:var(--t2)
+  }
+  #app > aside .nav-actions .theme-toggle:hover:not(:disabled) {
+    border-color:var(--border-accent);background:var(--surface-info);color:var(--text-accent)
+  }
+  #app > aside .nav-actions #logout {
+    border-color:var(--border-color);background:transparent;color:var(--t2);
+    font-weight:500;box-shadow:none
+  }
+  #app > aside .nav-actions #logout:hover:not(:disabled) {
+    border-color:var(--border-color);background:var(--surface-muted);color:var(--tx);
+    transform:none;box-shadow:none
+  }
+}
+@media (min-width:900px) and (forced-colors:active) {
+  #app > aside nav button {color:ButtonText}
+  #app > aside nav button.on,
+  #app > aside nav button[aria-current="page"] {
+    border-bottom-color:Highlight;background:Canvas;color:Highlight
+  }
+  #app > aside .nav-actions {border-inline-start-color:CanvasText}
+  #app > aside .nav-actions #net,
+  #app > aside .nav-actions #logout {
+    border-color:ButtonText;background:Canvas;color:ButtonText
+  }
+}
 #app > .mobile-topbar {display:none}
 #app > header {min-height:54px}
 #app.sidebar-compact {padding-left:env(safe-area-inset-left)}
