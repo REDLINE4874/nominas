@@ -1,5 +1,6 @@
 -- Ejecutar completo en Supabase > SQL Editor
 create table profiles(id uuid primary key references auth.users on delete cascade, nombre text, rol text not null default 'administrador' check(rol in('administrador','operador')), created_at timestamptz default now());
+create table usuarios(id uuid primary key references auth.users(id) on delete cascade, usuario text not null unique check(usuario ~ '^[a-z0-9][a-z0-9._-]{2,29}$'), created_at timestamptz not null default now());
 create table ejecutivos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), usuario text not null default '', rfc text not null default '', esquema text not null check(esquema in('BASE','COMISIONISTA')), horario text check(horario in('9-3','9-4')), activo boolean not null default true, created_at timestamptz default now(), updated_at timestamptz default now(),
  check((esquema='BASE' and horario is not null) or (esquema='COMISIONISTA' and horario is null)));
 create table administrativos(id uuid primary key default gen_random_uuid(), nombre text not null check(length(trim(nombre))>0), usuario text not null default '', rfc text not null default '', activo boolean not null default true, salario_base numeric(12,2) not null default 0 check(salario_base>=0), created_at timestamptz default now(), updated_at timestamptz default now());
@@ -85,10 +86,12 @@ end $$;
 revoke all on function generar_nomina(uuid),corregir_detalle(uuid,int,numeric,int,int,numeric,text),get_periodo(date),marcar_detalle_pagado(uuid,boolean) from public;
 grant execute on function generar_nomina(uuid),corregir_detalle(uuid,int,numeric,int,int,numeric,text),get_periodo(date),marcar_detalle_pagado(uuid,boolean) to authenticated;
 
-alter table profiles enable row level security; alter table ejecutivos enable row level security; alter table administrativos enable row level security; alter table periodos enable row level security;
+alter table profiles enable row level security; alter table usuarios enable row level security; alter table ejecutivos enable row level security; alter table administrativos enable row level security; alter table periodos enable row level security;
 alter table mov_ejecutivos enable row level security; alter table mov_administrativos enable row level security; alter table nominas enable row level security; alter table nomina_detalle enable row level security; alter table nomina_auditoria enable row level security;
 create policy p_prof_sel on profiles for select using(id=auth.uid() or is_admin());
 create policy p_prof_w on profiles for all using(is_admin()) with check(is_admin());
+revoke all on usuarios from anon, authenticated;
+grant all on usuarios to service_role;
 create policy p_eje_sel on ejecutivos for select using(is_staff()); create policy p_eje_w on ejecutivos for all using(is_staff()) with check(is_staff());
 create policy p_adm_sel on administrativos for select using(is_staff()); create policy p_adm_w on administrativos for all using(is_staff()) with check(is_staff());
 create policy p_per_sel on periodos for select using(is_staff());

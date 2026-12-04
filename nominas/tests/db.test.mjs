@@ -3,7 +3,7 @@ import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import assert fr
 const db=new PGlite();const A='00000000-0000-0000-0000-00000000000a',O='00000000-0000-0000-0000-00000000000b';
 await db.exec(`create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
-create role authenticated;grant usage on schema auth to authenticated;`);
+create role anon;create role authenticated;create role service_role;grant usage on schema auth to authenticated;`);
 await db.exec(fs.readFileSync(new URL('../database/schema.sql',import.meta.url),'utf8'));
 await db.exec(`grant usage on schema public to authenticated;grant all on all tables in schema public to authenticated;grant execute on all functions in schema public to authenticated;
 insert into auth.users values('${A}'),('${O}');insert into profiles(id,rol) values('${A}','administrador'),('${O}','operador');`);
@@ -12,6 +12,8 @@ const fails=async(u,sql,re)=>{try{await as(u,sql);assert.fail('debía fallar: '+
 let t=0;const ok=n=>console.log('ok',++t,n);
 await as(A,`insert into ejecutivos(nombre,esquema,horario) values('E1','BASE','9-3'),('E2','COMISIONISTA',null),('E3','BASE','9-4')`);
 await as(A,`insert into administrativos(nombre) values('AD1')`);
+assert.equal((await as(A,`select * from usuarios`)).rows.length,0);ok('usuarios no expone las cuentas enlazadas');
+await fails(A,`insert into usuarios(id,usuario) values('${O}','otro.usuario')`,/row-level security/);ok('usuarios solo se administra desde el servidor');
 await fails(O,`insert into ejecutivos(nombre,esquema,horario) values('X','BASE','9-3')`,/row-level security/);ok('operador no crea plantilla (RLS)');
 const pid=(await as(O,`select get_periodo('2026-11-06') p`)).rows[0].p;assert.equal((await as(O,`select inicio::text i from periodos where id='${pid}'`)).rows[0].i,'2026-11-02');ok('periodo = lunes de la semana');
 const ids=Object.fromEntries((await as(A,`select nombre,id from ejecutivos`)).rows.map(r=>[r.nombre,r.id]));const ad=(await as(A,`select id from administrativos`)).rows[0].id;

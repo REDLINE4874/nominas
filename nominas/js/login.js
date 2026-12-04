@@ -20,10 +20,27 @@ $("#lform").onsubmit = async (e) => {
   submit.textContent = "Ingresando…";
   let result;
   try {
-    result = await sb.auth.signInWithPassword({
-      email: $("#email").value.trim(),
-      password: $("#pass").value,
-    });
+    const identifier = $("#identifier").value.trim();
+    const password = $("#pass").value;
+    if (identifier.includes("@")) {
+      result = await sb.auth.signInWithPassword({
+        email: identifier,
+        password,
+      });
+    } else {
+      const { data, error } = await sb.functions.invoke(
+        "iniciar-sesion-usuario",
+        { body: { usuario: identifier, password } },
+      );
+      if (error || data?.error || !data?.session) {
+        $("#lerr").textContent = "Usuario o contraseña incorrectos.";
+        return;
+      }
+      result = await sb.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+    }
   } catch (error) {
     console.error("Error al iniciar sesión:", error);
     $("#lerr").textContent =

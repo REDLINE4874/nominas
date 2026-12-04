@@ -1,6 +1,6 @@
 // Prueba de humo de la UI con jsdom y Supabase simulado. Uso: node tests/ui.test.mjs (requiere jsdom)
-import {JSDOM} from 'jsdom';import fs from 'fs';import path from 'path';import assert from 'assert';
-const root=path.resolve(new URL('..',import.meta.url).pathname);
+import {JSDOM} from 'jsdom';import fs from 'fs';import path from 'path';import assert from 'assert';import {fileURLToPath} from 'node:url';
+const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
 const PID='p1',F={profiles:[{id:'u1',rol:'administrador',nombre:'Admin'}],
  ejecutivos:[{id:'e1',nombre:'Ana María López',esquema:'BASE',horario:'9-3',activo:true},{id:'e2',nombre:'Ana Sofía Reyes',esquema:'COMISIONISTA',horario:null,activo:true}],
  administrativos:[{id:'a1',nombre:'Carla',activo:true}],
@@ -13,13 +13,15 @@ const mk=t=>{let single=false;const b={select:()=>b,eq:()=>b,order:()=>b,upsert:
  then:(ok,ko)=>Promise.resolve({data:single?(F[t][0]??null):F[t],error:null}).then(ok,ko)};return b};
 const win=new JSDOM(fs.readFileSync(root+'/index.html','utf8').replace(/<script[^>]*src[^>]*><\/script>/g,''),{runScripts:'outside-only',url:'http://localhost/index.html',pretendToBeVisual:true}).window;
 const reload=[];win.matchMedia=()=>({matches:false});win.HTMLDialogElement.prototype.showModal=function(){this.open=true};win.HTMLDialogElement.prototype.close=function(){this.open=false};
+win.sessionStorage.setItem('nominas-login-pending','1');
 win.supabase={createClient:()=>({from:mk,rpc:async(n,a)=>{calls.push(['rpc',n,a]);return{data:n==='get_periodo'?PID:null,error:null}},functions:{invoke:async(n,o)=>{calls.push(['fn',n,o]);return{data:{ok:true},error:null}}},
  auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'a@b.c'}}}}),onAuthStateChange(){},signOut:async()=>{}}})};
 win.CFG={SUPABASE_URL:'http://x',SUPABASE_ANON_KEY:'k'};
 win.eval(['calculations','supabase','utils','periodo','dashboard','plantillas','movimientos','nominas','historial','ajustes','app','auth'].map(f=>fs.readFileSync(`${root}/js/${f}.js`,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n'));// un solo eval: emula el ámbito compartido de <script> clásicos
 const wait=()=>new Promise(r=>setTimeout(r,50)),$=s=>win.document.querySelector(s),txt=()=>$('#main').textContent;let n=0;const ok=m=>console.log('ok',++n,m);
 await wait();assert(!$('#app').hidden);ok('sesión válida muestra la app');
-assert.equal($('[data-v=movimientos] .nav-label').textContent,'Sueldo admin');ok('navegación nombra la captura de sueldo administrativo');
+assert.equal($('[data-v=config]').getAttribute('aria-label'),'Configuración');ok('configuración está disponible en navegación');
+assert.match($('[data-v=movimientos] .nav-label').textContent,/Sueldo admin/);ok('navegación nombra la captura de sueldo administrativo');
 assert.match(txt(),/\$7,350\.00|7,350/);assert.match(txt(),/Vista previa/);ok('dashboard: total $7,350 (2000+1850+3500) en vista previa');
 $('[data-v=dashboard]').click();await wait();assert.deepEqual([...win.document.querySelectorAll('.dashboard-section--sales .dashboard-stat')].map(card=>card.textContent),['Ventas de ejecutivos11','Ventas administrativas12','Ventas totales23']);ok('dashboard incluye ventas de Luis archivado sin sumarlo a nómina');
 for(const v of['ejecutivos','administrativos','movimientos','nomina','historial','config']){$(`[data-v=${v}]`).click();await wait();assert(!/Error|undefined/.test(txt()),v+': '+txt().slice(0,120));}
@@ -29,5 +31,5 @@ win.confirm=()=>true;$('#gen').click();await wait();assert(calls.some(c=>c[0]===
 $('[data-v=movimientos]').click();await wait();assert.equal(win.document.querySelector('.mov[data-t="e"]'),null);assert.match(txt(),/bonos de ejecutivos se capturan desde Asistencia/);ok('captura de ejecutivos centralizada en asistencia');
 $('[data-v=ejecutivos]').click();await wait();$('#nw').click();await wait();$('#fn').value='Nuevo';$('#fe').value='COMISIONISTA';$('#fe').dispatchEvent(new win.Event('change'));$('#df').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();
 const ins=calls.find(c=>c[0]==='insert'&&c[1]==='ejecutivos');assert.deepEqual(ins[2],{nombre:'Nuevo',esquema:'COMISIONISTA',horario:null});ok('alta de comisionista sin horario');
-$('[data-v=config]').click();await wait();$('#ue').value='x@y.co';$('#up').value='12345678';$('#nu').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();assert.equal(calls.find(c=>c[0]==='fn')[2].body.rol,'operador');ok('formulario de usuario invoca la función');
+$('[data-v=config]').click();await wait();$('#un').value='nuevo.usuario';$('#ue').value='x@y.co';$('#up').value='12345678';$('#nu').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();assert.deepEqual(calls.find(c=>c[0]==='fn')[2].body,{usuario:'nuevo.usuario',email:'x@y.co',password:'12345678'});ok('formulario crea usuario vinculado al correo');
 console.log('UI OK');

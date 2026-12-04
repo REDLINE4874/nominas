@@ -22,12 +22,13 @@ V.config = async () => {
     if (!isAdmin()) return;
     $("#main").insertAdjacentHTML(
       "beforeend",
-      `<form class="card" id="nu"><b>Nuevo acceso</b><label>Correo<input id="ue" type="email" required></label><label>Contraseña (mín. 8)<input id="up" type="password" minlength="8" required autocomplete="new-password"></label><p class="muted">El tipo de empleado se define al agregarlo a Ejecutivos o Administrativos.</p><button class="btn pri">Crear acceso</button></form>`,
+      `<form class="card" id="nu"><b>Nuevo acceso</b><label>Usuario<input id="un" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}" autocomplete="username"></label><label>Correo<input id="ue" type="email" required autocomplete="email"></label><label>Contraseña (mín. 8)<input id="up" type="password" minlength="8" required autocomplete="new-password"></label><p class="muted">El tipo de empleado se define al agregarlo a Ejecutivos o Administrativos.</p><button class="btn pri">Crear acceso</button></form>`,
     );
     $("#nu").onsubmit = run(async (e) => {
       e.preventDefault();
       const { data, error } = await sb.functions.invoke("crear-usuario", {
         body: {
+          usuario: $("#un").value.trim(),
           email: $("#ue").value.trim(),
           password: $("#up").value,
         },

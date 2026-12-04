@@ -3136,7 +3136,8 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:2px;width:100%;min-height:0;overflow:visible}
   #app > aside nav button[data-v="movimientos"],
   #app > aside nav button[data-v="personal"],
-  #app > aside nav button[data-v="historial"] {display:none}
+  #app > aside nav button[data-v="historial"],
+  #app > aside nav button[data-v="config"] {display:none}
   #app > aside nav button {min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--t2);font-size:clamp(.49rem,2.1vw,.57rem);font-weight:600;line-height:1;box-shadow:none}
   #app > aside nav button .nav-icon {font-size:24px;color:inherit}
   #app > aside nav button .nav-label {display:block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
