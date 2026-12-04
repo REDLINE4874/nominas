@@ -389,7 +389,28 @@ function render() {
       <tr class="sum" id="r1"><th scope="row" colspan="4" class="sg">TR&Aacute;MITES EXITOSOS / PREASIGNADAS</th>${DIAS.map(() => `<td class="g"></td><td class="u"></td><td class="p"></td>`).join("")}<td class="g sa"></td><td class="su"></td><td class="sp"></td><td class="sc"></td></tr>
       <tr class="sum" id="r2"><th scope="row" colspan="4" class="sg">% DE APROBACI&Oacute;N</th>${DIAS.map(() => `<td colspan="3" class="g pc"></td>`).join("")}<td colspan="4"></td></tr>
     </tbody>
-  </table></div><p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
+  </table></div>
+  <section class="attendance-mobile-summary" aria-labelledby="attendance-mobile-summary-title">
+    <h3 id="attendance-mobile-summary-title">Resumen de la semana</h3>
+    <ul class="attendance-mobile-summary-days">
+      ${DIAS.map((d, i) => `<li class="attendance-mobile-summary-day">
+        <h4>${d}</h4>
+        <dl>
+          <div><dt>AU</dt><dd data-mobile-summary-au="${i}">0</dd></div>
+          <div><dt>PRE</dt><dd data-mobile-summary-pre="${i}">0</dd></div>
+          <div><dt>Aprob.</dt><dd data-mobile-summary-pct="${i}">—</dd></div>
+        </dl>
+      </li>`).join("")}
+    </ul>
+    <h4 class="attendance-mobile-summary-total-title">Totales semanales</h4>
+    <dl class="attendance-mobile-summary-totals">
+      <div><dt>Asistencias</dt><dd id="attendance-mobile-total-attendance">0</dd></div>
+      <div><dt>Tr&aacute;mites exitosos</dt><dd id="attendance-mobile-total-au">0</dd></div>
+      <div><dt>Preasignadas</dt><dd id="attendance-mobile-total-pre">0</dd></div>
+      <div><dt>Aprobaci&oacute;n</dt><dd id="attendance-mobile-total-pct">—</dd></div>
+    </dl>
+  </section>
+  <p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
   <section class="card incidence-card" aria-labelledby="incidence-heading">
     <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos de ejecutivos</h2>
     <div class="incidence-overview">
@@ -580,9 +601,24 @@ function calc() {
   const r1 = $("r1"), r2 = $("r2");
   r1.querySelectorAll(".u").forEach((el, i) => el.textContent = D[i].u);
   r1.querySelectorAll(".p").forEach((el, i) => el.textContent = D[i].p);
-  r2.querySelectorAll(".pc").forEach((el, i) => { const v = pct(D[i].p, D[i].u); el.textContent = fmt(v); el.className = "g pc " + tone(v); });
+  const mobileSummaryDays = document.querySelectorAll(".attendance-mobile-summary-day");
+  r2.querySelectorAll(".pc").forEach((el, i) => {
+    const v = pct(D[i].p, D[i].u);
+    el.textContent = fmt(v);
+    el.className = "g pc " + tone(v);
+    const day = mobileSummaryDays[i];
+    day.querySelector("[data-mobile-summary-au]").textContent = D[i].u;
+    day.querySelector("[data-mobile-summary-pre]").textContent = D[i].p;
+    const mobilePct = day.querySelector("[data-mobile-summary-pct]");
+    mobilePct.textContent = fmt(v);
+    mobilePct.className = tone(v);
+  });
   r1.querySelector(".sa").textContent = A; r1.querySelector(".su").textContent = U; r1.querySelector(".sp").textContent = P;
   const g = pct(P, U), sc = r1.querySelector(".sc"); sc.textContent = fmt(g); sc.className = "sc " + tone(g);
+  $("attendance-mobile-total-attendance").textContent = A;
+  $("attendance-mobile-total-au").textContent = U;
+  $("attendance-mobile-total-pre").textContent = P;
+  $("attendance-mobile-total-pct").textContent = fmt(g);
   $("bar").style.width = Math.min(100, W.meta > 0 ? P / W.meta * 100 : 0) + "%";
   $("van").textContent = P; $("van").className = "ok";
   $("falt").textContent = Math.max(num(W.meta) - P, 0); $("falt").className = "wn";
