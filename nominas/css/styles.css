@@ -1150,7 +1150,8 @@ dialog .btns {
 }
 
 .payroll {
-  overflow-x: auto;
+  overflow-x: clip;
+  overflow-y: visible;
   margin-bottom: 16px;
 }
 
@@ -1305,7 +1306,8 @@ dialog .btns {
 
 @media screen and (max-width: 640px) {
   .payroll {
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .payroll table {
@@ -1787,9 +1789,31 @@ dialog .btns {
 .payroll-week-sticky,
 .capture-week-sticky {
   position: sticky;
-  top: 8px;
+  inset-block-start: 8px;
   z-index: 40;
   isolation: isolate;
+}
+
+#main.payroll-page {
+  --payroll-week-picker-height: 86px;
+  --payroll-sticky-gap: 14px;
+  --payroll-header-gap: 8px;
+}
+
+#main.payroll-page .payroll-week-sticky {
+  inset-block-start: calc(var(--app-fixed-topbar-height, 68px) + var(--payroll-sticky-gap) + env(safe-area-inset-top, 0px));
+}
+
+@media (max-width: 860px) {
+  #main.payroll-page {--payroll-week-picker-height:83px}
+}
+
+@media (max-width: 640px) {
+  #main.payroll-page {--payroll-week-picker-height:118px}
+}
+
+@media (max-width: 600px) {
+  #main.payroll-page {--payroll-week-picker-height:122px}
 }
 
 .payroll-total {
@@ -1816,7 +1840,8 @@ dialog .btns {
 
 @media (min-width: 641px) and (max-width: 1320px) {
   .payroll:not(.has-actions) {
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .payroll:not(.has-actions) table {
@@ -2107,6 +2132,18 @@ dialog .btns {
 }
 
 /* Encabezados de tabla de nómina con acento #1c2b8c */
+:root {
+  --app-fixed-topbar-height: 68px;
+}
+
+@media (max-width: 860px) {
+  :root {--app-fixed-topbar-height:58px}
+}
+
+@media (max-width: 600px) {
+  :root {--app-fixed-topbar-height:56px}
+}
+
 .payroll thead th {
   background: var(--ac);
   color: var(--on);
@@ -2115,8 +2152,12 @@ dialog .btns {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   position: sticky;
-  top: 0;
+  inset-block-start: calc(var(--app-fixed-topbar-height) + env(safe-area-inset-top, 0px));
   z-index: 4;
+}
+
+#main.payroll-page .payroll thead th {
+  inset-block-start: calc(var(--app-fixed-topbar-height) + var(--payroll-sticky-gap) + var(--payroll-week-picker-height) + var(--payroll-header-gap) + env(safe-area-inset-top, 0px));
 }
 
 .payroll thead th:first-child {
@@ -2133,6 +2174,11 @@ dialog .btns {
     font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.01em;
+  }
+
+  .payroll-page .payroll thead th[data-col="details"] {
+    font-size: 0.56rem;
+    white-space: nowrap;
   }
 }
 
@@ -2697,10 +2743,6 @@ table tbody td {
     width: 22%;
   }
 
-  .payroll-page .payroll.has-actions thead [data-col="details"] {
-    font-size: 0;
-  }
-
   .payroll-page .payroll.has-actions [data-col="actions"] {
     display: none !important;
   }
@@ -3049,7 +3091,7 @@ nav button {display:flex;align-items:center;gap:12px}
     box-shadow:none;cursor:pointer
   }
   #app > .mobile-topbar button .material-symbols-rounded,
-  #app > .mobile-menu .mobile-menu-head button .material-symbols-rounded {font-size:20px}
+  #app > .mobile-menu .mobile-menu-head button .material-symbols-rounded {font-size:24px}
   #app > .mobile-menu {
     position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;max-height:none;
     margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;color:var(--tx);box-shadow:none
@@ -3079,7 +3121,7 @@ nav button {display:flex;align-items:center;gap:12px}
     font-size:.88rem;font-weight:600;text-align:left;box-shadow:none;cursor:pointer
   }
   #app > .mobile-menu .mobile-menu-links button:hover {background:var(--field)}
-  #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:21px;color:var(--ac)}
+  #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:24px;color:var(--ac)}
   #app > .mobile-menu .mobile-menu-links button[aria-current="page"] {border-color:rgba(28,43,140,.16);background:#EFF6FF;color:var(--ac);font-weight:700}
   #app > .mobile-menu .mobile-menu-footer {margin-top:auto;padding-top:16px;border-top:1px solid var(--border-color)}
   #app > .mobile-menu .mobile-menu-footer button {
@@ -3088,7 +3130,7 @@ nav button {display:flex;align-items:center;gap:12px}
     background:#FEF2F2;color:#DC2626;font-size:.86rem;font-weight:700;
     box-shadow:none;cursor:pointer
   }
-  #app > .mobile-menu .mobile-menu-footer button .material-symbols-rounded {font-size:18px}
+  #app > .mobile-menu .mobile-menu-footer button .material-symbols-rounded {font-size:24px}
   #app > aside {top:auto;right:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:auto;flex-direction:column;align-items:stretch;gap:0;width:min(calc(100% - 24px),620px);height:auto;padding:5px;border:1px solid rgba(226,232,240,.9);border-radius:26px;transform:translateX(50%);background:rgba(255,255,255,.88);box-shadow:0 12px 32px rgba(15,23,42,.12);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
   #app > aside .sidebar-head {display:none}
   #app > aside nav {display:grid;flex:1 1 auto;flex-direction:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;gap:2px;width:100%;min-height:0;overflow:visible}
@@ -3096,7 +3138,7 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > aside nav button[data-v="personal"],
   #app > aside nav button[data-v="historial"] {display:none}
   #app > aside nav button {min-height:54px;padding:4px 1px;border:1px solid transparent;border-radius:20px;background:transparent;color:var(--t2);font-size:clamp(.49rem,2.1vw,.57rem);font-weight:600;line-height:1;box-shadow:none}
-  #app > aside nav button .nav-icon {font-size:20px;color:inherit}
+  #app > aside nav button .nav-icon {font-size:24px;color:inherit}
   #app > aside nav button .nav-label {display:block;max-width:100%;overflow-wrap:anywhere;text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
   #app > aside nav button .nav-label-full {display:inline}
   #app > aside nav button .nav-label-short {display:none}
@@ -3151,10 +3193,10 @@ nav button {display:flex;align-items:center;gap:12px}
   #app > .mobile-topbar .brand-logo {width:98px;max-height:34px}
   #app > .mobile-topbar .mobile-topbar-actions {gap:6px}
   #app > .mobile-topbar button {width:44px;height:44px;min-height:44px}
-  #app > .mobile-topbar button .material-symbols-rounded {font-size:19px}
+  #app > .mobile-topbar button .material-symbols-rounded {font-size:24px}
   #app > aside {bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 16px),520px);padding:4px;border-radius:22px}
   #app > aside nav button {min-height:48px;padding:3px 1px;border-radius:16px;font-size:clamp(.72rem,2.9vw,.75rem)}
-  #app > aside nav button .nav-icon {font-size:18px}
+  #app > aside nav button .nav-icon {font-size:24px}
   #app > aside nav button.on {border-radius:16px}
   #app > main#main:not(.attendance-page) {padding:8px 10px 14px}
   #app > main#main:not(.attendance-page) .card {padding:14px}
@@ -3174,7 +3216,7 @@ nav button {display:flex;align-items:center;gap:12px}
  #app > .mobile-menu .mobile-menu-section-label {margin:18px 8px 7px}
  #app > .mobile-menu .mobile-menu-links {gap:5px}
  #app > .mobile-menu .mobile-menu-links button {min-height:48px;padding:6px 10px;font-size:.84rem}
- #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:20px}
+ #app > .mobile-menu .mobile-menu-links button .nav-icon {font-size:24px}
  #app > .mobile-menu .mobile-menu-footer {padding-top:14px}
  #app > .mobile-menu .mobile-menu-footer button {min-height:46px;padding:7px 10px;font-size:.82rem}
 }

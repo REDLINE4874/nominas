@@ -123,9 +123,9 @@
   #seguimiento {padding:12px 0 24px}
   #seguimiento h1 {font-size:1.25rem}
   #seguimiento .top {align-items:stretch;gap:10px}
-  #seguimiento .ctl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  #seguimiento .ctl label {grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
-  #seguimiento .ctl select,#seguimiento .ctl button {width:100%;min-width:0;min-height:40px;padding:6px 8px;font-size:.78rem}
+  #seguimiento .ctl {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+  #seguimiento .ctl .dropdown-trigger,
+  #seguimiento .ctl > button[data-act] {width:100%;min-width:0;min-height:44px;padding:6px 8px;font-size:.78rem}
   #seguimiento .kp {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px}
   #seguimiento .kp .week-summary {grid-column:1/-1}
   #seguimiento .kp .big {min-width:0}
@@ -501,9 +501,6 @@
   #seguimiento tr.sum td.u,#seguimiento tr.sum td.p,#seguimiento tr.sum td.pc {font-size:.9rem}
 }
 
-#seguimiento .pre-heading {color:#059669;background:#ECFDF5}
-#seguimiento td.pre-cell {background:#F0FDF4}
-#seguimiento td.pre-cell input {color:#059669;font-weight:750}
 #seguimiento tr[data-a] td.tp,
 #seguimiento tr.sum td.p,#seguimiento tr.sum td.sp {color:#059669;background:#DCFCE7}
 
@@ -511,8 +508,9 @@
 #seguimiento .week-select .custom-dropdown {width:100%;min-width:0}
 #seguimiento .week-select .dropdown-trigger {min-height:44px}
 @media (max-width:640px) {
-  #seguimiento .week-select {grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;min-width:0}
-  #seguimiento .week-select .dropdown-trigger {min-height:40px;padding:6px 8px;font-size:.78rem}
+  #seguimiento .week-select {grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+  #seguimiento .week-select .dropdown-trigger {min-height:44px;padding:6px 8px;font-size:.78rem}
+  #seguimiento .ctl > button[data-act="nuevaSem"] {grid-column:1/-1;justify-self:end;width:auto;padding:8px 14px}
 }
 
 #seguimiento .period-select {display:flex;flex-direction:column;gap:6px;min-width:130px;margin:0;color:var(--t2);font-size:.84rem;font-weight:600}
@@ -839,9 +837,10 @@
   #seguimiento {padding:8px 6px 24px}
   #seguimiento .top {gap:8px;margin-bottom:10px}
   #seguimiento h1 {font-size:1.15rem}
-  #seguimiento .ctl {gap:5px}
-  #seguimiento .ctl select,
-  #seguimiento .ctl button {padding:5px 6px;font-size:.74rem}
+  #seguimiento .ctl {gap:8px}
+  #seguimiento .ctl .dropdown-trigger,
+  #seguimiento .ctl > button[data-act] {padding:8px 10px;font-size:.78rem}
+  #seguimiento .ctl > button[data-act="nuevaSem"] {min-height:44px;padding:8px 14px}
   #seguimiento .period-select .dropdown-trigger,
   #seguimiento .week-select .dropdown-trigger {padding:5px 7px;font-size:.74rem}
   #seguimiento .kp {gap:8px;padding:12px}
@@ -980,16 +979,6 @@
   :root[data-theme="dark"] #seguimiento tr.sum td.su {
     background: var(--surface-warning-strong);
     color: var(--text-warning);
-  }
-
-  :root[data-theme="dark"] #seguimiento .pre-heading,
-  :root[data-theme="dark"] #seguimiento td.pre-cell {
-    background: var(--surface-success-soft);
-    color: var(--text-success);
-  }
-
-  :root[data-theme="dark"] #seguimiento td.pre-cell input {
-    color: var(--text-success-strong);
   }
 
   :root[data-theme="dark"] #seguimiento td select.f,
