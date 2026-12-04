@@ -1,7 +1,4 @@
 const $ = (s) => document.querySelector(s);
-document.documentElement.dataset.theme =
-  localStorage.getItem("theme") ||
-  (matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark");
 const MSG = {
   cfg: "Falta configurar js/config.js (URL y clave anon de Supabase).",
 };

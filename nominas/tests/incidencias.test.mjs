@@ -83,6 +83,7 @@ const dom = new JSDOM(fs.readFileSync(path.join(root, "index.html"), "utf8")
     pretendToBeVisual: true,
   });
 const { window } = dom;
+window.matchMedia = (query) => ({ matches: query === "(min-width: 641px)" && window.innerWidth >= 641 });
 window.supabase = {
   createClient: () => ({
     from: query,
@@ -126,15 +127,18 @@ assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_
 await window.testViews.asistencia();
 await wait();
 assert.equal($("#est").parentElement.classList.contains("attendance-actions"), true);
+assert.equal($(".top").nextElementSibling.classList.contains("attendance-actions"), true);
+assert.equal($("#seguimiento [data-act='guardar']").classList.contains("pri"), true);
+assert.equal($("#seguimiento [data-act='nomina']").classList.contains("pri"), false);
 assert($("#est").classList.contains("status-expired"));
 assert.equal($(".incidence-card details").open, true);
 assert($(".attendance-table-card").compareDocumentPosition($(".incidence-card")) & window.Node.DOCUMENT_POSITION_FOLLOWING);
 const incidenceExecutive = $("#incidence-executive");
 assert.deepEqual([...incidenceExecutive.options].map((option) => option.textContent), ["Ana", "Beto"]);
-assert($('tr[data-e="1"] td.s3[title="Luis Daniel"]'));
+assert($('tr[data-e="1"] th.s3[title="Luis Daniel"]'));
 assert.equal($('tr[data-e="1"] td.s2').textContent, "Agente01_TGT");
-assert.equal($('tr[data-e="1"] td.s3[title="Nuevo administrativo"]'), null);
-const archivedAdminRow = $('tr td.s3[title="Zzz Baja esta semana"]').closest("tr");
+assert.equal($('tr[data-e="1"] th.s3[title="Nuevo administrativo"]'), null);
+const archivedAdminRow = $('tr th.s3[title="Zzz Baja esta semana"]').closest("tr");
 assert(archivedAdminRow);
 const archivedAttendance = archivedAdminRow.querySelector('[data-f="a"][data-d="0"]');
 archivedAttendance.value = "A";
@@ -144,10 +148,17 @@ assert.equal(anaRow.hidden, false);
 assert.equal(anaRow.querySelector('[data-incidence="bonos"]').value, "100");
 assert.equal(anaRow.querySelector('[data-incidence="justificada"]').closest("label").querySelector("span").textContent, "Justificar");
 assert.equal(anaRow.querySelector('[data-incidence="retardos"]').closest("label").querySelector("span").textContent, "Retardos");
-assert.match($(".incidence-help").textContent, /asistencia del día se elige en la tabla superior/i);
+assert.match($(".incidence-rules p").textContent, /asistencia del día se elige en la tabla superior/i);
 assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
+assert.equal($("#incidence-selected-discount").textContent, "-$250");
+$(".incidence-step[data-incidence-step='1']").click();
+assert.equal(incidenceExecutive.value, "e2");
+assert.equal($('[data-incidence-row][data-incidence-executive="e2"]').hidden, false);
+assert.equal($("#incidence-selected-discount").textContent, "$0");
+$(".incidence-step[data-incidence-step='-1']").click();
+assert.equal(incidenceExecutive.value, "e1");
 assert.deepEqual(
-  [...$(".attendance-cell .dropdown-menu").querySelectorAll("[role='option']")].map((option) => option.textContent.trim()),
+  [...$(".attendance-cell .dropdown-menu").querySelectorAll(".dropdown-option-label")].map((label) => label.textContent.trim()),
   ["Sin captura", "Asistió", "Falta", "Festivo"],
 );
 const totals = () => [...anaRow.querySelectorAll("[data-incidence-total] [data-incidence-value]")].map((cell) => Number(cell.textContent));
@@ -284,8 +295,16 @@ assert(raceWrite.rows.every((row) => row.semana_inicio === week));
 
 $("#seguimiento [data-act='nuevaSem']").click();
 for (let i = 0; i < 5; i++) await wait();
-assert.equal($('tr td.s3[title="Zzz Baja esta semana"]'), null);
+assert.equal($('tr th.s3[title="Zzz Baja esta semana"]'), null);
 await new Promise((resolve) => setTimeout(resolve, 4100));
 assert($("#est").classList.contains("status-expired"));
 assert.match($("#est").textContent, /Semana .* creada con el personal vigente/);
+
+$("#seguimiento").innerHTML = "";
+window.innerWidth = 390;
+await window.testViews.asistencia();
+await wait();
+assert.equal($(".incidence-editor").open, false);
+assert.equal($(".attendance-actions").previousElementSibling.classList.contains("top"), true);
+assert.equal(window.document.querySelectorAll(".attendance-table thead th[scope='colgroup']").length, 6);
 console.log("Incidencias OK");

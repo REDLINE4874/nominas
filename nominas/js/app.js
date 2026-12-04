@@ -1,4 +1,30 @@
 const sidebarToggle = document.querySelector("#sidebar-toggle");
+const mobileMenu = document.querySelector("#mobile-menu");
+const mobileMenuToggle = document.querySelector("#mobile-menu-toggle");
+const closeMobileMenu = () => {
+  if (mobileMenu?.open) mobileMenu.close();
+};
+mobileMenuToggle?.addEventListener("click", () => {
+  if (!mobileMenu || mobileMenu.open) return;
+  mobileMenu.showModal();
+  mobileMenuToggle.setAttribute("aria-expanded", "true");
+  document.querySelector("#mobile-menu-close")?.focus();
+});
+document.querySelector("#mobile-menu-close")?.addEventListener("click", closeMobileMenu);
+mobileMenu?.addEventListener("close", () => {
+  mobileMenuToggle?.setAttribute("aria-expanded", "false");
+  if (window.innerWidth <= 899) mobileMenuToggle?.focus();
+});
+mobileMenu?.addEventListener("click", (event) => {
+  if (event.target === mobileMenu) closeMobileMenu();
+});
+document.querySelector("#mobile-menu-logout")?.addEventListener("click", () => {
+  closeMobileMenu();
+  document.querySelector("#logout")?.click();
+});
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 899) closeMobileMenu();
+});
 const setSidebarCompact = (compact) => {
   document.querySelector("#app").classList.toggle("sidebar-compact", compact);
   sidebarToggle?.setAttribute("aria-expanded", String(!compact));
@@ -17,7 +43,10 @@ sidebarToggle?.addEventListener("click", () => {
 });
 document
   .querySelectorAll("[data-v]")
-  .forEach((b) => (b.onclick = () => go(b.dataset.v)));
+  .forEach((b) => (b.onclick = () => {
+    closeMobileMenu();
+    go(b.dataset.v);
+  }));
 const go = run(async (v) => {
   S.view = v;
   $("#app").classList.toggle("attendance-app", v === "asistencia");

@@ -280,6 +280,13 @@ const fijarFiltro = (id, value) => {
 };
 
 function render() {
+  const seguimiento = $("seguimiento");
+  if (!seguimiento) return;
+
+  const isDesktopViewport = window.matchMedia
+    ? window.matchMedia("(min-width: 641px)").matches
+    : window.innerWidth >= 641;
+  const incidenceEditorOpen = document.querySelector(".incidence-editor")?.open ?? isDesktopViewport;
   const nombreVisible = crearNombreVisible(W.equipos.flatMap(e => e.agentes).map(a => a.nombre));
   const ejecutivos = W.equipos.flatMap((equipo, ei) => equipo.agentes
     .map((agente, ai) => ({ agente, ei, ai }))
@@ -321,22 +328,21 @@ function render() {
       </div>
     </section>`).join("");
   const eqs = W.equipos.map((e, ei) => `
-    <tr class="grp"><td colspan="4" class="sg">${esc(e.nombre)}</td><td colspan="23"></td></tr>
+    <tr class="grp"><th scope="rowgroup" colspan="4" class="sg">${esc(e.nombre)}</th><td colspan="22" aria-hidden="true"></td></tr>
     ${e.agentes.map((a, ai) => `
     <tr data-e="${ei}" data-a="${ai}">
       <td class="s1">${ai + 1}</td>
       <td class="s2">${esc(a.usuario)}</td>
-      <td class="s3" title="${esc(a.nombre)}">${esc(nombreVisible(a.nombre))}</td>
+      <th scope="row" class="s3" title="${esc(a.nombre)}">${esc(nombreVisible(a.nombre))}</th>
       <td class="s4">${esc(a.rfc)}</td>
       ${a.dias.map((d, i) => `
         <td class="g attendance-cell">${asistenciaSelect(d, ei, ai, i)}</td>
         <td><input type="number" min="0" data-f="u" data-d="${i}" value="${d.u}" aria-label="AU ${DIAS[i]}"></td>
         <td class="pre-cell"><input type="number" min="0" data-f="p" data-d="${i}" value="${d.p}" aria-label="PRE ${DIAS[i]}"></td>`).join("")}
       <td class="g ta"></td><td class="tu"></td><td class="tp"></td><td class="tc"></td>
-      <td class="x"></td>
     </tr>`).join("")}`).join("");
 
-  $("seguimiento").innerHTML = `
+  seguimiento.innerHTML = `
   <div class="top">
     <div><h1>Asistencia y productividad</h1><p>Lista semanal del personal</p></div>
     <div class="ctl">
@@ -344,12 +350,12 @@ function render() {
       <div class="period-select month-select"><span>Mes</span>${dropdownMarkup("filtro-mes", [["", "Todos los meses"], ...mesesAsistencia.filter(([mes]) => !filtroAnio || ALL.some(w => { const p = periodoSemana(w); return p.anio === filtroAnio && p.mes === mes; }))], filtroMes)}</div>
       <div class="week-select"><span>Semana</span>${dropdownMarkup("sem", semanasFiltradas().map(w => [w.id, rango(w.inicio)]), W.id)}</div>
       <button data-act="nuevaSem">Crear siguiente semana</button>
-      <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
-        <span id="est" class="status-expired" role="status"></span>
-        <button type="button" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar asistencia</span><span class="action-spinner" aria-hidden="true"></span></button>
-        <button type="button" class="pri" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar ventas</span><span class="action-spinner" aria-hidden="true"></span></button>
-      </div>
     </div>
+  </div>
+  <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
+    <span id="est" class="status-expired" role="status"></span>
+    <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar asistencia</span><span class="action-spinner" aria-hidden="true"></span></button>
+    <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar ventas</span><span class="action-spinner" aria-hidden="true"></span></button>
   </div>
   <div class="card kp">
     <div class="week-summary"><span>Semana seleccionada</span><b>${rango(W.inicio)}</b></div>
@@ -357,33 +363,54 @@ function render() {
     <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress">Avance de la meta<span class="bar"><i id="bar"></i></span></div>
   </div>
   <div class="card attendance-table-card"><div class="wrap" tabindex="0" role="region" aria-label="Tabla desplazable de asistencia"><table class="attendance-table">
+    <caption class="attendance-caption">Asistencia y actividad semanal por empleado · ${esc(rango(W.inicio))}</caption>
+    <colgroup span="4"></colgroup>${DIAS.map(() => '<colgroup span="3"></colgroup>').join("")}<colgroup span="4"></colgroup>
     <thead>
-      <tr><th class="s1" rowspan="2">N&ordm;</th><th class="s2" rowspan="2">Usuario</th><th class="s3" rowspan="2">Nombre</th><th class="s4" rowspan="2">RFC</th>
-        ${DIAS.map(d => `<th colspan="3" class="g">${d}</th>`).join("")}
-        <th rowspan="2" class="g">Asistencias</th><th rowspan="2">Tr&aacute;mites exitosos</th><th rowspan="2" class="pre-heading">Preasignadas</th><th rowspan="2">% de aprobaci&oacute;n</th><th rowspan="2"></th></tr>
-      <tr>${DIAS.map(() => `<th class="g" title="Asistencia">ASIST</th><th title="Tr&aacute;mites exitosos del d&iacute;a">AU</th><th class="pre-heading" title="Preasignadas del d&iacute;a">PRE</th>`).join("")}</tr>
+      <tr><th class="s1" rowspan="2" scope="col">N&ordm;</th><th class="s2" rowspan="2" scope="col">Usuario</th><th class="s3" rowspan="2" scope="col">Nombre</th><th class="s4" rowspan="2" scope="col">RFC</th>
+        ${DIAS.map(d => `<th scope="colgroup" colspan="3" class="g">${d}</th>`).join("")}
+        <th rowspan="2" scope="col" class="g">Asistencias</th><th rowspan="2" scope="col">Tr&aacute;mites exitosos</th><th rowspan="2" scope="col" class="pre-heading">Preasignadas</th><th rowspan="2" scope="col">% de aprobaci&oacute;n</th></tr>
+      <tr>${DIAS.map(() => `<th scope="col" class="g" title="Asistencia">ASIST</th><th scope="col" title="Tr&aacute;mites exitosos del d&iacute;a">AU</th><th scope="col" class="pre-heading" title="Preasignadas del d&iacute;a">PRE</th>`).join("")}</tr>
     </thead>
     <tbody>${eqs}
-      <tr class="sum" id="r1"><td colspan="4" class="sg">TR&Aacute;MITES EXITOSOS / PREASIGNADAS</td>${DIAS.map(() => `<td class="g"></td><td class="u"></td><td class="p"></td>`).join("")}<td class="g sa"></td><td class="su"></td><td class="sp"></td><td class="sc"></td><td></td></tr>
-      <tr class="sum" id="r2"><td colspan="4" class="sg">% DE APROBACI&Oacute;N</td>${DIAS.map(() => `<td colspan="3" class="g pc"></td>`).join("")}<td colspan="5"></td></tr>
+      <tr class="sum" id="r1"><th scope="row" colspan="4" class="sg">TR&Aacute;MITES EXITOSOS / PREASIGNADAS</th>${DIAS.map(() => `<td class="g"></td><td class="u"></td><td class="p"></td>`).join("")}<td class="g sa"></td><td class="su"></td><td class="sp"></td><td class="sc"></td></tr>
+      <tr class="sum" id="r2"><th scope="row" colspan="4" class="sg">% DE APROBACI&Oacute;N</th>${DIAS.map(() => `<td colspan="3" class="g pc"></td>`).join("")}<td colspan="4"></td></tr>
     </tbody>
-  </table></div>
-  <p class="hint">Desliza la tabla horizontalmente para ver todos los dias y columnas. Usa el boton Crear siguiente semana para abrir el periodo posterior al mas reciente. Se cargara el personal vigente para esas fechas con dias vacios; las semanas anteriores se conservan. A = asistio, F = falto, PRE alimenta las ventas de nomina.</p></div>
+  </table></div><p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
   <section class="card incidence-card" aria-labelledby="incidence-heading">
     <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos de ejecutivos</h2>
-    <div class="incidence-general" aria-label="Contadores generales de incidencias">
-      <div class="incidence-general-item"><span>Faltas</span><b id="incidence-general-faltas">0</b></div>
-      <div class="incidence-general-item"><span>Justificadas</span><b id="incidence-general-justificadas">0</b></div>
-      <div class="incidence-general-item"><span>Retardos</span><b id="incidence-general-retardos">0</b></div>
+    <div class="incidence-overview">
+      <span class="incidence-team-label">Resumen del equipo · ${ejecutivos.length} ejecutivos</span>
+      <div class="incidence-general" aria-label="Contadores generales de incidencias">
+        <div class="incidence-general-item"><span>Faltas</span><b id="incidence-general-faltas">0</b></div>
+        <div class="incidence-general-item"><span>Justificadas</span><b id="incidence-general-justificadas">0</b></div>
+        <div class="incidence-general-item"><span>Retardos</span><b id="incidence-general-retardos">0</b></div>
+      </div>
     </div>
-    <details open>
-      <summary class="incidence-summary"><span>${ejecutivos.length} ejecutivo(s) - Editar incidencias y bonos semanales</span></summary>
-      <p class="incidence-help">La asistencia del día se elige en la tabla superior. Cuando un día está marcado como falta, activa «Justificar» si corresponde; aparecerá un campo obligatorio para explicar el motivo. Captura también el número de retardos de cada día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
-      <label class="incidence-executive-select" for="incidence-executive">Ejecutivo
-        <select id="incidence-executive" name="ejecutivo" ${ejecutivos.length ? "" : "disabled"}>
-          ${opcionesIncidencias || '<option value="">No hay ejecutivos disponibles</option>'}
-        </select>
-      </label>
+    <details class="incidence-editor" ${incidenceEditorOpen ? "open" : ""}>
+      <summary class="incidence-summary"><span>Editar incidencias y bonos semanales</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--expand" aria-hidden="true">add</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--collapse" aria-hidden="true">remove</span></summary>
+      <div class="incidence-toolbar">
+        <div class="incidence-executive-picker">
+          <label class="incidence-executive-label" for="incidence-executive">Ejecutivo</label>
+          <div class="incidence-picker-controls">
+            <button type="button" class="incidence-step" data-incidence-step="-1" aria-label="Ejecutivo anterior" ${ejecutivos.length ? "" : "disabled"}><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+            <div class="incidence-executive-select-wrap">
+              <select class="incidence-executive-select" id="incidence-executive" name="ejecutivo" ${ejecutivos.length ? "" : "disabled"}>
+                ${opcionesIncidencias || '<option value="">No hay ejecutivos disponibles</option>'}
+              </select>
+              <span class="material-symbols-rounded incidence-select-icon" aria-hidden="true">expand_more</span>
+            </div>
+            <button type="button" class="incidence-step" data-incidence-step="1" aria-label="Ejecutivo siguiente" ${ejecutivos.length ? "" : "disabled"}><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+          </div>
+        </div>
+        <details class="incidence-rules">
+          <summary><span>Reglas de descuento</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--expand" aria-hidden="true">add</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--collapse" aria-hidden="true">remove</span></summary>
+          <p>La asistencia del día se elige en la tabla superior. Cuando un día está marcado como falta, activa «Justificar» si corresponde; aparecerá un campo obligatorio para explicar el motivo. Captura también el número de retardos de cada día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
+        </details>
+        <div class="incidence-discount" aria-live="polite">
+          <span>Descuento semanal</span>
+          <b id="incidence-selected-discount">$0</b>
+        </div>
+      </div>
       <div class="incidence-wrap" tabindex="0" role="region" aria-label="Incidencias de ejecutivos por día">
         <table class="incidence-table">
           <caption>Incidencias de ejecutivos para la semana ${esc(rango(W.inicio))}</caption>
@@ -393,7 +420,28 @@ function render() {
       </div>
       ${motivosIncidencias}
     </details>
-  </section>`;
+  </section>
+  `;
+  document.querySelectorAll("#seguimiento [data-incidence-step]").forEach(button => {
+    button.onclick = () => {
+      const select = $("incidence-executive");
+      if (!select || !select.options.length) return;
+      const step = Number(button.dataset.incidenceStep);
+      select.selectedIndex = (select.selectedIndex + step + select.options.length) % select.options.length;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+  });
+  $("incidence-executive").onchange = event => {
+    selectedIncidenceExecutiveId = event.target.value;
+    document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
+      row.hidden = row.dataset.incidenceExecutive !== selectedIncidenceExecutiveId;
+    });
+    document.querySelectorAll("#seguimiento [data-incidence-reasons]").forEach(panel => {
+      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
+        || !panel.querySelector(".incidence-reason-item:not([hidden])");
+    });
+    actualizarDescuentoIncidencia();
+  };
   const syncAttendanceColumnPositions = () => {
     const container = $("seguimiento");
     const table = container?.querySelector("table");
@@ -482,16 +530,6 @@ function render() {
   };
   $("filtro-mes").onchange = cambioFiltro;
   $("filtro-anio").onchange = cambioFiltro;
-  $("incidence-executive").onchange = event => {
-    selectedIncidenceExecutiveId = event.target.value;
-    document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
-      row.hidden = row.dataset.incidenceExecutive !== selectedIncidenceExecutiveId;
-    });
-    document.querySelectorAll("#seguimiento [data-incidence-reasons]").forEach(panel => {
-      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
-        || !panel.querySelector(".incidence-reason-item:not([hidden])");
-    });
-  };
   $("sem").onchange = async e => {
     if (sucio) {
       fijarFiltro("sem", W.id);
@@ -587,6 +625,16 @@ function actualizarIncidencias() {
         || !agente.dias.some(dia => dia.a === "F" && dia.j === true);
     }
   });
+  actualizarDescuentoIncidencia();
+}
+
+function actualizarDescuentoIncidencia() {
+  const seleccionado = W.equipos.flatMap(equipo => equipo.agentes)
+    .find(agente => String(agente.empleado_id) === selectedIncidenceExecutiveId);
+  if (!seleccionado) return;
+  const resumen = resumenIncidencias(seleccionado.dias);
+  const descuento = resumen.faltas * 200 + resumen.retardos * 50;
+  $("incidence-selected-discount").textContent = descuento ? `-$${descuento.toLocaleString("es-MX")}` : "$0";
 }
 
 function validarIncidencias() {

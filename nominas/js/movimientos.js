@@ -25,7 +25,7 @@ V.movimientos = async () => {
     const fields = esSoloVentas(employee.nombre)
       ? '<p class="muted">Solo se cuentan sus ventas; no genera pago de n&oacute;mina.</p>'
       : `<div class="f4">${input("Salario base", movement.salario_base ?? 0, "0.01")}${input("Bonos", movement.bonos ?? 0, "0.01")}</div>`;
-    return `<details class="card mov" data-t="a" data-id="${employee.id}"><summary class="mov-heading"><b>${esc(employee.nombre)}</b><span class="muted">Ventas desde asistencia (PRE)</span></summary>${fields}</details>`;
+    return `<details class="card mov" data-t="a" data-id="${employee.id}"><summary class="mov-heading"><b>${esc(employee.nombre)}</b><span class="muted">Ventas desde asistencia (PRE)</span><span class="material-symbols-rounded mov-disclosure-icon" aria-hidden="true">expand_more</span></summary>${fields}</details>`;
   }).join("");
   const count = ad.length;
   $("#main").innerHTML =
