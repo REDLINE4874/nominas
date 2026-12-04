@@ -1201,11 +1201,11 @@ dialog .btns {
 .payroll-section th {
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid var(--border-color);
-  border-left: 4px solid var(--ac);
+  border: 1px solid color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
+  border-left: 4px solid color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
   border-radius: 14px;
-  background: var(--pn);
-  color: var(--tx);
+  background: color-mix(in srgb, var(--ac-strong, var(--ac)) 78%, white);
+  color: #fff;
   text-align: left;
   font-size: 0.82rem;
   font-weight: 800;
@@ -2839,12 +2839,36 @@ table tbody td {
     border-radius: 0 12px 12px 0;
   }
 
+  .payroll-page .payroll.has-actions thead th[data-col="total"] {
+    border-radius: 0;
+  }
+
+  .payroll-page .payroll.has-actions thead th[data-col="actions"] {
+    border-radius: 0 12px 12px 0;
+  }
+
   .payroll-page
     .payroll
     tbody
     tr:not(.payroll-section)
     td[data-col="total"] {
     border-radius: 0 12px 12px 0;
+  }
+
+  .payroll-page
+    .payroll.has-actions
+    tbody
+    tr:not(.payroll-section)
+    td[data-col="total"] {
+    border-radius: 0;
+  }
+
+  .payroll-page
+    .payroll.has-actions
+    tbody
+    tr:not(.payroll-section)
+    td[data-col="actions"] {
+    border-radius: 0 14px 14px 0;
   }
 }
 
@@ -3284,6 +3308,76 @@ nav button {display:flex;align-items:center;gap:12px}
 @media (max-width:380px) {
   html {font-size:14px}
   body {font-size:14px}
+}
+
+/* Nómina generada: conserva las columnas de la vista previa y agrega Acciones. */
+@media (max-width:640px) {
+  .payroll-page .payroll.has-actions {
+    overflow:visible;
+  }
+  .payroll-page .payroll.has-actions table {
+    width:100%;
+    min-width:0;
+    table-layout:fixed;
+  }
+  .payroll-page .payroll.has-actions [data-col="number"],
+  .payroll-page .payroll.has-actions [data-col="shift"],
+  .payroll-page .payroll.has-actions [data-col="base"],
+  .payroll-page .payroll.has-actions [data-col="bonus"],
+  .payroll-page .payroll.has-actions [data-col="absence"],
+  .payroll-page .payroll.has-actions [data-col="tardy"],
+  .payroll-page .payroll.has-actions [data-col="sales"],
+  .payroll-page .payroll.has-actions [data-col="rate"],
+  .payroll-page .payroll.has-actions [data-col="commission"],
+  .payroll-page .payroll.has-actions [data-col="discount"],
+  .payroll-page .payroll.has-actions [data-col="excess"] {
+    display:none !important;
+  }
+  .payroll-page .payroll.has-actions [data-col="name"] {
+    width:36%;
+    text-align:left;
+  }
+  .payroll-page .payroll.has-actions [data-col="total"] {
+    width:24%;
+  }
+  .payroll-page .payroll.has-actions [data-col="details"] {
+    display:table-cell;
+    width:20%;
+  }
+  .payroll-page .payroll.has-actions [data-col="actions"] {
+    display:table-cell !important;
+    width:20%;
+    white-space:nowrap;
+  }
+  .payroll-page .payroll.has-actions [data-col="actions"] .btn {
+    min-width:0;
+    margin:0;
+    padding:5px 7px;
+    font-size:.64rem;
+    white-space:nowrap;
+  }
+  .payroll-page .payroll.has-actions thead [data-col="details"] {
+    font-size:0;
+    border-radius:0 !important;
+  }
+  .payroll-page .payroll.has-actions thead [data-col="actions"] {
+    border-radius:0 12px 12px 0 !important;
+  }
+  .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="name"] {
+    border-radius:12px 0 0 12px !important;
+  }
+  .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="details"] {
+    border-radius:0 !important;
+  }
+  .payroll-page .payroll.has-actions tbody tr:not(.payroll-section) td[data-col="actions"] {
+    border-radius:0 12px 12px 0 !important;
+  }
+  .payroll-page .payroll.has-actions thead th {
+    position:sticky;
+    inset-block-start:calc(var(--app-fixed-topbar-height) + var(--payroll-sticky-gap) + var(--payroll-week-picker-height) + var(--payroll-header-gap) + env(safe-area-inset-top, 0px));
+    z-index:4;
+  }
+  .payroll-page .payroll-mobile-actions {display:none !important}
 }
 
 @media (max-width:640px) {

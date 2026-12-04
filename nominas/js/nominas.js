@@ -14,10 +14,6 @@ V.nomina = async () => {
         ? (r) =>
             `<button class="btn" data-paid="${r.id}" data-value="${!r.pagado}">${r.pagado ? "Pagado" : "Pagar"}</button>`
         : null,
-      nom
-        ? (r) =>
-            `<button class="btn payroll-pay-inline" data-paid="${r.id}" data-value="${!r.pagado}">${r.pagado ? "Pagado" : "Pagar"}</button>`
-        : null,
     ) +
     `<div class="card payroll-total"><b>Total de nómina: ${mxn(tot)}</b><span>${rows.length} empleado(s)</span></div>` +
     (!nom && isAdmin()
