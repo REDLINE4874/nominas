@@ -153,6 +153,12 @@ assert.equal($('[data-mobile-summary-pct="0"]').textContent, $("#r2 .pc").textCo
 assert.equal($("#attendance-mobile-total-au").textContent, $("#r1 .su").textContent);
 assert.equal($("#attendance-mobile-total-pre").textContent, $("#r1 .sp").textContent);
 assert.equal($("#attendance-mobile-total-pct").textContent, $("#r1 .sc").textContent);
+assert($(".attendance-mobile-summary-total--attendance"));
+assert($(".attendance-mobile-summary-total--successes"));
+assert($(".attendance-mobile-summary-total--preassigned"));
+const approvalTone = ["ok", "wn", "bd", "na"].find((tone) => $("#r1 .sc").classList.contains(tone));
+assert(approvalTone);
+assert($(".attendance-mobile-summary-total--approval").classList.contains(approvalTone));
 const incidenceExecutive = $("#incidence-executive");
 assert.deepEqual([...incidenceExecutive.options].map((option) => option.textContent), ["Ana", "Beto"]);
 assert($('tr[data-e="1"] th.s3[title="Luis Daniel"]'));

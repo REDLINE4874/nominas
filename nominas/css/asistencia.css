@@ -504,6 +504,19 @@
   #seguimiento .attendance-mobile-summary dt {color:var(--t2);font-size:.62rem;font-weight:600}
   #seguimiento .attendance-mobile-summary dd {margin:0;color:var(--tx);font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
   #seguimiento .attendance-mobile-summary-totals dd {font-size:.9rem}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--attendance {background:var(--surface-info)}
+  #seguimiento .attendance-mobile-summary-total--attendance dd {color:var(--text-accent)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--successes {background:var(--surface-warning)}
+  #seguimiento .attendance-mobile-summary-total--successes dd {color:var(--text-warning)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--preassigned {background:var(--surface-success)}
+  #seguimiento .attendance-mobile-summary-total--preassigned dd {color:var(--text-success)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--approval.ok {background:var(--surface-success)}
+  #seguimiento .attendance-mobile-summary-total--approval.ok dd {color:var(--text-success)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--approval.wn {background:var(--surface-warning)}
+  #seguimiento .attendance-mobile-summary-total--approval.wn dd {color:var(--text-warning)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--approval.bd {background:var(--surface-danger)}
+  #seguimiento .attendance-mobile-summary-total--approval.bd dd {color:var(--text-danger)}
+  #seguimiento .attendance-mobile-summary-totals > .attendance-mobile-summary-total--approval.na {background:var(--surface-muted)}
   #seguimiento tr.sum td.sa,#seguimiento tr.sum td.su,#seguimiento tr.sum td.sp,#seguimiento tr.sum td.sc,
   #seguimiento tr.sum td.u,#seguimiento tr.sum td.p,#seguimiento tr.sum td.pc {font-size:.9rem}
 }

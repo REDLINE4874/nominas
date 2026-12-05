@@ -404,10 +404,10 @@ function render() {
     </ul>
     <h4 class="attendance-mobile-summary-total-title">Totales semanales</h4>
     <dl class="attendance-mobile-summary-totals">
-      <div><dt>Asistencias</dt><dd id="attendance-mobile-total-attendance">0</dd></div>
-      <div><dt>Tr&aacute;mites exitosos</dt><dd id="attendance-mobile-total-au">0</dd></div>
-      <div><dt>Preasignadas</dt><dd id="attendance-mobile-total-pre">0</dd></div>
-      <div><dt>Aprobaci&oacute;n</dt><dd id="attendance-mobile-total-pct">—</dd></div>
+      <div class="attendance-mobile-summary-total attendance-mobile-summary-total--attendance"><dt>Asistencias</dt><dd id="attendance-mobile-total-attendance">0</dd></div>
+      <div class="attendance-mobile-summary-total attendance-mobile-summary-total--successes"><dt>Tr&aacute;mites exitosos</dt><dd id="attendance-mobile-total-au">0</dd></div>
+      <div class="attendance-mobile-summary-total attendance-mobile-summary-total--preassigned"><dt>Preasignadas</dt><dd id="attendance-mobile-total-pre">0</dd></div>
+      <div class="attendance-mobile-summary-total attendance-mobile-summary-total--approval na"><dt>Aprobaci&oacute;n</dt><dd id="attendance-mobile-total-pct">—</dd></div>
     </dl>
   </section>
   <p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
@@ -618,7 +618,12 @@ function calc() {
   $("attendance-mobile-total-attendance").textContent = A;
   $("attendance-mobile-total-au").textContent = U;
   $("attendance-mobile-total-pre").textContent = P;
-  $("attendance-mobile-total-pct").textContent = fmt(g);
+  const mobileTotalPct = $("attendance-mobile-total-pct");
+  const approvalTone = tone(g);
+  mobileTotalPct.textContent = fmt(g);
+  mobileTotalPct.className = approvalTone;
+  mobileTotalPct.parentElement.className =
+    `attendance-mobile-summary-total attendance-mobile-summary-total--approval ${approvalTone}`;
   $("bar").style.width = Math.min(100, W.meta > 0 ? P / W.meta * 100 : 0) + "%";
   $("van").textContent = P; $("van").className = "ok";
   $("falt").textContent = Math.max(num(W.meta) - P, 0); $("falt").className = "wn";

@@ -19,13 +19,13 @@ V.historial = async () => {
     );
     const s = $("#hq").value.toLowerCase();
     rows = rows.filter((r) => r.nombre.toLowerCase().includes(s));
+    const actions = (r) =>
+      isAdmin()
+        ? `<button type="button" class="btn" data-a="${r.id}" aria-label="Ver cambios de ${esc(r.nombre)}">Ver cambios</button><button type="button" class="btn" data-c="${r.id}" aria-label="Corregir nómina de ${esc(r.nombre)}">Corregir</button>`
+        : '<span class="muted">Solo administradores</span>';
     $("#hd").innerHTML =
-      table(
-        rows,
-        (r) =>
-          `<button class="btn" data-a="${r.id}">Cambios</button>${isAdmin() ? `<button class="btn" data-c="${r.id}">Corregir</button>` : ""}`,
-      ) +
-      '<div class="btns"><button class="btn" id="csv">Exportar CSV</button></div><div id="aud"></div>';
+      table(rows, actions) +
+      '<div class="btns"><button class="btn" id="csv">Exportar CSV</button></div>';
     $("#csv").onclick = () => {
       const h = [
         "nombre",
@@ -70,14 +70,21 @@ V.historial = async () => {
               .eq("detalle_id", b.dataset.a)
               .order("created_at"),
           );
-          $("#aud").innerHTML = a.length
-            ? a
-                .map(
-                  (x) =>
-                    `<div class="card"><b>${new Date(x.created_at).toLocaleString("es-MX")}</b> · ${esc(x.motivo)}<br><span class="muted">Antes: pago ${mxn(x.anterior.pago_final)}, ventas ${x.anterior.ventas}, bonos ${x.anterior.bonos}, faltas ${x.anterior.faltas}, retardos ${x.anterior.retardos}<br>Ahora: pago ${mxn(x.nuevo.pago_final)}, ventas ${x.nuevo.ventas}, bonos ${x.nuevo.bonos}, faltas ${x.nuevo.faltas}, retardos ${x.nuevo.retardos}</span></div>`,
-                )
-                .join("")
-            : '<p class="muted">Sin correcciones.</p>';
+          const employee = rows.find((r) => r.id === b.dataset.a);
+          if (!employee) throw new Error("No se encontró el empleado seleccionado");
+          $("#dlg").innerHTML =
+            `<section class="payroll-detail"><h2>Historial de cambios: ${esc(employee.nombre)}</h2>${
+              a.length
+                ? a
+                    .map(
+                      (x) =>
+                        `<div class="card"><b>${new Date(x.created_at).toLocaleString("es-MX")}</b> · ${esc(x.motivo)}<br><span class="muted">Antes: pago ${mxn(x.anterior.pago_final)}, ventas ${x.anterior.ventas}, bonos ${mxn(x.anterior.bonos)}, faltas ${x.anterior.faltas}, retardos ${x.anterior.retardos}<br>Ahora: pago ${mxn(x.nuevo.pago_final)}, ventas ${x.nuevo.ventas}, bonos ${mxn(x.nuevo.bonos)}, faltas ${x.nuevo.faltas}, retardos ${x.nuevo.retardos}</span></div>`,
+                    )
+                    .join("")
+                : '<p class="muted">Este empleado aún no tiene correcciones registradas.</p>'
+            }<div class="btns"><button type="button" class="btn pri" id="closeAudit">Cerrar</button></div></section>`;
+          $("#closeAudit").onclick = () => $("#dlg").close();
+          $("#dlg").showModal();
         })),
     );
     document.querySelectorAll("[data-c]").forEach(

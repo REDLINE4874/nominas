@@ -22,6 +22,15 @@ const wait=()=>new Promise(r=>setTimeout(r,50)),$=s=>win.document.querySelector(
 await wait();assert(!$('#app').hidden);ok('sesión válida muestra la app');
 assert.equal($('[data-v=config]').getAttribute('aria-label'),'Configuración');ok('configuración está disponible en navegación');
 assert.match($('[data-v=movimientos] .nav-label').textContent,/Sueldo admin/);ok('navegación nombra la captura de sueldo administrativo');
+F.nominas.push({id:'n1',periodos:{inicio:'2025-01-06',fin:'2025-01-12'}});
+F.nomina_detalle.push({id:'d1',nomina_id:'n1',nombre:'Carla',tipo:'ADMIN',esquema:null,horario:null,salario_base:1500,salario_base_semanal:1500,bonos:0,faltas:0,retardos:0,ventas:0,tarifa:400,comision:0,descuentos:0,excedente_descuento:0,pago_final:1500,pagado:false,corregido:false,dias_baja:0});
+$('[data-v=historial]').click();await wait();$('.dropdown-option[data-value="n1"]').click();await wait();
+const employeeRow=$('.payroll tbody [data-col="name"]').closest('tr');
+assert(employeeRow.querySelector('[data-col="total"]'));assert(employeeRow.querySelector('[data-col="details"] [data-payroll-detail]'));assert(employeeRow.querySelector('[data-col="actions"] [data-a]'));assert(employeeRow.querySelector('[data-col="actions"] [data-c]'));assert.equal($('.payroll-mobile-actions'),null);ok('historial pone datos y acciones en una sola fila');
+employeeRow.querySelector('[data-a]').click();await wait();assert.match($('#dlg').textContent,/Historial de cambios: Carla/);assert.match($('#dlg').textContent,/aún no tiene correcciones registradas/);$('#closeAudit').click();
+employeeRow.querySelector('[data-c]').click();await wait();assert.equal($('#cs').value,'1500');$('#cv').value='2';$('#cb').value='25.5';$('#cs').value='2000';$('#cm').value='Ajuste de sueldo';$('#cf').dispatchEvent(new win.Event('submit',{cancelable:true}));await wait();
+assert(calls.some(c=>c[0]==='rpc'&&c[1]==='corregir_detalle'&&c[2].p_detalle==='d1'&&c[2].p_salario===2000));ok('corregir guarda el salario desde las acciones móviles');
+F.nominas.pop();F.nomina_detalle.pop();$('[data-v=nomina]').click();await wait();
 assert.match(txt(),/\$7,350\.00|7,350/);assert.match(txt(),/Vista previa/);ok('dashboard: total $7,350 (2000+1850+3500) en vista previa');
 $('[data-v=dashboard]').click();await wait();assert.deepEqual([...win.document.querySelectorAll('.dashboard-section--sales .dashboard-stat')].map(card=>card.textContent),['Ventas de ejecutivos11','Ventas administrativas12','Ventas totales23']);ok('dashboard incluye ventas de Luis archivado sin sumarlo a nómina');
 for(const v of['ejecutivos','administrativos','movimientos','nomina','historial','config']){$(`[data-v=${v}]`).click();await wait();assert(!/Error|undefined/.test(txt()),v+': '+txt().slice(0,120));}

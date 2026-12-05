@@ -2448,7 +2448,8 @@ table tbody td {
 
 @media (min-width: 641px) and (max-width: 1100px) {
   .history-page .payroll.has-actions {
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .history-page .payroll.has-actions table {
@@ -2511,7 +2512,8 @@ table tbody td {
   }
 
   .history-page .payroll.has-actions {
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .history-page .payroll.has-actions table {
@@ -2522,49 +2524,79 @@ table tbody td {
   }
 
   .history-page .payroll.has-actions [data-col="name"] {
-    width: 50%;
+    width: 42%;
     text-align: left;
   }
 
   .history-page .payroll.has-actions [data-col="total"] {
-    width: 28%;
+    width: 20%;
   }
 
   .history-page .payroll.has-actions [data-col="details"] {
     display: table-cell;
-    width: 22%;
+    width: 20%;
   }
 
   .history-page .payroll.has-actions thead [data-col="details"] {
-    font-size: 0;
+    font-size: 0.56rem;
+  }
+
+  .history-page .payroll.has-actions thead .payroll-actions-heading {
+    display: none;
+  }
+
+  .history-page .payroll.has-actions thead th[data-col="details"],
+  .history-page
+    .payroll.has-actions
+    tbody
+    tr:not(.payroll-section)
+    td[data-col="details"] {
+    border-radius: 0 !important;
+  }
+
+  .history-page .payroll.has-actions thead th[data-col="actions"] {
+    border-radius: 0 14px 14px 0 !important;
   }
 
   .history-page .payroll.has-actions [data-col="actions"] {
+    display: table-cell !important;
+    width: 18%;
+    padding-inline: 2px;
+  }
+
+  .history-page .payroll.has-actions [data-col="actions"] [data-a] {
     display: none !important;
   }
 
-  .history-page .payroll-mobile-actions {
-    display: table-row !important;
-  }
-
-  .history-page .payroll-mobile-actions > td {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .history-page .payroll.has-actions [data-col="actions"] .btn {
+    display: block;
     width: 100%;
-    padding: 0 4px 12px !important;
-    background: transparent !important;
+    min-width: 0;
+    min-height: 34px;
+    margin: 2px 0;
+    padding: 4px 1px;
+    font-size: 0.52rem;
+    line-height: 1.05;
+    white-space: nowrap;
   }
 
-  .history-page .payroll-mobile-actions > td > button {
-    flex: 1 1 76px;
-    width: auto;
-    min-width: 76px;
-    min-height: 40px;
-    margin: 0;
-    padding: 7px 10px;
-    font-size: 0.72rem;
+  .history-page .payroll.has-actions [data-col="name"],
+  .history-page .payroll.has-actions [data-col="total"],
+  .history-page .payroll.has-actions [data-col="details"],
+  .history-page .payroll.has-actions [data-col="actions"] {
+    padding-inline: 3px;
+  }
+
+  .history-page .payroll.has-actions td[data-col="details"] .payroll-detail-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 2px;
+    font-size: 0.58rem;
     white-space: nowrap;
+  }
+
+  .history-page .payroll-mobile-actions {
+    display: none !important;
   }
 
   .history-page
