@@ -402,7 +402,7 @@
   white-space:nowrap;
   border:0
 }
-#seguimiento .incidence-table td .incidence-retards input {box-sizing:border-box;width:44px;min-height:44px;margin:0;border-radius:10px;background:var(--field);padding:3px;text-align:center}
+#seguimiento .incidence-table td .incidence-retards input {box-sizing:border-box;width:44px;min-height:44px;margin:0;border-radius:10px;background:var(--field);color:var(--text-danger);padding:3px;text-align:center}
 #seguimiento .incidence-retards input[aria-invalid="true"] {outline:2px solid var(--text-danger)}
 #seguimiento .incidence-bonus label {display:flex;justify-content:center;margin:0;color:var(--t2);font-size:.72rem}
 #seguimiento .incidence-bonus input {
@@ -486,6 +486,10 @@
   background:var(--surface-info);
 }
 #seguimiento tr.sum td.p,#seguimiento tr.sum td.sp {color:var(--text-success);background:var(--surface-success)}
+#seguimiento tr.sum td.pc.ok,#seguimiento tr.sum td.sc.ok {color:var(--text-success);background:var(--surface-success)}
+#seguimiento tr.sum td.pc.wn,#seguimiento tr.sum td.sc.wn {color:var(--text-warning);background:var(--surface-warning)}
+#seguimiento tr.sum td.pc.bd,#seguimiento tr.sum td.sc.bd {color:var(--text-danger);background:var(--surface-danger)}
+#seguimiento tr.sum td.pc.na,#seguimiento tr.sum td.sc.na {color:var(--t2);background:var(--surface-muted)}
 
 @media (max-width:640px) {
   #seguimiento tr.sum td {padding-top:7px;padding-bottom:7px}
@@ -950,6 +954,30 @@
   :root[data-theme="dark"] #seguimiento tr.sum td.sc {
     background: var(--surface-info);
     color: var(--text-accent);
+  }
+
+  :root[data-theme="dark"] #seguimiento tr.sum td.pc.ok,
+  :root[data-theme="dark"] #seguimiento tr.sum td.sc.ok {
+    background: var(--surface-success);
+    color: var(--text-success);
+  }
+
+  :root[data-theme="dark"] #seguimiento tr.sum td.pc.wn,
+  :root[data-theme="dark"] #seguimiento tr.sum td.sc.wn {
+    background: var(--surface-warning);
+    color: var(--text-warning);
+  }
+
+  :root[data-theme="dark"] #seguimiento tr.sum td.pc.bd,
+  :root[data-theme="dark"] #seguimiento tr.sum td.sc.bd {
+    background: var(--surface-danger);
+    color: var(--text-danger);
+  }
+
+  :root[data-theme="dark"] #seguimiento tr.sum td.pc.na,
+  :root[data-theme="dark"] #seguimiento tr.sum td.sc.na {
+    background: var(--surface-muted);
+    color: var(--t2);
   }
 
   :root[data-theme="dark"] #seguimiento tr[data-a] td.tp,
