@@ -645,6 +645,8 @@ function render() {
           </div>`).join("")}
       </div>
     </section>`).join("");
+  const semanasOrdenadas = ALL.slice().sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const indiceSemanaActual = semanasOrdenadas.findIndex(semana => semana.id === W.id);
   const filaEmpleadoComentario = agente => `empleado:${agente.tipo}:${agente.empleado_id}`;
   const columnaDiaComentario = (i, campo) => `dia:${i}:${campo}`;
   const eqs = W.equipos.map((e, ei) => {
@@ -689,7 +691,11 @@ function render() {
     <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
   </div>
   <div class="card kp">
-    <div class="week-summary"><span>Semana seleccionada</span><b>${rango(W.inicio)}</b></div>
+    <div class="week-summary"><span>Semana seleccionada</span><div class="week-navigation" role="group" aria-label="Cambiar semana">
+      <button type="button" class="week-nav-button" data-week-step="-1" aria-label="Semana anterior" ${indiceSemanaActual <= 0 ? "disabled" : ""}><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+      <b aria-live="polite">${rango(W.inicio)}</b>
+      <button type="button" class="week-nav-button" data-week-step="1" aria-label="Semana siguiente" ${indiceSemanaActual < 0 || indiceSemanaActual >= semanasOrdenadas.length - 1 ? "disabled" : ""}><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+    </div></div>
     <label>Meta<input type="number" min="0" data-w="meta" value="${W.meta}"></label>
     <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress">Avance de la meta<span class="bar"><i id="bar"></i></span></div>
   </div>
@@ -815,6 +821,12 @@ function render() {
       select.dispatchEvent(new Event("change", { bubbles: true }));
     };
   });
+  document.querySelectorAll("#seguimiento [data-week-step]").forEach(button => {
+    button.onclick = () => {
+      const target = semanasOrdenadas[indiceSemanaActual + Number(button.dataset.weekStep)];
+      if (target) cambiarSemana(target);
+    };
+  });
   $("incidence-executive").onchange = event => {
     selectedIncidenceExecutiveId = event.target.value;
     document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
@@ -918,30 +930,31 @@ function render() {
   };
   $("filtro-mes").onchange = cambioFiltro;
   $("filtro-anio").onchange = cambioFiltro;
-  $("sem").onchange = async e => {
-    if (sucio) {
-      fijarFiltro("sem", W.id);
-      mostrarEstado("Guarda los cambios de esta semana antes de cambiar de semana.", "unsaved");
-      return;
-    }
-    const semanaSeleccionada = ALL.find(w => w.id === e.target.value);
-    if (!semanaSeleccionada) return;
-    establecerCargaComentarios(true);
-    try {
-      await cargarBonosEjecutivos(semanaSeleccionada);
-      await cargarComentariosSemana(semanaSeleccionada.inicio);
-    } catch (error) {
-      establecerCargaComentarios(false);
-      mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
-      fijarFiltro("sem", W.id);
-      return;
-    }
-    establecerCargaComentarios(false);
-    W = semanaSeleccionada;
-    ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
-    render();
-  };
+  $("sem").onchange = e => cambiarSemana(ALL.find(w => w.id === e.target.value), true);
   calc(); marcar(sucio);
+}
+
+async function cambiarSemana(semanaSeleccionada, desdeSelector = false) {
+  if (!semanaSeleccionada) return;
+  if (sucio) {
+    if (desdeSelector) fijarFiltro("sem", W.id);
+    mostrarEstado("Guarda los cambios de esta semana antes de cambiar de semana.", "unsaved");
+    return;
+  }
+  establecerCargaComentarios(true);
+  try {
+    await cargarBonosEjecutivos(semanaSeleccionada);
+    await cargarComentariosSemana(semanaSeleccionada.inicio);
+  } catch (error) {
+    establecerCargaComentarios(false);
+    mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
+    if (desdeSelector) fijarFiltro("sem", W.id);
+    return;
+  }
+  establecerCargaComentarios(false);
+  W = semanaSeleccionada;
+  ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
+  render();
 }
 
 function set(el, v, cls) { el.textContent = v; if (cls !== undefined) el.className = el.className.replace(/\b(ok|wn|bd|na)\b/g, "").trim() + " " + cls; }

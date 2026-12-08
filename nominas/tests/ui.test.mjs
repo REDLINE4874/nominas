@@ -1,11 +1,16 @@
 // Prueba de humo de la UI con jsdom y Supabase simulado. Uso: node tests/ui.test.mjs (requiere jsdom)
 import {JSDOM} from 'jsdom';import fs from 'fs';import path from 'path';import assert from 'assert';import {fileURLToPath} from 'node:url';
 const root=path.resolve(fileURLToPath(new URL('..',import.meta.url)));
+const toISO=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const currentMonday=new Date();currentMonday.setDate(currentMonday.getDate()-((currentMonday.getDay()+6)%7));
+const currentWeek=toISO(currentMonday),previousMonday=new Date(currentMonday);previousMonday.setDate(previousMonday.getDate()-7);
+const previousWeek=toISO(previousMonday);
 const PID='p1',F={profiles:[{id:'u1',rol:'administrador',nombre:'Admin'}],
  ejecutivos:[{id:'e1',nombre:'Ana María López',esquema:'BASE',horario:'9-3',activo:true},{id:'e2',nombre:'Ana Sofía Reyes',esquema:'COMISIONISTA',horario:null,activo:true}],
  administrativos:[{id:'a1',nombre:'Carla',activo:true}],
  personal_archivado:[{id:'luis',tipo:'ADMIN',nombre:'Luis Daniel',created_at:'2025-01-01',fecha_baja:'2025-01-02'}],
  asistencia_registros:[{semana_inicio:'2025-01-06',tipo:'ADMIN',empleado_id:'luis',dias:[{p:7}]}],
+ asistencia_semanas:[{inicio:previousWeek,meta:30},{inicio:currentWeek,meta:30}],asistencia_comentarios:[],
  mov_ejecutivos:[{id:'m1',periodo_id:PID,ejecutivo_id:'e1',ventas:6,bonos:'100',faltas:1,retardos:2},{id:'m2',periodo_id:PID,ejecutivo_id:'e2',ventas:5,bonos:'100',faltas:1,retardos:1}],
  mov_administrativos:[{id:'m3',periodo_id:PID,admin_id:'a1',ventas:5,salario_base:'1500'}],nominas:[],nomina_detalle:[],nomina_auditoria:[]};
 const calls=[];
@@ -15,13 +20,15 @@ const win=new JSDOM(fs.readFileSync(root+'/index.html','utf8').replace(/<script[
 const reload=[];win.matchMedia=()=>({matches:false});win.HTMLDialogElement.prototype.showModal=function(){this.open=true};win.HTMLDialogElement.prototype.close=function(){this.open=false};
 win.sessionStorage.setItem('nominas-login-pending','1');
 win.supabase={createClient:()=>({from:mk,rpc:async(n,a)=>{calls.push(['rpc',n,a]);return{data:n==='get_periodo'?PID:null,error:null}},functions:{invoke:async(n,o)=>{calls.push(['fn',n,o]);return{data:{ok:true},error:null}}},
- auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'a@b.c'}}}}),onAuthStateChange(){},signOut:async()=>{}}})};
+ auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'a@b.c'}}}}),getUser:async()=>({data:{user:{id:'u1',email:'a@b.c'}},error:null}),onAuthStateChange(){},signOut:async()=>{}}})};
 win.CFG={SUPABASE_URL:'http://x',SUPABASE_ANON_KEY:'k'};
-win.eval(['calculations','supabase','utils','periodo','dashboard','plantillas','movimientos','nominas','historial','ajustes','app','auth'].map(f=>fs.readFileSync(`${root}/js/${f}.js`,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n'));// un solo eval: emula el ámbito compartido de <script> clásicos
+win.eval(['calculations','supabase','utils','periodo','dashboard','plantillas','movimientos','nominas','historial','ajustes','asistencia','app','auth'].map(f=>fs.readFileSync(`${root}/js/${f}.js`,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n'));// un solo eval: emula el ámbito compartido de <script> clásicos
 const wait=()=>new Promise(r=>setTimeout(r,50)),$=s=>win.document.querySelector(s),txt=()=>$('#main').textContent;let n=0;const ok=m=>console.log('ok',++n,m);
 await wait();assert(!$('#app').hidden);ok('sesión válida muestra la app');
 assert.equal($('[data-v=config]').getAttribute('aria-label'),'Configuración');ok('configuración está disponible en navegación');
 assert.match($('[data-v=movimientos] .nav-label').textContent,/Sueldo admin/);ok('navegación nombra la captura de sueldo administrativo');
+$('[data-v=asistencia]').click();await wait();assert.equal($('#seguimiento .week-summary b').getAttribute('aria-live'),'polite');assert.equal($('#seguimiento [data-week-step="-1"]').disabled,false);assert.equal($('#seguimiento [data-week-step="1"]').disabled,true);$('#seguimiento [data-week-step="-1"]').click();await wait();assert.equal($('#sem').value,previousWeek);$('#seguimiento [data-week-step="1"]').click();await wait();assert.equal($('#sem').value,currentWeek);ok('flechas navegan semanas disponibles y desactivan el límite');
+$('#seguimiento [data-w="meta"]').value='31';$('#seguimiento [data-w="meta"]').dispatchEvent(new win.Event('input',{bubbles:true}));$('#seguimiento [data-week-step="-1"]').click();await wait();assert.equal($('#sem').value,currentWeek);assert.match($('#est').textContent,/Guarda los cambios/);ok('flechas respetan los cambios sin guardar');
 F.nominas.push({id:'n1',periodos:{inicio:'2025-01-06',fin:'2025-01-12'}});
 F.nomina_detalle.push({id:'d1',nomina_id:'n1',nombre:'Carla',tipo:'ADMIN',esquema:null,horario:null,salario_base:1500,salario_base_semanal:1500,bonos:0,faltas:0,retardos:0,ventas:0,tarifa:400,comision:0,descuentos:0,excedente_descuento:0,pago_final:1500,pagado:false,corregido:false,dias_baja:0});
 $('[data-v=historial]').click();await wait();$('.dropdown-option[data-value="n1"]').click();await wait();
