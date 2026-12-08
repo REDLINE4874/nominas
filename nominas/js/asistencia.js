@@ -368,8 +368,8 @@ function render() {
   </div>
   <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
     <span id="est" class="status-expired" role="status"></span>
-    <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar asistencia</span><span class="action-spinner" aria-hidden="true"></span></button>
-    <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar ventas</span><span class="action-spinner" aria-hidden="true"></span></button>
+    <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
+    <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
   </div>
   <div class="card kp">
     <div class="week-summary"><span>Semana seleccionada</span><b>${rango(W.inicio)}</b></div>
