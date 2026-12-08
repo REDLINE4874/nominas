@@ -2,6 +2,8 @@
 Para proyectos Supabase existentes, ejecuta `database/migration_control_pagos.sql` en SQL Editor para habilitar el seguimiento individual de pagos.
 1. Supabase: crea proyecto → SQL Editor → ejecuta `database/schema.sql`.
 Asistencia compartida, historial y bajas: vuelve a ejecutar `database/migration_asistencia_nomina.sql` en SQL Editor.
+Comentarios en cualquier celda de la tabla de asistencia: ejecuta `database/migration_comentarios_celda.sql` en SQL Editor.
+Cada persona puede eliminar solo sus propios comentarios; eliminar un comentario raíz también elimina sus respuestas.
 2. Pon URL y clave **anon** en `js/config.js` (nunca la service_role).
 3. Las cuentas se autentican con Supabase Auth; la tabla `usuarios` vincula un nombre de usuario único con el ID de la cuenta en `auth.users`. Para el primer acceso, crea una cuenta en Authentication > Users y asígnale usuario con el SQL de abajo; después puedes crear cuentas desde la app. Todo usuario autenticado tiene permisos administrativos. Para registrar el perfil opcional:
    `insert into profiles(id,nombre,rol) values('<UUID_DEL_USUARIO>','Tu nombre','administrador');`
@@ -26,3 +28,4 @@ Desde **Configuración** en el menú de la app puedes crear nuevos accesos. Desd
 ## Proyectos ya instalados
 Ejecuta `database/migration_usuarios_autenticados_administradores.sql` en Supabase SQL Editor para que los RPC y las políticas que consultan `is_admin()` apliquen la misma regla a todas las sesiones autenticadas.
 Ejecuta también `database/migration_inicio_sesion_usuario.sql` para crear la tabla de nombres de usuario.
+Para habilitar comentarios en cualquier celda de la tabla de Asistencia y el borrado de comentarios propios, ejecuta `database/migration_comentarios_celda.sql` en Supabase SQL Editor. Si ya ejecutaste una versión anterior, vuelve a ejecutar esta migración; conserva y convierte los comentarios existentes. Eliminar un comentario raíz elimina también sus respuestas.

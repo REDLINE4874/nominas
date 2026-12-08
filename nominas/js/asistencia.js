@@ -26,6 +26,9 @@ const rango = ini => { if (!ini) return "Sin fecha"; const a = f2(ini), b = new 
 
 let ALL = [], W = null, sucio = false, PERSONAL = [], filtroMes = "", filtroAnio = "", selectedIncidenceExecutiveId = "", inicioSemanaActual = "", asistenciaBajaPendiente = false;
 let bonosEjecutivos = new Map();
+let comentariosSemana = [], comentarioCeldaSeleccionada = null, errorComentarios = "", comentariosCargando = false, usuarioActualComentarioId = "";
+let reposicionarComentario = null, temporizadorAperturaComentario = 0, temporizadorCierreComentario = 0, ignorarFocusComentario = null;
+let celdaBajoPunteroComentario = null, popoverBajoPunteroComentario = false;
 let estadoTimer = 0, estadoVersion = 0;
 
 function marcar(v) {
@@ -243,7 +246,7 @@ async function registrarVentasEnNomina() {
   return { actualizados: ejRows.length + adRows.length, omitidos };
 }
 
-function asistenciaSelect(d, ei, ai, i, bloqueada = false) {
+function asistenciaSelect(d, ei, ai, i, bloqueada = false, tieneComentarios = false) {
   const id = `att-${W.id}-${ei}-${ai}-${i}`;
   const labels = { "": "Sin captura", A: "Asistió", F: "Falta", H: "Festivo", B: "Baja" };
   const value = d.a || "";
@@ -261,8 +264,307 @@ function asistenciaSelect(d, ei, ai, i, bloqueada = false) {
   html = html.replace(/<span class="dropdown-label">.*?<\/span>/, `<span class="dropdown-label">${shortLabel}</span>`);
   const statusClass = value === "A" ? " attendance-present" : value === "F" ? " attendance-absent" : value === "H" ? " attendance-holiday" : value === "B" ? " attendance-withdrawn" : "";
   const readOnlyLabel = bloqueada ? " · bloqueada por baja" : "";
-  html = html.replace('class="dropdown-trigger"', `class="dropdown-trigger${statusClass}" aria-label="Asistencia ${DIAS[i]}: ${statusLabel}${readOnlyLabel}" data-label-prefix="Asistencia ${DIAS[i]}"`);
+  const commentLabel = tieneComentarios ? " · Tiene comentarios" : "";
+  html = html.replace('class="dropdown-trigger"', `class="dropdown-trigger${statusClass}" aria-label="Asistencia ${DIAS[i]}: ${statusLabel}${readOnlyLabel}${commentLabel}" data-label-prefix="Asistencia ${DIAS[i]}"`);
   return html;
+}
+
+function mismaCeldaComentario(comentario, celda) {
+  return comentario.semana_inicio === celda.semana_inicio
+    && comentario.fila_id === celda.fila_id
+    && comentario.columna_id === celda.columna_id;
+}
+
+function celdaTieneComentarios(filaId, columnaId) {
+  return comentariosSemana.some(comentario => mismaCeldaComentario(comentario, {
+    semana_inicio: W.inicio,
+    fila_id: filaId,
+    columna_id: columnaId,
+  }));
+}
+
+function atributosCeldaComentario(filaId, columnaId, etiqueta, clase = "", enfocable = true) {
+  const tieneComentarios = celdaTieneComentarios(filaId, columnaId);
+  return `class="${clase ? `${clase} ` : ""}comment-cell${tieneComentarios ? " has-comments" : ""}" data-comment-cell data-comment-row="${esc(filaId)}" data-comment-column="${esc(columnaId)}" data-comment-label="${esc(etiqueta)}"${enfocable ? ' tabindex="0"' : ""}`;
+}
+
+function actualizarEstadoComentario() {
+  const boton = $("comment-cell-action");
+  const etiqueta = $("comment-target-label");
+  if (boton) boton.disabled = comentariosCargando || Boolean(errorComentarios) || !comentarioCeldaSeleccionada;
+  if (etiqueta) {
+    etiqueta.textContent = errorComentarios || (comentariosCargando
+      ? "Cargando comentarios..."
+      : comentarioCeldaSeleccionada?.etiqueta || "Selecciona cualquier celda para comentar.");
+    etiqueta.classList.toggle("comment-target-error", Boolean(errorComentarios));
+  }
+}
+
+function establecerCargaComentarios(cargando) {
+  comentariosCargando = cargando;
+  actualizarEstadoComentario();
+}
+
+async function cargarComentariosSemana(inicio) {
+  establecerCargaComentarios(true);
+  try {
+    const { data: sesion, error: errorSesion } = await sb.auth.getUser();
+    if (errorSesion) throw new Error(`No se pudo verificar la sesión para comentarios: ${errorSesion.message || "error de conexión"}`);
+    if (!sesion?.user) throw new Error("No hay una sesión activa para gestionar comentarios.");
+    usuarioActualComentarioId = sesion.user.id;
+    comentariosSemana = await q(sb.from("asistencia_comentarios")
+      .select("id,semana_inicio,fila_id,columna_id,autor_id,autor_nombre,contenido,responde_a,created_at")
+      .eq("semana_inicio", inicio)
+      .order("created_at", { ascending: true }));
+    errorComentarios = "";
+  } catch (error) {
+    comentariosSemana = [];
+    errorComentarios = error.message?.startsWith("No se pudo verificar la sesión")
+      || error.message === "No hay una sesión activa para gestionar comentarios."
+      ? error.message
+      : `Comentarios no disponibles. Ejecuta database/migration_comentarios_celda.sql. (${error.message || "error de conexión"})`;
+  } finally {
+    establecerCargaComentarios(false);
+  }
+}
+
+async function obtenerAutorComentario() {
+  const { data, error } = await sb.auth.getUser();
+  if (error) throw error;
+  const user = data?.user;
+  if (!user) throw new Error("No hay una sesión activa.");
+  const metadata = user.user_metadata || {};
+  const nombre = String(metadata.nombre || metadata.full_name || metadata.name || user.email || "Usuario").trim();
+  return { id: user.id, nombre };
+}
+
+function comentariosDeCelda(celda) {
+  return comentariosSemana.filter(comentario => mismaCeldaComentario(comentario, celda));
+}
+
+function fechaComentario(fecha) {
+  const timestamp = Date.parse(fecha);
+  return Number.isFinite(timestamp)
+    ? new Date(timestamp).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })
+    : "Fecha desconocida";
+}
+
+function mostrarHiloComentarios(celda) {
+  const hilo = $("cell-comment-thread");
+  if (!hilo) return;
+  const comentarios = comentariosDeCelda(celda);
+  const raices = comentarios.filter(comentario => !comentario.responde_a);
+  if (!raices.length) {
+    hilo.innerHTML = '<p class="cell-comment-empty">Todavía no hay comentarios para esta celda.</p>';
+    $("cell-comment-submit").textContent = "Publicar comentario";
+    return;
+  }
+  hilo.innerHTML = raices.map(raiz => {
+    const respuestas = comentarios.filter(comentario => comentario.responde_a === raiz.id);
+    const entrada = comentario => {
+      const autor = comentario.autor_nombre || "Usuario";
+      const eliminar = comentario.autor_id === usuarioActualComentarioId
+        ? `<button type="button" class="cell-comment-delete" data-comment-delete="${esc(comentario.id)}" aria-label="Eliminar comentario de ${esc(autor)}"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Eliminar</span></button>`
+        : "";
+      return `
+      <article class="cell-comment-message">
+        <header><strong>${esc(autor)}</strong><time>${esc(fechaComentario(comentario.created_at))}</time>${eliminar}</header>
+        <p>${esc(comentario.contenido)}</p>
+      </article>`;
+    };
+    return `<section class="cell-comment-thread">${entrada(raiz)}${respuestas.map(respuesta => `<div class="cell-comment-replies">${entrada(respuesta)}</div>`).join("")}</section>`;
+  }).join("");
+  $("cell-comment-submit").textContent = "Responder";
+}
+
+function actualizarMarcaComentarioCelda(celda) {
+  const tieneComentarios = comentariosDeCelda(celda).length > 0;
+  celda.elemento.classList.toggle("has-comments", tieneComentarios);
+  const control = celda.elemento.querySelector(".dropdown-trigger, input, button, select");
+  if (!control) return;
+  const ariaLabel = control.getAttribute("aria-label") || "";
+  if (tieneComentarios && !ariaLabel.includes("Tiene comentarios")) {
+    control.setAttribute("aria-label", ariaLabel ? `${ariaLabel} · Tiene comentarios` : "Tiene comentarios");
+  } else if (!tieneComentarios && ariaLabel === "Tiene comentarios") {
+    control.removeAttribute("aria-label");
+  } else if (!tieneComentarios && ariaLabel.endsWith(" · Tiene comentarios")) {
+    control.setAttribute("aria-label", ariaLabel.slice(0, -" · Tiene comentarios".length));
+  }
+}
+
+async function eliminarComentario(id) {
+  const comentario = comentariosSemana.find(item => item.id === id);
+  if (!comentario || comentario.autor_id !== usuarioActualComentarioId) return;
+  const celda = comentarioCeldaSeleccionada;
+  if (!celda) return;
+  const tieneRespuestas = !comentario.responde_a
+    && comentariosDeCelda(celda).some(item => item.responde_a === comentario.id);
+  const mensaje = tieneRespuestas
+    ? "¿Eliminar este comentario y todas las respuestas del hilo? Esta acción no se puede deshacer."
+    : "¿Eliminar este comentario? Esta acción no se puede deshacer.";
+  if (!(await confirmarEliminarComentario(mensaje))) return;
+
+  const estado = $("cell-comment-status");
+  const boton = [...document.querySelectorAll("#cell-comment-thread [data-comment-delete]")]
+    .find(elemento => elemento.dataset.commentDelete === id);
+  if (boton) boton.disabled = true;
+  estado.textContent = "Eliminando comentario...";
+  estado.dataset.state = "pending";
+  try {
+    const eliminado = await q(sb.from("asistencia_comentarios")
+      .delete()
+      .eq("id", id)
+      .select("id")
+      .maybeSingle());
+    if (!eliminado) throw new Error("No se encontró el comentario o no tienes permiso para eliminarlo.");
+    comentariosSemana = comentariosSemana.filter(item => item.id !== id && item.responde_a !== id);
+    if (celda.elemento.isConnected) actualizarMarcaComentarioCelda(celda);
+    if (comentarioCeldaSeleccionada && mismaCeldaComentario(comentarioCeldaSeleccionada, celda)) {
+      mostrarHiloComentarios(celda);
+    }
+    estado.textContent = "Comentario eliminado.";
+    estado.dataset.state = "success";
+  } catch (error) {
+    estado.textContent = `No se pudo eliminar el comentario: ${error.message || "error de conexión"}`;
+    estado.dataset.state = "error";
+  } finally {
+    if (boton?.isConnected) boton.disabled = false;
+  }
+}
+
+function confirmarEliminarComentario(mensaje) {
+  const dialogo = $("cell-comment-confirm");
+  if (!dialogo || typeof dialogo.showModal !== "function") return Promise.resolve(window.confirm(mensaje));
+  dialogo.querySelector("#cell-comment-confirm-message").textContent = mensaje;
+  return new Promise(resolve => {
+    dialogo.addEventListener("close", () => {
+      const confirmado = dialogo.returnValue === "delete";
+      dialogo.returnValue = "";
+      resolve(confirmado);
+    }, { once: true });
+    dialogo.showModal();
+  });
+}
+
+function limpiarReposicionComentario() {
+  if (!reposicionarComentario) return;
+  window.removeEventListener("resize", reposicionarComentario);
+  document.removeEventListener("scroll", reposicionarComentario, true);
+  reposicionarComentario = null;
+}
+
+function colocarPopoverComentario() {
+  const panel = $("cell-comments-popover");
+  const celda = comentarioCeldaSeleccionada?.elemento;
+  if (!panel || !celda) return;
+  const soportaAnclaje = typeof CSS !== "undefined"
+    && CSS.supports("anchor-name: --comment-cell")
+    && CSS.supports("position-area: block-end");
+  if (soportaAnclaje) return;
+  const rect = celda.getBoundingClientRect();
+  const gap = 8;
+  const margen = 8;
+  const ancho = panel.offsetWidth;
+  const alto = panel.offsetHeight;
+  let left = rect.right + gap;
+  if (left + ancho > window.innerWidth - margen) left = rect.left - ancho - gap;
+  let top = rect.top;
+  if (top + alto > window.innerHeight - margen) top = rect.bottom - alto;
+  left = Math.max(margen, Math.min(left, window.innerWidth - ancho - margen));
+  top = Math.max(margen, Math.min(top, window.innerHeight - alto - margen));
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+}
+
+function cerrarPopoverComentario(devolverFoco = false) {
+  const panel = $("cell-comments-popover");
+  const celda = comentarioCeldaSeleccionada?.elemento;
+  window.clearTimeout(temporizadorAperturaComentario);
+  window.clearTimeout(temporizadorCierreComentario);
+  temporizadorAperturaComentario = 0;
+  temporizadorCierreComentario = 0;
+  celdaBajoPunteroComentario = null;
+  popoverBajoPunteroComentario = false;
+  celda?.classList.remove("comment-anchor");
+  if (!panel) return;
+  if (typeof panel.hidePopover === "function" && panel.matches(":popover-open")) panel.hidePopover();
+  panel.classList.remove("is-open");
+  panel.commentAnchorElement = null;
+  limpiarReposicionComentario();
+  if (devolverFoco && celda?.isConnected) {
+    ignorarFocusComentario = celda;
+    celda.focus({ preventScroll: true });
+    window.setTimeout(() => {
+      if (ignorarFocusComentario === celda) ignorarFocusComentario = null;
+    }, 0);
+  }
+}
+
+function actualizarCeldaSeleccionada(cell) {
+  document.querySelectorAll("#seguimiento .comment-cell.selected-comment-cell").forEach(elemento => {
+    elemento.classList.remove("selected-comment-cell", "comment-anchor");
+  });
+  if (!W || !cell.dataset.commentRow || !cell.dataset.commentColumn) return;
+  cell.classList.add("selected-comment-cell");
+  comentarioCeldaSeleccionada = {
+    semana_inicio: W.inicio,
+    fila_id: cell.dataset.commentRow,
+    columna_id: cell.dataset.commentColumn,
+    etiqueta: cell.dataset.commentLabel || "Celda de asistencia",
+    elemento: cell,
+  };
+  const etiqueta = $("comment-target-label");
+  if (etiqueta) etiqueta.textContent = comentarioCeldaSeleccionada.etiqueta;
+  $("comment-cell-action")?.setAttribute("aria-label", `Comentar celda: ${comentarioCeldaSeleccionada.etiqueta}`);
+  actualizarEstadoComentario();
+}
+
+function abrirPopoverComentario(enfocar = true) {
+  if (!comentarioCeldaSeleccionada || errorComentarios) return;
+  const panel = $("cell-comments-popover");
+  if (!panel) return;
+  const yaAbierto = panel.classList.contains("is-open")
+    && panel.commentAnchorElement === comentarioCeldaSeleccionada.elemento;
+  panel.querySelector("h2").textContent = `Comentarios · ${comentarioCeldaSeleccionada.etiqueta}`;
+  mostrarHiloComentarios(comentarioCeldaSeleccionada);
+  const form = $("cell-comment-form");
+  const raiz = comentariosDeCelda(comentarioCeldaSeleccionada).find(comentario => !comentario.responde_a);
+  $("cell-comment-submit").textContent = raiz ? "Responder" : "Publicar comentario";
+  const textarea = form.querySelector("textarea");
+  if (!yaAbierto) {
+    $("cell-comment-status").textContent = "";
+    $("cell-comment-status").dataset.state = "";
+    textarea.value = "";
+    textarea.oninput = () => textarea.setCustomValidity("");
+  }
+  panel.classList.add("is-open");
+  if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover();
+  const soportaAnclaje = typeof CSS !== "undefined"
+    && CSS.supports("anchor-name: --comment-cell")
+    && CSS.supports("position-area: block-end");
+  comentarioCeldaSeleccionada.elemento.classList.add("comment-anchor");
+  panel.commentAnchorElement = comentarioCeldaSeleccionada.elemento;
+  if (!soportaAnclaje) {
+    reposicionarComentario = colocarPopoverComentario;
+    window.addEventListener("resize", reposicionarComentario, { passive: true });
+    document.addEventListener("scroll", reposicionarComentario, { capture: true, passive: true });
+    requestAnimationFrame(colocarPopoverComentario);
+  }
+  if (enfocar) textarea.focus({ preventScroll: true });
+}
+
+function programarCierrePopoverComentario() {
+  window.clearTimeout(temporizadorCierreComentario);
+  temporizadorCierreComentario = window.setTimeout(() => {
+    temporizadorCierreComentario = 0;
+    const panel = $("cell-comments-popover");
+    const celda = comentarioCeldaSeleccionada?.elemento;
+    const enfocado = document.activeElement;
+    if ($("cell-comment-confirm")?.open) return;
+    if (popoverBajoPunteroComentario || celdaBajoPunteroComentario === celda
+      || panel?.contains(enfocado) || celda === enfocado || celda?.contains(enfocado)) return;
+    cerrarPopoverComentario();
+  }, 180);
 }
 
 const mesesAsistencia = Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, "0"), new Intl.DateTimeFormat("es-MX", { month: "long" }).format(new Date(2020, i, 1))]);
@@ -296,6 +598,8 @@ const fijarFiltro = (id, value) => {
 function render() {
   const seguimiento = $("seguimiento");
   if (!seguimiento) return;
+  cerrarPopoverComentario();
+  comentarioCeldaSeleccionada = null;
 
   const isDesktopViewport = window.matchMedia
     ? window.matchMedia("(min-width: 641px)").matches
@@ -341,20 +645,31 @@ function render() {
           </div>`).join("")}
       </div>
     </section>`).join("");
-  const eqs = W.equipos.map((e, ei) => `
-    <tr class="grp"><th scope="rowgroup" colspan="4" class="sg">${esc(e.nombre)}</th><td colspan="22" aria-hidden="true"></td></tr>
-    ${e.agentes.map((a, ai) => `
+  const filaEmpleadoComentario = agente => `empleado:${agente.tipo}:${agente.empleado_id}`;
+  const columnaDiaComentario = (i, campo) => `dia:${i}:${campo}`;
+  const eqs = W.equipos.map((e, ei) => {
+    const filaEquipo = `equipo:${e.nombre}`;
+    return `
+    <tr class="grp"><th scope="rowgroup" colspan="4" ${atributosCeldaComentario(filaEquipo, "nombre", `Equipo ${e.nombre}`, "sg")}>${esc(e.nombre)}</th><td colspan="22" ${atributosCeldaComentario(filaEquipo, "espacio", `Espacio del equipo ${e.nombre}`)}></td></tr>
+    ${e.agentes.map((a, ai) => {
+      const fila = filaEmpleadoComentario(a);
+      return `
     <tr data-e="${ei}" data-a="${ai}">
-      <td class="s1">${ai + 1}</td>
-      <td class="s2">${esc(a.usuario)}</td>
-      <th scope="row" class="s3" title="${esc(a.nombre)}">${esc(nombreVisible(a.nombre))}</th>
-      <td class="s4">${esc(a.rfc)}</td>
+      <td ${atributosCeldaComentario(fila, "numero", `Número ${ai + 1} de ${nombreVisible(a.nombre)}`, "s1")}>${ai + 1}</td>
+      <td ${atributosCeldaComentario(fila, "usuario", `Usuario ${a.usuario || "sin usuario"}`, "s2")}>${esc(a.usuario)}</td>
+      <th scope="row" ${atributosCeldaComentario(fila, "nombre", `Nombre ${nombreVisible(a.nombre)}`, "s3")} title="${esc(a.nombre)}">${esc(nombreVisible(a.nombre))}</th>
+      <td ${atributosCeldaComentario(fila, "rfc", `RFC ${a.rfc || "sin RFC"}`, "s4")}>${esc(a.rfc)}</td>
       ${a.dias.map((d, i) => `
-        <td class="g attendance-cell">${asistenciaSelect(d, ei, ai, i, a.archivado && W.inicio === inicioSemanaActual)}</td>
-        <td><input type="number" min="0" data-f="u" data-d="${i}" value="${d.u}" aria-label="AU ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" ${d.a === "B" ? "disabled" : ""}></td>
-        <td class="pre-cell"><input type="number" min="0" data-f="p" data-d="${i}" value="${d.p}" aria-label="PRE ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" ${d.a === "B" ? "disabled" : ""}></td>`).join("")}
-      <td class="g ta"></td><td class="tu"></td><td class="tp"></td><td class="tc"></td>
-    </tr>`).join("")}`).join("");
+        <td ${atributosCeldaComentario(fila, columnaDiaComentario(i, "asistencia"), `${nombreVisible(a.nombre)} · ${DIAS[i]} · ASIST`, "g attendance-cell", a.archivado && W.inicio === inicioSemanaActual)}>${asistenciaSelect(d, ei, ai, i, a.archivado && W.inicio === inicioSemanaActual, celdaTieneComentarios(fila, columnaDiaComentario(i, "asistencia")))}</td>
+        <td ${atributosCeldaComentario(fila, columnaDiaComentario(i, "au"), `${nombreVisible(a.nombre)} · ${DIAS[i]} · AU`, "", d.a === "B")}><input type="number" min="0" data-f="u" data-d="${i}" value="${d.u}" aria-label="AU ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}${celdaTieneComentarios(fila, columnaDiaComentario(i, "au")) ? " · Tiene comentarios" : ""}" ${d.a === "B" ? "disabled" : ""}></td>
+        <td ${atributosCeldaComentario(fila, columnaDiaComentario(i, "pre"), `${nombreVisible(a.nombre)} · ${DIAS[i]} · PRE`, "pre-cell", d.a === "B")}><input type="number" min="0" data-f="p" data-d="${i}" value="${d.p}" aria-label="PRE ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}${celdaTieneComentarios(fila, columnaDiaComentario(i, "pre")) ? " · Tiene comentarios" : ""}" ${d.a === "B" ? "disabled" : ""}></td>`).join("")}
+      <td ${atributosCeldaComentario(fila, "total:asistencias", `${nombreVisible(a.nombre)} · Total de asistencias`, "g ta")}></td>
+      <td ${atributosCeldaComentario(fila, "total:au", `${nombreVisible(a.nombre)} · Total de trámites exitosos`, "tu")}></td>
+      <td ${atributosCeldaComentario(fila, "total:pre", `${nombreVisible(a.nombre)} · Total de preasignadas`, "tp")}></td>
+      <td ${atributosCeldaComentario(fila, "total:aprobacion", `${nombreVisible(a.nombre)} · Porcentaje de aprobación`, "tc")}></td>
+    </tr>`;
+    }).join("")}`;
+  }).join("");
 
   seguimiento.innerHTML = `
   <div class="top">
@@ -367,6 +682,8 @@ function render() {
   </div>
   <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
     <span id="est" class="status-expired" role="status"></span>
+    <button type="button" class="comment-cell-action" id="comment-cell-action" data-comment-action disabled><span class="material-symbols-rounded" aria-hidden="true">add_comment</span><span>Comentar celda</span></button>
+    <span id="comment-target-label" class="comment-target-label${errorComentarios ? " comment-target-error" : ""}" role="status">${esc(errorComentarios || "Selecciona cualquier celda para comentar.")}</span>
     <button type="button" data-act="nuevaSem">Crear Nueva Semana</button>
     <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
     <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
@@ -380,14 +697,14 @@ function render() {
     <caption class="attendance-caption">Asistencia y actividad semanal por empleado · ${esc(rango(W.inicio))}</caption>
     <colgroup span="4"></colgroup>${DIAS.map(() => '<colgroup span="3"></colgroup>').join("")}<colgroup span="4"></colgroup>
     <thead>
-      <tr><th class="s1" rowspan="2" scope="col">N&ordm;</th><th class="s2" rowspan="2" scope="col">Usuario</th><th class="s3" rowspan="2" scope="col">Nombre</th><th class="s4" rowspan="2" scope="col">RFC</th>
-        ${DIAS.map(d => `<th scope="colgroup" colspan="3" class="g">${d}</th>`).join("")}
-        <th rowspan="2" scope="col" class="g">Asistencias</th><th rowspan="2" scope="col">Tr&aacute;mites exitosos</th><th rowspan="2" scope="col" class="pre-heading">Preasignadas</th><th rowspan="2" scope="col">% de aprobaci&oacute;n</th></tr>
-      <tr>${DIAS.map(() => `<th scope="col" class="g" title="Asistencia">ASIST</th><th scope="col" title="Tr&aacute;mites exitosos del d&iacute;a">AU</th><th scope="col" class="pre-heading" title="Preasignadas del d&iacute;a">PRE</th>`).join("")}</tr>
+      <tr><th ${atributosCeldaComentario("encabezado", "numero", "Encabezado número", "s1")} rowspan="2" scope="col">N&ordm;</th><th ${atributosCeldaComentario("encabezado", "usuario", "Encabezado usuario", "s2")} rowspan="2" scope="col">Usuario</th><th ${atributosCeldaComentario("encabezado", "nombre", "Encabezado nombre", "s3")} rowspan="2" scope="col">Nombre</th><th ${atributosCeldaComentario("encabezado", "rfc", "Encabezado RFC", "s4")} rowspan="2" scope="col">RFC</th>
+        ${DIAS.map((d, i) => `<th ${atributosCeldaComentario("encabezado-dias", `grupo-dia:${i}`, `Encabezado ${d}`, "g")} scope="colgroup" colspan="3">${d}</th>`).join("")}
+        <th ${atributosCeldaComentario("encabezado-totales", "asistencias", "Encabezado asistencias", "g")} rowspan="2" scope="col">Asistencias</th><th ${atributosCeldaComentario("encabezado-totales", "au", "Encabezado trámites exitosos")} rowspan="2" scope="col">Tr&aacute;mites exitosos</th><th ${atributosCeldaComentario("encabezado-totales", "pre", "Encabezado preasignadas", "pre-heading")} rowspan="2" scope="col">Preasignadas</th><th ${atributosCeldaComentario("encabezado-totales", "aprobacion", "Encabezado porcentaje de aprobación")} rowspan="2" scope="col">% de aprobaci&oacute;n</th></tr>
+      <tr>${DIAS.map((d, i) => `<th ${atributosCeldaComentario("encabezado-columnas", columnaDiaComentario(i, "asistencia"), `${d} · ASIST`, "g")} scope="col" title="Asistencia">ASIST</th><th ${atributosCeldaComentario("encabezado-columnas", columnaDiaComentario(i, "au"), `${d} · AU`)} scope="col" title="Tr&aacute;mites exitosos del d&iacute;a">AU</th><th ${atributosCeldaComentario("encabezado-columnas", columnaDiaComentario(i, "pre"), `${d} · PRE`, "pre-heading")} scope="col" title="Preasignadas del d&iacute;a">PRE</th>`).join("")}</tr>
     </thead>
     <tbody>${eqs}
-      <tr class="sum" id="r1"><th scope="row" colspan="4" class="sg">TR&Aacute;MITES EXITOSOS / PREASIGNADAS</th>${DIAS.map(() => `<td class="g"></td><td class="u"></td><td class="p"></td>`).join("")}<td class="g sa"></td><td class="su"></td><td class="sp"></td><td class="sc"></td></tr>
-      <tr class="sum" id="r2"><th scope="row" colspan="4" class="sg">% DE APROBACI&Oacute;N</th>${DIAS.map(() => `<td colspan="3" class="g pc"></td>`).join("")}<td colspan="4"></td></tr>
+      <tr class="sum" id="r1"><th ${atributosCeldaComentario("resumen:actividad", "etiqueta", "Resumen de trámites exitosos y preasignadas", "sg")} scope="row" colspan="4">TR&Aacute;MITES EXITOSOS / PREASIGNADAS</th>${DIAS.map((d, i) => `<td ${atributosCeldaComentario("resumen:actividad", columnaDiaComentario(i, "au"), `${d} · trámites exitosos`, "g")}></td><td ${atributosCeldaComentario("resumen:actividad", columnaDiaComentario(i, "total-au"), `${d} · total AU`, "u")}></td><td ${atributosCeldaComentario("resumen:actividad", columnaDiaComentario(i, "total-pre"), `${d} · total PRE`, "p")}></td>`).join("")}<td ${atributosCeldaComentario("resumen:actividad", "total:asistencias", "Resumen · asistencias", "g sa")}></td><td ${atributosCeldaComentario("resumen:actividad", "total:au", "Resumen · trámites exitosos", "su")}></td><td ${atributosCeldaComentario("resumen:actividad", "total:pre", "Resumen · preasignadas", "sp")}></td><td ${atributosCeldaComentario("resumen:actividad", "total:aprobacion", "Resumen · porcentaje de aprobación", "sc")}></td></tr>
+      <tr class="sum" id="r2"><th ${atributosCeldaComentario("resumen:aprobacion", "etiqueta", "Porcentaje de aprobación", "sg")} scope="row" colspan="4">% DE APROBACI&Oacute;N</th>${DIAS.map((d, i) => `<td ${atributosCeldaComentario("resumen:aprobacion", columnaDiaComentario(i, "aprobacion"), `${d} · porcentaje de aprobación`, "g pc")} colspan="3"></td>`).join("")}<td ${atributosCeldaComentario("resumen:aprobacion", "totales", "Celda de totales del resumen") } colspan="4"></td></tr>
     </tbody>
   </table></div>
   <section class="attendance-mobile-summary" aria-labelledby="attendance-mobile-summary-title">
@@ -411,6 +728,29 @@ function render() {
     </dl>
   </section>
   <p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
+  <aside class="cell-comments-popover" id="cell-comments-popover" popover="auto" aria-labelledby="cell-comments-title">
+    <header class="cell-comments-header">
+      <h2 id="cell-comments-title">Comentarios de celda</h2>
+      <button type="button" class="cell-comments-close" data-comment-close aria-label="Cerrar comentarios"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+    </header>
+    <div id="cell-comment-thread" class="cell-comment-list" aria-live="polite"></div>
+    <form id="cell-comment-form" class="cell-comment-form">
+      <label for="cell-comment-input">Escribe un comentario</label>
+      <textarea id="cell-comment-input" name="comentario" rows="3" maxlength="1000" required></textarea>
+      <span id="cell-comment-status" class="cell-comment-status" role="status"></span>
+      <button type="submit" id="cell-comment-submit" class="pri">Publicar comentario</button>
+    </form>
+  </aside>
+  <dialog id="cell-comment-confirm" aria-labelledby="cell-comment-confirm-title" aria-describedby="cell-comment-confirm-message">
+    <form method="dialog" class="cell-comment-confirm-form">
+      <h2 id="cell-comment-confirm-title">Eliminar comentario</h2>
+      <p id="cell-comment-confirm-message"></p>
+      <div class="cell-comment-confirm-actions">
+        <button type="submit" value="cancel" autofocus>Cancelar</button>
+        <button type="submit" value="delete" class="cell-comment-confirm-delete">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
   <section class="card incidence-card" aria-labelledby="incidence-heading">
     <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos de ejecutivos</h2>
     <div class="incidence-overview">
@@ -457,6 +797,15 @@ function render() {
     </details>
   </section>
   `;
+  const commentPanel = $("cell-comments-popover");
+  commentPanel.addEventListener("toggle", event => {
+    if (event.newState === "closed") {
+      commentPanel.classList.remove("is-open");
+      commentPanel.commentAnchorElement?.classList.remove("comment-anchor");
+      commentPanel.commentAnchorElement = null;
+      if (commentPanel === $("cell-comments-popover")) limpiarReposicionComentario();
+    }
+  });
   document.querySelectorAll("#seguimiento [data-incidence-step]").forEach(button => {
     button.onclick = () => {
       const select = $("incidence-executive");
@@ -549,9 +898,12 @@ function render() {
       return;
     }
     const semanaSeleccionada = weeks[0];
+    establecerCargaComentarios(true);
     try {
       await cargarBonosEjecutivos(semanaSeleccionada);
+      await cargarComentariosSemana(semanaSeleccionada.inicio);
     } catch (error) {
+      establecerCargaComentarios(false);
       filtroMes = mesAnterior;
       filtroAnio = anioAnterior;
       fijarFiltro("filtro-mes", filtroMes);
@@ -559,6 +911,7 @@ function render() {
       mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
       return;
     }
+    establecerCargaComentarios(false);
     W = semanaSeleccionada;
     if (seleccionMes && filtroMes) filtroAnio = periodoSemana(W).anio;
     render();
@@ -573,13 +926,17 @@ function render() {
     }
     const semanaSeleccionada = ALL.find(w => w.id === e.target.value);
     if (!semanaSeleccionada) return;
+    establecerCargaComentarios(true);
     try {
       await cargarBonosEjecutivos(semanaSeleccionada);
+      await cargarComentariosSemana(semanaSeleccionada.inicio);
     } catch (error) {
+      establecerCargaComentarios(false);
       mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
       fijarFiltro("sem", W.id);
       return;
     }
+    establecerCargaComentarios(false);
     W = semanaSeleccionada;
     ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
     render();
@@ -595,7 +952,8 @@ function calc() {
     const a = W.equipos[tr.dataset.e].agentes[tr.dataset.a]; let x = 0, u = 0, p = 0;
     a.dias.forEach((d, i) => { if (d.a === "A" || d.a === "H") x++; u += num(d.u); p += num(d.p); D[i].u += num(d.u); D[i].p += num(d.p); });
     tr.querySelector(".ta").textContent = x; tr.querySelector(".tu").textContent = u; tr.querySelector(".tp").textContent = p;
-    const c = tr.querySelector(".tc"), v = pct(p, u); c.textContent = fmt(v); c.className = "tc " + tone(v);
+    const c = tr.querySelector(".tc"), v = pct(p, u); c.textContent = fmt(v);
+    c.classList.remove("ok", "wn", "bd", "na"); c.classList.add(tone(v));
     A += x; U += u; P += p;
   });
   const r1 = $("r1"), r2 = $("r2");
@@ -605,7 +963,7 @@ function calc() {
   r2.querySelectorAll(".pc").forEach((el, i) => {
     const v = pct(D[i].p, D[i].u);
     el.textContent = fmt(v);
-    el.className = "g pc " + tone(v);
+    el.classList.remove("ok", "wn", "bd", "na"); el.classList.add(tone(v));
     const day = mobileSummaryDays[i];
     day.querySelector("[data-mobile-summary-au]").textContent = D[i].u;
     day.querySelector("[data-mobile-summary-pre]").textContent = D[i].p;
@@ -614,7 +972,8 @@ function calc() {
     mobilePct.className = tone(v);
   });
   r1.querySelector(".sa").textContent = A; r1.querySelector(".su").textContent = U; r1.querySelector(".sp").textContent = P;
-  const g = pct(P, U), sc = r1.querySelector(".sc"); sc.textContent = fmt(g); sc.className = "sc " + tone(g);
+  const g = pct(P, U), sc = r1.querySelector(".sc"); sc.textContent = fmt(g);
+  sc.classList.remove("ok", "wn", "bd", "na"); sc.classList.add(tone(g));
   $("attendance-mobile-total-attendance").textContent = A;
   $("attendance-mobile-total-au").textContent = U;
   $("attendance-mobile-total-pre").textContent = P;
@@ -732,6 +1091,199 @@ function validarIncidencias() {
   motivo.focus();
   return false;
 }
+
+if (window._attendanceCommentClick) document.removeEventListener("click", window._attendanceCommentClick);
+window._attendanceCommentClick = event => {
+  const eliminar = event.target.closest("#seguimiento [data-comment-delete]");
+  if (eliminar) {
+    eliminarComentario(eliminar.dataset.commentDelete);
+    return;
+  }
+  const cerrar = event.target.closest("#seguimiento [data-comment-close]");
+  if (cerrar) {
+    cerrarPopoverComentario(true);
+    return;
+  }
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (celda) {
+    actualizarCeldaSeleccionada(celda);
+    if (celda.classList.contains("has-comments") && event.target === celda) abrirPopoverComentario();
+    return;
+  }
+  if (event.target.closest("#seguimiento [data-comment-action]")) abrirPopoverComentario();
+};
+document.addEventListener("click", window._attendanceCommentClick);
+
+if (window._attendanceCommentFocus) document.removeEventListener("focusin", window._attendanceCommentFocus);
+window._attendanceCommentFocus = event => {
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (!celda) return;
+  if (ignorarFocusComentario === celda) {
+    ignorarFocusComentario = null;
+    return;
+  }
+  window.clearTimeout(temporizadorCierreComentario);
+  temporizadorCierreComentario = 0;
+  actualizarCeldaSeleccionada(celda);
+  if (celda.classList.contains("has-comments")) abrirPopoverComentario(false);
+  else if ($("cell-comments-popover")?.classList.contains("is-open")) cerrarPopoverComentario();
+};
+document.addEventListener("focusin", window._attendanceCommentFocus);
+
+if (window._attendanceCommentFocusout) document.removeEventListener("focusout", window._attendanceCommentFocusout);
+window._attendanceCommentFocusout = event => {
+  const panel = $("cell-comments-popover");
+  const celda = comentarioCeldaSeleccionada?.elemento;
+  if (!panel?.classList.contains("is-open") || panel.contains(event.relatedTarget) || celda?.contains(event.relatedTarget)) return;
+  programarCierrePopoverComentario();
+};
+document.addEventListener("focusout", window._attendanceCommentFocusout);
+
+if (window._attendanceCommentPointerover) document.removeEventListener("pointerover", window._attendanceCommentPointerover);
+window._attendanceCommentPointerover = event => {
+  const panel = $("cell-comments-popover");
+  if (panel?.contains(event.target)) {
+    popoverBajoPunteroComentario = true;
+    window.clearTimeout(temporizadorCierreComentario);
+    temporizadorCierreComentario = 0;
+    return;
+  }
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (!celda || event.pointerType === "touch" || celda.contains(event.relatedTarget)
+    || !celda.classList.contains("has-comments")) return;
+  celdaBajoPunteroComentario = celda;
+  window.clearTimeout(temporizadorAperturaComentario);
+  window.clearTimeout(temporizadorCierreComentario);
+  temporizadorAperturaComentario = 0;
+  temporizadorCierreComentario = 0;
+  actualizarCeldaSeleccionada(celda);
+  if (panel?.classList.contains("is-open") && panel.commentAnchorElement === celda) return;
+  temporizadorAperturaComentario = window.setTimeout(() => {
+    temporizadorAperturaComentario = 0;
+    if (celda.isConnected && comentarioCeldaSeleccionada?.elemento === celda) abrirPopoverComentario(false);
+  }, 280);
+};
+document.addEventListener("pointerover", window._attendanceCommentPointerover);
+
+if (window._attendanceCommentPointerout) document.removeEventListener("pointerout", window._attendanceCommentPointerout);
+window._attendanceCommentPointerout = event => {
+  const panel = $("cell-comments-popover");
+  if (panel?.contains(event.target)) {
+    if (!panel.contains(event.relatedTarget)) {
+      popoverBajoPunteroComentario = false;
+      programarCierrePopoverComentario();
+    }
+    return;
+  }
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (!celda || celda.contains(event.relatedTarget)) return;
+  if (celdaBajoPunteroComentario === celda) celdaBajoPunteroComentario = null;
+  if (celda === comentarioCeldaSeleccionada?.elemento) {
+    window.clearTimeout(temporizadorAperturaComentario);
+    temporizadorAperturaComentario = 0;
+    programarCierrePopoverComentario();
+  }
+};
+document.addEventListener("pointerout", window._attendanceCommentPointerout);
+
+if (window._attendanceCommentKeydown) document.removeEventListener("keydown", window._attendanceCommentKeydown);
+window._attendanceCommentKeydown = event => {
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (celda && event.target === celda && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    actualizarCeldaSeleccionada(celda);
+    if (event.key === "Enter") abrirPopoverComentario();
+    return;
+  }
+  const panel = $("cell-comments-popover");
+  if (event.key === "Escape" && event.target.closest("#cell-comment-confirm")) return;
+  if (event.key === "Escape" && panel?.classList.contains("is-open")) {
+    event.preventDefault();
+    cerrarPopoverComentario(true);
+  }
+};
+document.addEventListener("keydown", window._attendanceCommentKeydown);
+
+if (window._attendanceCommentKeyup) document.removeEventListener("keyup", window._attendanceCommentKeyup);
+window._attendanceCommentKeyup = event => {
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (celda && event.target === celda && event.key === " ") abrirPopoverComentario();
+};
+document.addEventListener("keyup", window._attendanceCommentKeyup);
+
+if (window._attendanceCommentPointerdown) document.removeEventListener("pointerdown", window._attendanceCommentPointerdown);
+window._attendanceCommentPointerdown = event => {
+  const panel = $("cell-comments-popover");
+  if (!panel?.classList.contains("is-open")) return;
+  if (panel.contains(event.target)
+    || event.target.closest("#cell-comment-confirm, #seguimiento [data-comment-action]")) return;
+  const celda = event.target.closest("#seguimiento [data-comment-cell]");
+  if (celda && celda === panel.commentAnchorElement) return;
+  cerrarPopoverComentario();
+};
+document.addEventListener("pointerdown", window._attendanceCommentPointerdown);
+
+if (window._attendanceCommentSubmit) document.removeEventListener("submit", window._attendanceCommentSubmit);
+window._attendanceCommentSubmit = async event => {
+  const form = event.target.closest("#cell-comment-form");
+  if (!form) return;
+  event.preventDefault();
+  const textarea = form.querySelector("textarea");
+  const contenido = textarea.value.trim();
+  const estado = $("cell-comment-status");
+  const boton = $("cell-comment-submit");
+  if (!contenido) {
+    textarea.setCustomValidity("Escribe un comentario antes de publicarlo.");
+    textarea.reportValidity();
+    return;
+  }
+  textarea.setCustomValidity("");
+  if (!comentarioCeldaSeleccionada) {
+    estado.textContent = "Selecciona una celda antes de publicar.";
+    return;
+  }
+  const celda = comentarioCeldaSeleccionada;
+  boton.disabled = true;
+  estado.textContent = "Publicando comentario...";
+  estado.dataset.state = "pending";
+  try {
+    const autor = await obtenerAutorComentario();
+    const comentarios = comentariosDeCelda(celda);
+    const raices = comentarios.filter(comentario => !comentario.responde_a);
+    const raizReciente = raices[raices.length - 1];
+    const comentario = await q(sb.from("asistencia_comentarios").insert({
+      semana_inicio: celda.semana_inicio,
+      fila_id: celda.fila_id,
+      columna_id: celda.columna_id,
+      autor_id: autor.id,
+      autor_nombre: autor.nombre,
+      contenido,
+      responde_a: raizReciente?.id || null,
+    }).select("id,semana_inicio,fila_id,columna_id,autor_id,autor_nombre,contenido,responde_a,created_at").single());
+    if (!comentario) throw new Error("La base de datos no devolvió el comentario publicado.");
+    comentariosSemana.push(comentario);
+    if (celda.elemento.isConnected) actualizarMarcaComentarioCelda(celda);
+    if (comentarioCeldaSeleccionada && mismaCeldaComentario(comentarioCeldaSeleccionada, celda)) {
+      mostrarHiloComentarios(celda);
+      estado.textContent = "Comentario publicado.";
+      estado.dataset.state = "success";
+      textarea.value = "";
+    } else {
+      mostrarEstado(`Comentario publicado en ${celda.etiqueta}.`, "success");
+    }
+  } catch (error) {
+    const mensaje = `No se pudo publicar el comentario: ${error.message || "error de conexión"}`;
+    if (comentarioCeldaSeleccionada && mismaCeldaComentario(comentarioCeldaSeleccionada, celda)) {
+      estado.textContent = mensaje;
+      estado.dataset.state = "error";
+    } else {
+      mostrarEstado(mensaje, "error");
+    }
+  } finally {
+    boton.disabled = false;
+  }
+};
+document.addEventListener("submit", window._attendanceCommentSubmit);
 
 document.addEventListener("input", e => {
   if (!e.target.closest("#seguimiento")) return;
@@ -857,6 +1409,7 @@ document.addEventListener("click", async e => {
       return;
     }
     await cargarPersonalYAsistencia();
+    establecerCargaComentarios(true);
     W = ALL.slice().sort((a, b) => b.inicio.localeCompare(a.inicio))[0];
     ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
     const latest = ALL.map(w => w.inicio).sort().pop() || lastClosedWeek();
@@ -866,10 +1419,13 @@ document.addEventListener("click", async e => {
     if (existing) {
       try {
         await cargarBonosEjecutivos(existing);
+        await cargarComentariosSemana(existing.inicio);
       } catch (error) {
+        establecerCargaComentarios(false);
         mostrarEstado(`No se pudieron cargar los bonos: ${error.message || "error de conexión"}`, "error");
         return;
       }
+      establecerCargaComentarios(false);
       W = existing;
       ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
       render();
@@ -892,6 +1448,7 @@ document.addEventListener("click", async e => {
     try {
       await q(sb.from("asistencia_semanas").upsert({ inicio: ini, meta: num(W.meta) }, { onConflict: "inicio" }));
       await cargarBonosEjecutivos(next);
+      await cargarComentariosSemana(next.inicio);
       ALL.push(next);
       W = next;
       ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
@@ -899,9 +1456,11 @@ document.addEventListener("click", async e => {
       if (!saved) throw new Error("No se pudo guardar la nueva semana en este navegador");
       marcar(false);
     } catch (error) {
+      establecerCargaComentarios(false);
       mostrarEstado(`No se pudo crear la semana: ${error.message || "error de conexión"}`, "error");
       return;
     }
+    establecerCargaComentarios(false);
     render();
     mostrarEstado(`Semana ${rango(ini)} creada con el personal vigente.`, "saved");
     return;
@@ -917,6 +1476,7 @@ document.addEventListener("click", async e => {
   W = ALL.find(semana => semana.inicio === inicioSemanaActual) || ALL.slice().sort((x, y) => y.inicio.localeCompare(x.inicio))[0];
   ({ mes: filtroMes, anio: filtroAnio } = periodoSemana(W));
   await cargarBonosEjecutivos(W);
+  await cargarComentariosSemana(W.inicio);
   render();
   marcar(asistenciaBajaPendiente);
 })();

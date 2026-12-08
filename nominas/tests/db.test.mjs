@@ -3,14 +3,52 @@ import {PGlite} from '@electric-sql/pglite';import fs from 'fs';import assert fr
 const db=new PGlite();const A='00000000-0000-0000-0000-00000000000a',O='00000000-0000-0000-0000-00000000000b';
 await db.exec(`create schema auth;create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select '{"email":"staff@example.test","user_metadata":{"full_name":"Personal"}}'::jsonb $$;
 create role anon;create role authenticated;create role service_role;grant usage on schema auth to authenticated;`);
 await db.exec(fs.readFileSync(new URL('../database/schema.sql',import.meta.url),'utf8'));
 await db.exec(fs.readFileSync(new URL('../database/migration_asistencia_nomina.sql',import.meta.url),'utf8'));
+await db.exec(fs.readFileSync(new URL('../database/migration_comentarios_celda.sql',import.meta.url),'utf8'));
+assert.equal((await db.query(`select has_table_privilege('authenticated','public.asistencia_comentarios','DELETE') allowed`)).rows[0].allowed,true);console.log('ok permiso DELETE para comentarios');
 await db.exec(`grant usage on schema public to authenticated;grant all on all tables in schema public to authenticated;grant execute on all functions in schema public to authenticated;
 insert into auth.users values('${A}'),('${O}');insert into profiles(id,rol) values('${A}','administrador'),('${O}','operador');`);
 const as=async(u,sql,p=[])=>{await db.exec(`set role authenticated;set app.uid='${u}'`);try{return await db.query(sql,p)}finally{await db.exec('reset role')}};
 const fails=async(u,sql,re)=>{try{await as(u,sql);assert.fail('debía fallar: '+sql)}catch(e){assert.match(e.message,re,e.message)}};
 let t=0;const ok=n=>console.log('ok',++t,n);
+const commentRoot=(await as(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_nombre,contenido)
+ values('2026-11-16','EJECUTIVO','00000000-0000-0000-0000-00000000000c','asistencia',0,'Operador','Revisar esta falta') returning id`)).rows[0].id;
+assert.equal((await as(O,`select autor_nombre from asistencia_comentarios where id='${commentRoot}'`)).rows[0].autor_nombre,'Personal');ok('autor se obtiene del perfil autenticado');
+assert.deepEqual((await as(O,`select fila_id,columna_id from asistencia_comentarios where id='${commentRoot}'`)).rows[0],{fila_id:'empleado:EJECUTIVO:00000000-0000-0000-0000-00000000000c',columna_id:'dia:0:asistencia'});ok('comentarios antiguos se traducen a claves genéricas');
+await as(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_nombre,contenido,responde_a)
+ values('2026-11-16','EJECUTIVO','00000000-0000-0000-0000-00000000000c','asistencia',0,'Operador','Ya fue revisada','${commentRoot}')`);
+assert.equal((await as(O,`select * from asistencia_comentarios where responde_a='${commentRoot}'`)).rows.length,1);ok('comentarios y respuestas se guardan por celda');
+const headerComment=(await as(O,`insert into asistencia_comentarios(semana_inicio,fila_id,columna_id,autor_nombre,contenido)
+ values('2026-11-16','encabezado','nombre','Operador','Aclarar columna') returning id`)).rows[0].id;
+assert.deepEqual((await as(O,`select tipo,empleado_id,campo,dia from asistencia_comentarios where id='${headerComment}'`)).rows[0],{tipo:null,empleado_id:null,campo:null,dia:null});ok('se pueden comentar encabezados sin datos de empleado');
+const genericDailyComment=(await as(O,`insert into asistencia_comentarios(semana_inicio,fila_id,columna_id,autor_nombre,contenido)
+ values('2026-11-16','empleado:EJECUTIVO:00000000-0000-0000-0000-00000000000e','dia:2:pre','Operador','Revisar preasignadas') returning id`)).rows[0].id;
+assert.deepEqual((await as(O,`select tipo,empleado_id::text,campo,dia from asistencia_comentarios where id='${genericDailyComment}'`)).rows[0],{tipo:'EJECUTIVO',empleado_id:'00000000-0000-0000-0000-00000000000e',campo:'pre',dia:2});ok('claves nuevas mantienen compatibles los datos diarios existentes');
+await fails(O,`insert into asistencia_comentarios(semana_inicio,fila_id,columna_id,autor_nombre,contenido,responde_a)
+ values('2026-11-16','encabezado','rfc','Operador','Respuesta cruzada','${headerComment}')`,/misma celda/);ok('respuestas genéricas no pueden cambiar de celda');
+await fails(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_id,autor_nombre,contenido)
+ values('2026-11-16','EJECUTIVO','00000000-0000-0000-0000-00000000000c','asistencia',0,'${A}','Operador','Suplantar autor')`,/autor del comentario/);ok('comentarios validan la identidad de su autor');
+await fails(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_nombre,contenido,responde_a)
+ values('2026-11-16','EJECUTIVO','00000000-0000-0000-0000-00000000000c','au',0,'Operador','Respuesta cruzada','${commentRoot}')`,/misma celda/);ok('respuestas no pueden vincularse a otra celda');
+const replyToDelete=(await as(O,`select id from asistencia_comentarios where responde_a='${commentRoot}'`)).rows[0].id;
+const deniedDelete=await as(A,`delete from asistencia_comentarios where id='${commentRoot}' returning id`);
+assert.equal(deniedDelete.rows.length,0);assert.equal((await as(O,`select id from asistencia_comentarios where id='${commentRoot}'`)).rows.length,1);ok('solo el autor puede eliminar sus comentarios');
+assert.equal((await as(O,`delete from asistencia_comentarios where id='${replyToDelete}' returning id`)).rows.length,1);
+assert.equal((await as(O,`select id from asistencia_comentarios where id='${commentRoot}'`)).rows.length,1);ok('se puede eliminar una respuesta sin borrar el comentario raíz');
+const cascadeReply=(await as(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_nombre,contenido,responde_a)
+ values('2026-11-16','EJECUTIVO','00000000-0000-0000-0000-00000000000c','asistencia',0,'Operador','Respuesta en cascada','${commentRoot}') returning id`)).rows[0].id;
+assert.equal((await as(O,`delete from asistencia_comentarios where id='${commentRoot}' returning id`)).rows.length,1);
+assert.equal((await as(O,`select id from asistencia_comentarios where id in ('${commentRoot}','${cascadeReply}')`)).rows.length,0);ok('eliminar el comentario raíz elimina su hilo');
+await db.exec(`drop trigger asistencia_comentarios_validar_padre on asistencia_comentarios;
+ alter table asistencia_comentarios alter column fila_id drop not null;
+ alter table asistencia_comentarios alter column columna_id drop not null;`);
+const legacyComment=(await as(O,`insert into asistencia_comentarios(semana_inicio,tipo,empleado_id,campo,dia,autor_nombre,contenido)
+ values('2026-11-16','ADMIN','00000000-0000-0000-0000-00000000000d','au',1,'Operador','Comentario previo a la actualización') returning id`)).rows[0].id;
+await db.exec(fs.readFileSync(new URL('../database/migration_comentarios_celda.sql',import.meta.url),'utf8'));
+assert.deepEqual((await as(O,`select fila_id,columna_id from asistencia_comentarios where id='${legacyComment}'`)).rows[0],{fila_id:'empleado:ADMIN:00000000-0000-0000-0000-00000000000d',columna_id:'dia:1:au'});ok('la migración repetible conserva y convierte comentarios existentes');
 await as(A,`insert into ejecutivos(nombre,esquema,horario) values('E1','BASE','9-3'),('E2','COMISIONISTA',null),('E3','BASE','9-4')`);
 await as(A,`insert into administrativos(nombre) values('AD1')`);
 assert.equal((await as(A,`select * from usuarios`)).rows.length,0);ok('usuarios no expone las cuentas enlazadas');

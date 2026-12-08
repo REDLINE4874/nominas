@@ -21,6 +21,8 @@ const periodId = "period-1";
 let delayNextPeriod = false;
 let releaseDelayedPeriod;
 let failNextPeriod = false;
+let failCommentLoad = false;
+const confirmedMessages = [];
 const data = {
   ejecutivos: [
     { id: "e1", nombre: "Ana", created_at: "2025-01-01", activo: true },
@@ -69,20 +71,56 @@ const data = {
   ],
   mov_administrativos: [],
   nominas: [],
+  asistencia_comentarios: [],
 };
 const calls = [];
 const query = (table) => {
   let single = false;
+  let inserted = null;
+  let deleting = false;
+  let deleteId = null;
+  let deleteCall = null;
   const builder = {
     select: () => builder,
-    eq: () => builder,
+    eq: (column, value) => {
+      if (deleting && column === "id") {
+        deleteId = value;
+        deleteCall.id = value;
+      }
+      return builder;
+    },
     order: () => builder,
     upsert: (rows) => { calls.push({ type: "upsert", table, rows }); return builder; },
+    insert: (rows) => {
+      calls.push({ type: "insert", table, rows });
+      if (table === "asistencia_comentarios") {
+        inserted = { id: `comment-${data[table].length + 1}`, created_at: "2026-01-01T12:00:00Z", ...rows };
+        data[table].push(inserted);
+      }
+      return builder;
+    },
+    delete: () => {
+      deleting = true;
+      deleteCall = { type: "delete", table };
+      calls.push(deleteCall);
+      return builder;
+    },
+    single: () => { single = true; return builder; },
     maybeSingle: () => { single = true; return builder; },
-    then: (resolve, reject) => Promise.resolve({
-      data: single ? (data[table]?.[0] ?? null) : (data[table] ?? []),
-      error: null,
-    }).then(resolve, reject),
+    then: (resolve, reject) => {
+      let eliminado = null;
+      if (deleting) {
+        eliminado = data[table]?.find((comentario) => comentario.id === deleteId) ?? null;
+        if (eliminado) {
+          data[table] = data[table].filter((comentario) =>
+            comentario.id !== deleteId && comentario.responde_a !== deleteId);
+        }
+      }
+      return Promise.resolve({
+        data: deleting ? (single ? eliminado : []) : (single ? (inserted ?? data[table]?.[0] ?? null) : [...(data[table] ?? [])]),
+        error: table === "asistencia_comentarios" && failCommentLoad ? new Error("Tabla no disponible") : null,
+      }).then(resolve, reject);
+    },
   };
   return builder;
 };
@@ -93,6 +131,13 @@ const dom = new JSDOM(fs.readFileSync(path.join(root, "index.html"), "utf8")
     pretendToBeVisual: true,
   });
 const { window } = dom;
+let confirmNextResult = true;
+window.confirm = (message) => {
+  confirmedMessages.push(message);
+  const result = confirmNextResult;
+  confirmNextResult = true;
+  return result;
+};
 window.matchMedia = (query) => ({ matches: query === "(min-width: 641px)" && window.innerWidth >= 641 });
 window.supabase = {
   createClient: () => ({
@@ -107,6 +152,12 @@ window.supabase = {
         return { data: null, error: new Error("Fallo de prueba") };
       }
       return { data: name === "get_periodo" ? periodId : null, error: null };
+    },
+    auth: {
+      getUser: async () => ({
+        data: { user: { id: "staff-1", email: "staff@example.test", user_metadata: { full_name: "Personal" } } },
+        error: null,
+      }),
     },
   }),
 };
@@ -127,6 +178,7 @@ scripts.push("window.testViews = V;");
 window.eval(scripts.join("\n"));
 const $ = (selector) => window.document.querySelector(selector);
 const wait = () => new Promise((resolve) => window.setTimeout(resolve, 0));
+const waitFor = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
 await window.testViews.movimientos();
 assert.equal($('.mov[data-t="e"]'), null);
@@ -136,6 +188,11 @@ assert.equal(calls.some((call) => call.type === "upsert" && call.table === "mov_
 
 await window.testViews.asistencia();
 await wait();
+const attendanceCss = fs.readFileSync(path.join(root, "css", "asistencia.css"), "utf8");
+assert.match(attendanceCss, /#seguimiento \.comment-cell\.has-comments::after\s*\{[^}]*position:absolute/s);
+assert.match(attendanceCss, /#seguimiento \.attendance-actions button\[data-act="guardar"\]\s*\{[^}]*background:var\(--ac\)/s);
+assert.match(attendanceCss, /#seguimiento \.attendance-actions button\[data-act="nomina"\]\s*\{[^}]*background:var\(--surface-info\)/s);
+assert.match(attendanceCss, /#seguimiento \.attendance-actions button:not\(:disabled\):hover\s*\{[^}]*background:var\(--surface-muted-strong\)/s);
 assert.equal($("#van").classList.contains("ok"), true);
 assert.equal($("#falt").classList.contains("wn"), true);
 assert.equal($("#est").parentElement.classList.contains("attendance-actions"), true);
@@ -154,6 +211,103 @@ assert.equal($('[data-mobile-summary-pct="0"]').textContent, $("#r2 .pc").textCo
 assert.equal($("#attendance-mobile-total-au").textContent, $("#r1 .su").textContent);
 assert.equal($("#attendance-mobile-total-pre").textContent, $("#r1 .sp").textContent);
 assert.equal($("#attendance-mobile-total-pct").textContent, $("#r1 .sc").textContent);
+const commentCell = $('tr[data-e="0"][data-a="0"] [data-comment-column="dia:0:au"]');
+assert(commentCell);
+assert.equal($(".attendance-table").querySelectorAll("th, td").length, $(".attendance-table").querySelectorAll("[data-comment-cell]").length);
+assert.equal(commentCell.classList.contains("has-comments"), false);
+assert.equal($("#comment-cell-action").disabled, true);
+commentCell.click();
+assert.equal($("#comment-cell-action").disabled, false);
+$("#comment-cell-action").click();
+await wait();
+assert($("#cell-comments-popover").classList.contains("is-open"));
+assert.match($("#cell-comments-title").textContent, /Ana · LUNES · AU/);
+$("#cell-comment-input").value = "Revisar <falta>";
+$("#cell-comment-form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+await wait();
+const commentInserts = () => calls.filter((call) => call.type === "insert" && call.table === "asistencia_comentarios");
+assert.equal(commentInserts().length, 1);
+assert.equal(commentInserts()[0].rows.autor_id, "staff-1");
+assert.equal(commentInserts()[0].rows.autor_nombre, "Personal");
+assert.equal(commentInserts()[0].rows.fila_id, "empleado:EJECUTIVO:e1");
+assert.equal(commentInserts()[0].rows.columna_id, "dia:0:au");
+assert.equal(commentInserts()[0].rows.responde_a, null);
+assert.equal(commentCell.classList.contains("has-comments"), true);
+assert.match(commentCell.querySelector("input").getAttribute("aria-label"), /Tiene comentarios/);
+assert.equal($("#cell-comment-thread script"), null);
+assert.match($("#cell-comment-thread").textContent, /Revisar <falta>/);
+$("#comment-cell-action").click();
+await wait();
+$("#cell-comment-input").value = "Ya quedó revisado";
+$("#cell-comment-form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+await wait();
+assert.equal(commentInserts().length, 2);
+assert.equal(commentInserts()[1].rows.responde_a, data.asistencia_comentarios[0].id);
+assert.match($("#cell-comment-thread").textContent, /Ya quedó revisado/);
+assert.equal(commentCell.classList.contains("has-comments"), true);
+$("#comment-cell-action").click();
+await wait();
+$("#cell-comment-input").value = "Segundo seguimiento";
+$("#cell-comment-form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+await wait();
+assert.equal(commentInserts().length, 3);
+$("#cell-comment-input").blur();
+$("#cell-comments-popover [data-comment-close]").click();
+commentCell.blur();
+commentCell.dispatchEvent(new window.MouseEvent("pointerover", { bubbles: true }));
+await waitFor(320);
+assert($("#cell-comments-popover").classList.contains("is-open"));
+assert.notEqual(window.document.activeElement, $("#cell-comment-input"));
+commentCell.dispatchEvent(new window.MouseEvent("pointerout", {
+  bubbles: true,
+  relatedTarget: window.document.body,
+}));
+await waitFor(220);
+assert.equal($("#cell-comments-popover").classList.contains("is-open"), false);
+commentCell.click();
+const respuestaEliminar = $('[data-comment-delete="comment-2"]');
+assert(respuestaEliminar);
+confirmNextResult = false;
+respuestaEliminar.click();
+await wait();
+assert.equal(data.asistencia_comentarios.length, 3);
+assert.equal(calls.filter((call) => call.type === "delete" && call.table === "asistencia_comentarios").length, 0);
+respuestaEliminar.click();
+await wait();
+assert.match($("#cell-comment-thread").textContent, /Revisar <falta>/);
+assert.match($("#cell-comment-thread").textContent, /Segundo seguimiento/);
+assert.doesNotMatch($("#cell-comment-thread").textContent, /Ya quedó revisado/);
+assert.equal(data.asistencia_comentarios.length, 2);
+assert.equal(confirmedMessages.length, 2);
+assert.match(confirmedMessages[1], /¿Eliminar este comentario\?/);
+const raizEliminar = $('[data-comment-delete="comment-1"]');
+assert(raizEliminar);
+raizEliminar.click();
+await wait();
+assert.match(confirmedMessages[2], /todas las respuestas del hilo/);
+assert.equal(data.asistencia_comentarios.length, 0);
+assert.equal(commentCell.classList.contains("has-comments"), false);
+assert.doesNotMatch(commentCell.querySelector("input").getAttribute("aria-label"), /Tiene comentarios/);
+assert.match($("#cell-comment-thread").textContent, /Todavía no hay comentarios/);
+assert.equal(calls.filter((call) => call.type === "delete" && call.table === "asistencia_comentarios").length, 2);
+const headerCell = $('[data-comment-row="encabezado"][data-comment-column="nombre"]');
+assert.equal(headerCell.tabIndex, 0);
+headerCell.dispatchEvent(new window.MouseEvent("pointerdown", { bubbles: true }));
+headerCell.click();
+assert.equal($("#cell-comments-popover").classList.contains("is-open"), false);
+headerCell.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+await wait();
+assert($("#cell-comments-popover").classList.contains("is-open"));
+assert.match($("#cell-comments-title").textContent, /Encabezado nombre/);
+$("#cell-comment-input").value = "Aclaración del encabezado";
+$("#cell-comment-form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+await wait();
+assert.equal(commentInserts().length, 4);
+assert.equal(commentInserts()[3].rows.fila_id, "encabezado");
+assert.equal(commentInserts()[3].rows.columna_id, "nombre");
+assert.equal(headerCell.classList.contains("has-comments"), true);
+$("#cell-comments-popover [data-comment-close]").click();
+
 assert($(".attendance-mobile-summary-total--attendance"));
 assert($(".attendance-mobile-summary-total--successes"));
 assert($(".attendance-mobile-summary-total--preassigned"));
@@ -281,8 +435,8 @@ assert.equal(betoAttendanceWrite.dias[0].motivo_justificacion, "Consulta médica
 assert.equal(betoAttendanceWrite.dias[0].r, 2);
 const bonusWrite = calls.find((call) => call.type === "upsert" && call.table === "mov_ejecutivos");
 assert.equal(bonusWrite.rows.find((row) => row.ejecutivo_id === "e2").bonos, 125.5);
-assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar asistencia");
-assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar ventas");
+assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar Semana");
+assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar Semana");
 assert.match($("#est").textContent, /Asistencia, incidencias, retardos y bonos guardados/);
 assert($("#est").classList.contains("saved"));
 assert.equal($("#est").classList.contains("status-expired"), false);
@@ -310,7 +464,7 @@ $("#seguimiento [data-act='nomina']").click();
 await wait();
 assert.match($("#est").textContent, /No se pudieron registrar las ventas en nómina: Fallo de prueba/);
 assert($("#est").classList.contains("error"));
-assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar ventas");
+assert.equal($("#seguimiento [data-act='nomina']").textContent, "Registrar Semana");
 assert.equal($("#seguimiento [data-act='nomina']").getAttribute("aria-busy"), null);
 
 const attendanceWritesBeforeRace = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
@@ -328,7 +482,7 @@ $("#sem").dispatchEvent(new window.Event("change", { bubbles: true }));
 assert.equal($("#sem").value, previousWeek);
 releaseDelayedPeriod();
 for (let i = 0; i < 5; i++) await wait();
-assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar asistencia");
+assert.equal($("#seguimiento [data-act='guardar']").textContent, "Guardar Semana");
 assert.equal($("#seguimiento [data-act='guardar']").getAttribute("aria-busy"), null);
 const raceWrite = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros")[attendanceWritesBeforeRace];
 assert(raceWrite.rows.length > 0);
@@ -343,9 +497,14 @@ assert.match($("#est").textContent, /Semana .* creada con el personal vigente/);
 
 $("#seguimiento").innerHTML = "";
 window.innerWidth = 390;
+failCommentLoad = true;
 await window.testViews.asistencia();
 await wait();
 assert.equal($(".incidence-editor").open, false);
 assert.equal($(".attendance-actions").previousElementSibling.classList.contains("top"), true);
 assert.equal(window.document.querySelectorAll(".attendance-table thead th[scope='colgroup']").length, 6);
+assert.match($("#comment-target-label").textContent, /migration_comentarios_celda\.sql/);
+const unavailableCommentCell = $('tr[data-e="0"][data-a="0"] [data-comment-column="dia:0:au"]');
+unavailableCommentCell.click();
+assert.equal($("#comment-cell-action").disabled, true);
 console.log("Incidencias OK");
