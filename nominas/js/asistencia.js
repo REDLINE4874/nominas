@@ -684,11 +684,11 @@ function render() {
   </div>
   <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
     <span id="est" class="status-expired" role="status"></span>
-    <button type="button" class="comment-cell-action" id="comment-cell-action" data-comment-action disabled><span class="material-symbols-rounded" aria-hidden="true">add_comment</span><span>Comentar celda</span></button>
-    <span id="comment-target-label" class="comment-target-label${errorComentarios ? " comment-target-error" : ""}" role="status">${esc(errorComentarios || "Selecciona cualquier celda para comentar.")}</span>
+    <button type="button" class="comment-cell-action" id="comment-cell-action" data-comment-action aria-describedby="comment-target-label" disabled><span class="material-symbols-rounded" aria-hidden="true">add_comment</span><span>Comentar celda</span></button>
     <button type="button" data-act="nuevaSem">Crear Nueva Semana</button>
     <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
     <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
+    <span id="comment-target-label" class="comment-target-label${errorComentarios ? " comment-target-error" : ""}" role="status">${esc(errorComentarios || "Selecciona cualquier celda para comentar.")}</span>
   </div>
   <div class="card kp">
     <div class="week-summary"><span>Semana seleccionada</span><div class="week-navigation" role="group" aria-label="Cambiar semana">
