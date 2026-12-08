@@ -140,6 +140,7 @@ assert.equal($("#van").classList.contains("ok"), true);
 assert.equal($("#falt").classList.contains("wn"), true);
 assert.equal($("#est").parentElement.classList.contains("attendance-actions"), true);
 assert.equal($(".top").nextElementSibling.classList.contains("attendance-actions"), true);
+assert.equal($("#seguimiento [data-act='nuevaSem']").parentElement.classList.contains("attendance-actions"), true);
 assert.equal($("#seguimiento [data-act='guardar']").classList.contains("pri"), true);
 assert.equal($("#seguimiento [data-act='nomina']").classList.contains("pri"), false);
 assert($("#est").classList.contains("unsaved"));

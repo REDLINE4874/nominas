@@ -363,11 +363,11 @@ function render() {
       <div class="period-select year-select"><span>Año</span>${dropdownMarkup("filtro-anio", [["", "Todos los años"], ...[...new Set(ALL.map(w => periodoSemana(w).anio))].sort((a, b) => b.localeCompare(a)).map(anio => [anio, anio])], filtroAnio)}</div>
       <div class="period-select month-select"><span>Mes</span>${dropdownMarkup("filtro-mes", [["", "Todos los meses"], ...mesesAsistencia.filter(([mes]) => !filtroAnio || ALL.some(w => { const p = periodoSemana(w); return p.anio === filtroAnio && p.mes === mes; }))], filtroMes)}</div>
       <div class="week-select"><span>Semana</span>${dropdownMarkup("sem", semanasFiltradas().map(w => [w.id, rango(w.inicio)]), W.id)}</div>
-      <button data-act="nuevaSem">Crear siguiente semana</button>
     </div>
   </div>
   <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
     <span id="est" class="status-expired" role="status"></span>
+    <button type="button" data-act="nuevaSem">Crear Nueva Semana</button>
     <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
     <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
   </div>

@@ -854,6 +854,7 @@
     padding:8px
   }
   #seguimiento .attendance-actions #est {grid-column:1/-1}
+  #seguimiento .attendance-actions button[data-act="nuevaSem"] {grid-column:1/-1}
   #seguimiento .attendance-actions button {min-block-size:44px;padding:6px;font-size:.78rem}
   #seguimiento .incidence-card {padding:14px}
   #seguimiento .incidence-title {margin-bottom:7px;font-size:.92rem}
