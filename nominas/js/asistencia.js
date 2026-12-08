@@ -1003,14 +1003,18 @@ function actualizarIncidencias() {
   });
   $("incidence-general-faltas").textContent = general.faltas;
   $("incidence-general-justificadas").textContent = general.justificadas;
-  $("incidence-general-retardos").textContent = general.retardos;
+  const retardosGenerales = $("incidence-general-retardos");
+  retardosGenerales.textContent = general.retardos;
+  retardosGenerales.classList.toggle("has-retards", general.retardos >= 1);
 
   document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
     const agente = W.equipos[Number(row.dataset.ie)].agentes[Number(row.dataset.ia)];
     const resumen = resumenIncidencias(agente.dias);
     row.querySelector('[data-incidence-total="faltas"] [data-incidence-value]').textContent = resumen.faltas;
     row.querySelector('[data-incidence-total="justificadas"] [data-incidence-value]').textContent = resumen.justificadas;
-    row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]').textContent = resumen.retardos;
+    const retardosTotal = row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]');
+    retardosTotal.textContent = resumen.retardos;
+    retardosTotal.classList.toggle("has-retards", resumen.retardos >= 1);
     const panel = document.querySelector(`#seguimiento [data-incidence-reasons][data-ie="${row.dataset.ie}"][data-ia="${row.dataset.ia}"]`);
     agente.dias.forEach((dia, index) => {
       const justificadas = row.querySelector(`[data-incidence="justificada"][data-d="${index}"]`);
@@ -1035,6 +1039,7 @@ function actualizarIncidencias() {
       const estado = row.querySelector(`[data-incidence-state="${index}"]`);
       estado.textContent = dia.a === "F" ? dia.j === true ? "Falta justificada" : "Falta sin justificar" : dia.a === "A" ? "Asistió" : dia.a === "H" ? "Festivo" : "Sin captura";
       estado.dataset.state = dia.a === "F" ? dia.j === true ? "justified" : "unjustified" : dia.a === "A" ? "present" : dia.a === "H" ? "holiday" : "empty";
+      row.querySelector(`[data-incidence="retardos"][data-d="${index}"]`).classList.toggle("has-retards", Number(dia.r) >= 1);
     });
     if (panel) {
       panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
