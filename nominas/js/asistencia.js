@@ -30,10 +30,19 @@ let comentariosSemana = [], comentarioCeldaSeleccionada = null, errorComentarios
 let reposicionarComentario = null, temporizadorAperturaComentario = 0, temporizadorCierreComentario = 0, ignorarFocusComentario = null;
 let celdaBajoPunteroComentario = null, popoverBajoPunteroComentario = false;
 let estadoTimer = 0, estadoVersion = 0;
+let temporizadorGuardadoAutomatico = 0;
+let guardadoEnCurso = false;
+let revisionEdicion = 0;
 
 function marcar(v) {
   sucio = v;
   mostrarEstado(v ? "Cambios sin guardar" : "", v ? "unsaved" : "", v ? 4000 : 0);
+  if (v) {
+    revisionEdicion++;
+    programarGuardadoAutomatico();
+  } else {
+    window.clearTimeout(temporizadorGuardadoAutomatico);
+  }
 }
 
 function mostrarEstado(mensaje, tipo, duracion = 4000) {
@@ -675,20 +684,15 @@ function render() {
 
   seguimiento.innerHTML = `
   <div class="top">
-    <div><h1>Asistencia y productividad</h1><p>Lista semanal del personal</p></div>
+    <div class="title-actions">
+      <div><h1>Asistencia y productividad</h1><p>Lista semanal del personal</p></div>
+    </div>
     <div class="ctl">
       <div class="period-select year-select"><span>Año</span>${dropdownMarkup("filtro-anio", [["", "Todos los años"], ...[...new Set(ALL.map(w => periodoSemana(w).anio))].sort((a, b) => b.localeCompare(a)).map(anio => [anio, anio])], filtroAnio)}</div>
       <div class="period-select month-select"><span>Mes</span>${dropdownMarkup("filtro-mes", [["", "Todos los meses"], ...mesesAsistencia.filter(([mes]) => !filtroAnio || ALL.some(w => { const p = periodoSemana(w); return p.anio === filtroAnio && p.mes === mes; }))], filtroMes)}</div>
       <div class="week-select"><span>Semana</span>${dropdownMarkup("sem", semanasFiltradas().map(w => [w.id, rango(w.inicio)]), W.id)}</div>
+        <button type="button" class="pri" data-act="nuevaSem"><span>Crear Nueva Semana</span></button>
     </div>
-  </div>
-  <div class="attendance-actions" role="group" aria-label="Acciones de asistencia">
-    <span id="est" class="status-expired" role="status"></span>
-    <button type="button" class="comment-cell-action" id="comment-cell-action" data-comment-action aria-describedby="comment-target-label" disabled><span class="material-symbols-rounded" aria-hidden="true">add_comment</span><span>Comentar celda</span></button>
-    <button type="button" data-act="nuevaSem">Crear Nueva Semana</button>
-    <button type="button" class="pri" data-act="guardar" title="Guarda asistencia, incidencias y bonos"><span>Guardar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
-    <button type="button" data-act="nomina" title="Registra ventas e incidencias en nómina"><span>Registrar Semana</span><span class="action-spinner" aria-hidden="true"></span></button>
-    <span id="comment-target-label" class="comment-target-label${errorComentarios ? " comment-target-error" : ""}" role="status">${esc(errorComentarios || "Selecciona cualquier celda para comentar.")}</span>
   </div>
   <div class="card kp">
     <div class="week-summary"><span>Semana seleccionada</span><div class="week-navigation" role="group" aria-label="Cambiar semana">
@@ -697,10 +701,17 @@ function render() {
       <button type="button" class="week-nav-button" data-week-step="1" aria-label="Semana siguiente" ${indiceSemanaActual < 0 || indiceSemanaActual >= semanasOrdenadas.length - 1 ? "disabled" : ""}><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
     </div></div>
     <label>Meta<input type="number" min="0" data-w="meta" value="${W.meta}"></label>
-    <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress">Avance de la meta<span class="bar"><i id="bar"></i></span></div>
+    <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress"><span>Avance de la meta</span><span class="bar"><i id="bar"></i></span><span id="est" class="status-expired" role="status"></span></div>
   </div>
-  <div class="card attendance-table-card"><div class="wrap" tabindex="0" role="region" aria-label="Tabla desplazable de asistencia"><table class="attendance-table">
-    <caption class="attendance-caption">Asistencia y actividad semanal por empleado · ${esc(rango(W.inicio))}</caption>
+  <div class="card attendance-table-card">
+    <div class="attendance-table-toolbar">
+      <span class="attendance-table-title">Asistencia y actividad semanal por empleado · ${esc(rango(W.inicio))}</span>
+      <div class="attendance-table-actions">
+        <button type="button" class="comment-cell-action" id="comment-cell-action" data-comment-action aria-describedby="comment-target-label" disabled><span class="material-symbols-rounded" aria-hidden="true">add_comment</span><span>Comentar celda</span></button>
+        <span id="comment-target-label" class="comment-target-label${errorComentarios ? " comment-target-error" : ""}" role="status">${esc(errorComentarios || "Selecciona cualquier celda para comentar.")}</span>
+      </div>
+    </div>
+    <div class="wrap" tabindex="0" role="region" aria-label="Tabla desplazable de asistencia"><table class="attendance-table" aria-label="Asistencia y actividad semanal por empleado">
     <colgroup span="4"></colgroup>${DIAS.map(() => '<colgroup span="3"></colgroup>').join("")}<colgroup span="4"></colgroup>
     <thead>
       <tr><th ${atributosCeldaComentario("encabezado", "numero", "Encabezado número", "s1")} rowspan="2" scope="col">N&ordm;</th><th ${atributosCeldaComentario("encabezado", "usuario", "Encabezado usuario", "s2")} rowspan="2" scope="col">Usuario</th><th ${atributosCeldaComentario("encabezado", "nombre", "Encabezado nombre", "s3")} rowspan="2" scope="col">Nombre</th><th ${atributosCeldaComentario("encabezado", "rfc", "Encabezado RFC", "s4")} rowspan="2" scope="col">RFC</th>
@@ -1071,18 +1082,21 @@ function actualizarDescuentoIncidencia() {
   $("incidence-selected-discount").textContent = descuento ? `-$${descuento.toLocaleString("es-MX")}` : "$0";
 }
 
-function validarIncidencias() {
+function validarIncidencias(automatico = false) {
   const input = $("seguimiento").querySelector('[data-incidence="retardos"]:invalid, [data-incidence="bonos"]:invalid');
   if (input) {
-    marcar(true);
+    if (!automatico) marcar(true);
+    if (!automatico) window.clearTimeout(temporizadorGuardadoAutomatico);
     mostrarEstado(input.dataset.incidence === "bonos"
       ? `${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`
       : `${input.getAttribute("aria-label")} debe ser un entero no negativo.`, "error");
-    input.closest("details")?.setAttribute("open", "");
-    input.setAttribute("aria-invalid", "true");
-    input.setAttribute("aria-describedby", "est");
-    input.focus();
-    input.reportValidity();
+    if (!automatico) {
+      input.closest("details")?.setAttribute("open", "");
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "est");
+      input.focus();
+      input.reportValidity();
+    }
     return false;
   }
   const causaFaltante = W.equipos.flatMap((equipo, ei) => equipo.agentes.flatMap((agente, ai) => (
@@ -1103,11 +1117,82 @@ function validarIncidencias() {
   error.hidden = false;
   motivo.setAttribute("aria-invalid", "true");
   motivo.setAttribute("aria-describedby", error.id);
-  marcar(true);
+  if (!automatico) {
+    marcar(true);
+    window.clearTimeout(temporizadorGuardadoAutomatico);
+  }
   mostrarEstado(`Escribe el motivo de ${DIAS[causaFaltante.index]} para guardar la falta justificada.`, "error");
-  $("seguimiento").querySelector(".incidence-card details")?.setAttribute("open", "");
-  motivo.focus();
+  if (!automatico) {
+    $("seguimiento").querySelector(".incidence-card details")?.setAttribute("open", "");
+    motivo.focus();
+  }
   return false;
+}
+
+async function guardarSemanaActual({ automatico = false, registrar = false, boton = null } = {}) {
+  if (!W) return false;
+  if (guardadoEnCurso) {
+    if (automatico) programarGuardadoAutomatico(1200);
+    return false;
+  }
+  if (!validarIncidencias(automatico)) return false;
+  const semana = {
+    ...W,
+    equipos: W.equipos.map(e => ({
+      ...e,
+      agentes: e.agentes.map(a => ({ ...a, dias: a.dias.map(d => ({ ...d })) })),
+    })),
+  };
+  const semanas = ALL.map(item => item.id === semana.id ? semana : item);
+  const revision = revisionEdicion;
+  const finalizarAccion = boton ? iniciarAccion(boton, "Guardando...") : null;
+  guardadoEnCurso = true;
+  mostrarEstado("Guardando asistencia, incidencias y bonos...", "pending");
+  try {
+    const ok = await API.guardar(semanas);
+    if (!ok) {
+      marcar(true);
+      mostrarEstado("No se pudo guardar la asistencia.", "error");
+      return false;
+    }
+    const guardados = await guardarAsistenciaEnBase(semana);
+    if (W.id === semana.id && revisionEdicion === revision) {
+      asistenciaBajaPendiente = false;
+      marcar(false);
+      if (registrar) {
+        try {
+          const resultado = await registrarVentasEnNomina();
+          if (W.id === semana.id && revisionEdicion === revision) {
+            mostrarEstado(`Asistencia registrada y cambios subidos a nómina para ${resultado.actualizados} empleado(s)${resultado.omitidos ? `; ${resultado.omitidos} sin captura` : ""}.`, "saved");
+          }
+        } catch (error) {
+          if (W.id === semana.id && revisionEdicion === revision) {
+            mostrarEstado(`Asistencia guardada, pero no se pudieron subir los cambios a nómina: ${error.message || "error de conexión"}`, "error");
+          }
+          return false;
+        }
+      } else {
+        mostrarEstado(`Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`, "saved");
+      }
+    }
+    return true;
+  } catch (error) {
+    marcar(true);
+    mostrarEstado(`No se pudo guardar la asistencia: ${error.message || "error de conexión"}`, "error");
+    return false;
+  } finally {
+    guardadoEnCurso = false;
+    finalizarAccion?.();
+  }
+}
+
+function programarGuardadoAutomatico(retraso = 900) {
+  if (!W || !sucio) return;
+  window.clearTimeout(temporizadorGuardadoAutomatico);
+  temporizadorGuardadoAutomatico = window.setTimeout(() => {
+    temporizadorGuardadoAutomatico = 0;
+    guardarSemanaActual({ automatico: true, registrar: true });
+  }, retraso);
 }
 
 if (window._attendanceCommentClick) document.removeEventListener("click", window._attendanceCommentClick);
@@ -1370,57 +1455,17 @@ document.addEventListener("change", e => {
   marcar(true); calc();
 });
 
+document.addEventListener("focusout", e => {
+  if (!e.target.closest("#seguimiento") || !W || !sucio) return;
+  if (e.target.matches("input, textarea, select, [data-f='a']")) {
+    programarGuardadoAutomatico(300);
+  }
+});
+
 document.addEventListener("click", async e => {
   if (!e.target.closest("#seguimiento")) return;
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const act = b.dataset.act;
-  if (act === "guardar") {
-    if (!validarIncidencias()) return;
-    const semana = {
-      ...W,
-      equipos: W.equipos.map(e => ({
-        ...e,
-        agentes: e.agentes.map(a => ({ ...a, dias: a.dias.map(d => ({ ...d })) })),
-      })),
-    };
-    const semanas = ALL.map(item => item.id === semana.id ? semana : item);
-    const finalizarAccion = iniciarAccion(b, "Guardando...");
-    mostrarEstado("Guardando asistencia, incidencias y bonos...", "pending");
-    try {
-      const ok = await API.guardar(semanas);
-      if (!ok) {
-        marcar(true);
-        mostrarEstado("No se pudo guardar la asistencia.", "error");
-        return;
-      }
-      const guardados = await guardarAsistenciaEnBase(semana);
-      if (W.id === semana.id) {
-        asistenciaBajaPendiente = false;
-        marcar(false);
-        mostrarEstado(`Asistencia, incidencias, retardos y bonos guardados: ${guardados} registro(s) de personal.`, "saved");
-      }
-    } catch (error) {
-      marcar(true);
-      mostrarEstado(`No se pudo guardar la asistencia: ${error.message || "error de conexión"}`, "error");
-    } finally { finalizarAccion(); }
-    return;
-  }
-  if (act === "nomina") {
-    if (!validarIncidencias()) return;
-    if (sucio) {
-      mostrarEstado("Guarda primero la asistencia antes de registrar ventas e incidencias en nómina.", "unsaved");
-      return;
-    }
-    const finalizarAccion = iniciarAccion(b, "Registrando...");
-    mostrarEstado("Registrando ventas e incidencias en nómina...", "pending");
-    try {
-      const r = await registrarVentasEnNomina();
-      mostrarEstado(`Ventas e incidencias registradas en nómina para ${r.actualizados} empleado(s)${r.omitidos ? `; ${r.omitidos} sin captura` : ""}.`, "saved");
-    } catch (error) {
-      mostrarEstado(`No se pudieron registrar las ventas en nómina: ${error.message || "error de conexión"}`, "error");
-    } finally { finalizarAccion(); }
-    return;
-  }
   if (act === "nuevaSem") {
     if (sucio) {
       mostrarEstado("Guarda los cambios de esta semana antes de crear otra.", "unsaved");

@@ -62,7 +62,6 @@
 #seguimiento .bd {color:var(--text-danger);font-weight:700}
 #seguimiento .na {color:var(--t2)}
 #seguimiento .hint {color:var(--t2);font-size:.84rem;line-height:1.5;margin:10px 0 0}
-#seguimiento .attendance-caption {padding:10px 12px;color:var(--t2);font-size:.82rem;font-weight:650;text-align:left}
 #seguimiento tbody th.s3 {font-weight:600}
 #seguimiento .attendance-mobile-summary {display:none}
 
@@ -158,6 +157,68 @@
 
 #seguimiento .top {align-items:center;gap:18px 28px;margin-bottom:16px}
 #seguimiento .top > div:first-child {flex:1 1 320px}
+#seguimiento .top .title-actions {
+  display:flex;
+  flex:1 1 420px;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+#seguimiento .attendance-table-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:44px;
+  margin:0 0 8px;
+}
+#seguimiento .attendance-table-title {
+  color:var(--tx);
+  font-size:.95rem;
+  font-weight:700;
+  line-height:1.35;
+}
+#seguimiento .attendance-table-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  min-width:0;
+}
+#seguimiento .attendance-table-actions .comment-cell-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-block-size:44px;
+  margin:0;
+  padding:8px 14px;
+  border:1px solid var(--border-accent);
+  background:var(--field);
+  color:var(--text-accent);
+  white-space:nowrap;
+  box-sizing:border-box;
+}
+#seguimiento .attendance-table-actions .comment-cell-action:disabled {
+  background:var(--surface-muted);
+  color:var(--t2);
+  border-color:var(--border-color);
+  opacity:.68;
+  cursor:not-allowed;
+}
+#seguimiento .attendance-table-actions .comment-cell-action .material-symbols-rounded {
+  font-size:18px;
+}
+#seguimiento .attendance-table-actions .comment-target-label {
+  max-width:220px;
+  color:var(--t2);
+  font-size:.75rem;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#seguimiento .attendance-table-actions .comment-target-label.comment-target-error {
+  color:var(--text-danger);
+}
 #seguimiento .ctl {align-items:end;gap:10px}
 #seguimiento .ctl label {display:flex;flex-direction:column;gap:6px;min-width:185px;margin:0}
 #seguimiento .ctl label select {width:100%;min-height:44px;margin:0}
@@ -172,6 +233,18 @@
 #seguimiento #est.unsaved {color:var(--text-danger);background:var(--surface-danger)}
 #seguimiento #est.pending {color:var(--text-accent);background:var(--surface-info)}
 #seguimiento #est.error {color:var(--text-danger);background:var(--surface-danger)}
+#seguimiento #est.status-expired {
+  width:1px;
+  min-width:1px;
+  height:1px;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}
 #seguimiento .kp {display:grid;grid-template-columns:minmax(150px,1.35fr) minmax(105px,.8fr) repeat(3,minmax(90px,.7fr)) minmax(200px,2fr);align-items:center;gap:18px;padding:22px}
 #seguimiento .kp > * {min-width:0;margin:0}
 #seguimiento .kp label,
@@ -184,6 +257,13 @@
 #seguimiento .kp .big b.bd {color:var(--text-danger)}
 #seguimiento .week-summary {gap:6px}
 #seguimiento .goal-progress {display:flex;flex-direction:column;gap:9px;min-width:0;color:var(--t2);font-size:.82rem}
+#seguimiento .goal-progress #est:not(.status-expired) {
+  align-self:stretch;
+  min-width:0;
+  margin-top:2px;
+  padding:7px 10px;
+  text-align:center;
+}
 #seguimiento .goal-progress .bar {margin:0}
 @media (min-width:641px) and (max-width:899px) {
   #seguimiento .kp {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -634,130 +714,15 @@
   #seguimiento .incidence-bonus input {min-height:44px;font-size:.9rem}
 }
 
-#seguimiento {padding-block-end:24px}
-#seguimiento .attendance-actions {
-  position:sticky;
-  top:calc(68px + env(safe-area-inset-top,0px));
-  z-index:80;
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:10px;
-  inline-size:100%;
-  margin:0 0 12px;
-  box-sizing:border-box;
-  padding:8px 12px;
-  border-radius:9999px;
-  background:var(--pn);
-  box-shadow:var(--shadow-panel);
-  -webkit-backdrop-filter:blur(12px);
-  backdrop-filter:blur(12px);
-}
-#seguimiento .attendance-actions #est {
-  margin-inline-end:auto;
-  width:auto;
-  max-width:none;
-  order:0;
-}
-#seguimiento .attendance-actions .comment-cell-action {order:1}
-#seguimiento .attendance-actions .comment-target-label {order:2}
-#seguimiento .attendance-actions button[data-act="nuevaSem"] {order:3}
-#seguimiento .attendance-actions button[data-act="guardar"] {order:4}
-#seguimiento .attendance-actions button[data-act="nomina"] {order:5}
-#seguimiento .attendance-actions #est.status-expired {
-  inset:auto;
-  inline-size:1px;
-  block-size:1px;
-  margin:-1px;
-  padding:0;
-  overflow:hidden;
-  clip:rect(0,0,0,0);
-  clip-path:inset(50%);
-  border:0;
-  white-space:nowrap;
-}
-#seguimiento .attendance-actions button {
-  min-inline-size:0;
-  min-block-size:44px;
-  margin:0;
-  padding:8px 20px;
-  border-radius:9999px;
-  border:1px solid var(--border-color);
-  background:var(--field);
-  color:var(--tx);
-  font-size:clamp(.76rem,3.2vw,.94rem);
-  font-weight:700;
-  text-align:center;
-  white-space:normal;
-  line-height:1.2;
-}
-#seguimiento .attendance-actions button[data-act="guardar"] {
-  border-color:transparent;
-  background:var(--ac);
-  color:var(--on);
-  box-shadow:0 2px 8px var(--shadow-color);
-  font-weight:800;
-}
-#seguimiento .attendance-actions button[data-act="nomina"] {
-  background:var(--surface-info);
-  color:var(--text-accent);
-  border-color:var(--border-accent);
-}
-#seguimiento .attendance-actions button:focus-visible {
-  outline:3px solid var(--ac);
-  outline-offset:3px;
-}
-#seguimiento .attendance-actions button.is-busy {display:inline-flex;align-items:center;justify-content:center;gap:8px}
-#seguimiento .attendance-actions button:disabled {cursor:wait;opacity:.82}
-#seguimiento .action-spinner {
-  display:none;
-  inline-size:14px;
-  block-size:14px;
-  flex:none;
-  box-sizing:border-box;
-  border:2px solid currentColor;
-  border-inline-end-color:transparent;
-  border-radius:50%;
-}
-#seguimiento .attendance-actions button.is-busy .action-spinner {display:inline-block;animation:attendance-action-spin .9s linear infinite}
-@keyframes attendance-action-spin {to {transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce) {
-  #seguimiento .attendance-actions button.is-busy .action-spinner {animation-duration:6s}
-}
-
-@media (max-width:899px) {
-  #seguimiento {padding-block-end:24px}
-  #seguimiento .attendance-actions {top:calc(58px + env(safe-area-inset-top,0px));border-radius:24px}
-}
-
-@media (max-width:380px) {
-  #seguimiento .attendance-actions {gap:6px;padding:6px}
-  #seguimiento .attendance-actions button {padding:8px 10px;font-size:.78rem}
-}
-
 @media (hover:hover) {
-  #seguimiento .attendance-actions button:not(:disabled):hover {background:var(--surface-muted-strong)}
-  #seguimiento .attendance-actions button[data-act="guardar"]:not(:disabled):hover {
+  #seguimiento .attendance-table-actions .comment-cell-action:not(:disabled):hover {
+    background:var(--surface-info);
+    color:var(--text-accent);
+  }
+  #seguimiento .ctl button.pri[data-act="nuevaSem"]:not(:disabled):hover {
     background:var(--ac-hover);
     color:var(--on);
   }
-  #seguimiento .attendance-actions button[data-act="nomina"]:not(:disabled):hover {background:var(--surface-info-strong)}
-}
-
-#seguimiento .attendance-actions button:not(:disabled):active {
-  transform:scale(0.98);
-}
-
-@media (prefers-reduced-motion:no-preference) {
-  #seguimiento .attendance-actions button {transition:background-color .15s ease,transform .15s ease}
-}
-
-@media (forced-colors:active) {
-  #seguimiento .attendance-actions button {
-    background:Highlight;
-    color:HighlightText;
-  }
-  #seguimiento .attendance-actions button:focus-visible {outline-color:ButtonText}
 }
 
 @media (hover:hover) {
@@ -876,38 +841,27 @@
 @media (max-width:600px) {
   #seguimiento {padding:8px 6px 24px}
   #seguimiento .top {gap:8px;margin-bottom:10px}
+  #seguimiento .attendance-table-toolbar {
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  #seguimiento .attendance-table-actions {
+    width:100%;
+  }
+  #seguimiento .attendance-table-actions .comment-cell-action {
+    min-block-size:40px;
+    padding:7px 12px;
+    font-size:.78rem;
+  }
   #seguimiento h1 {font-size:1.15rem}
   #seguimiento .ctl {gap:8px}
   #seguimiento .ctl .dropdown-trigger,
-  #seguimiento .ctl > button[data-act] {padding:8px 10px;font-size:.78rem}
+  #seguimiento .ctl > button[data-act] {width:100%;padding:8px 10px;font-size:.78rem}
   #seguimiento .ctl > button[data-act="nuevaSem"] {min-height:44px;padding:8px 14px}
   #seguimiento .period-select .dropdown-trigger,
   #seguimiento .week-select .dropdown-trigger {padding:5px 7px;font-size:.74rem}
   #seguimiento .kp {gap:8px;padding:14px}
   #seguimiento .kp .big b {font-size:1.35rem}
-  #seguimiento .attendance-actions {
-    top:calc(56px + env(safe-area-inset-top,0px));
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:6px;
-    padding:8px
-  }
-  #seguimiento .attendance-actions .comment-cell-action {grid-column:1;grid-row:1}
-  #seguimiento .attendance-actions button[data-act="nuevaSem"] {grid-column:2;grid-row:1}
-  #seguimiento .attendance-actions button[data-act="guardar"] {grid-column:1;grid-row:2}
-  #seguimiento .attendance-actions button[data-act="nomina"] {grid-column:2;grid-row:2}
-  #seguimiento .attendance-actions #est {grid-column:1/-1;grid-row:3}
-  #seguimiento .attendance-actions #est.status-expired {position:absolute}
-  #seguimiento .attendance-actions .comment-target-label {
-    position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;
-    clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0
-  }
-  #seguimiento .attendance-actions .comment-target-label.comment-target-error {
-    position:static;grid-column:1/-1;grid-row:4;inline-size:auto;block-size:auto;margin:0;
-    max-width:none;overflow:visible;clip:auto;clip-path:none;white-space:normal
-  }
-  #seguimiento .attendance-actions {gap:4px;margin-block-end:0;padding:4px}
-  #seguimiento .attendance-actions button {min-block-size:44px;padding:6px;font-size:.78rem}
   #seguimiento .incidence-card {padding:14px}
   #seguimiento .incidence-title {margin-bottom:7px;font-size:.92rem}
   #seguimiento .incidence-overview {gap:6px 10px;margin-bottom:6px}
@@ -1165,9 +1119,6 @@
 #seguimiento .comment-anchor {anchor-name:--comment-cell}
 #seguimiento .comment-target-label {max-width:260px;color:var(--t2);font-size:.75rem;line-height:1.35;overflow-wrap:anywhere}
 #seguimiento .comment-target-label.comment-target-error {color:var(--text-danger)}
-#seguimiento .attendance-actions .comment-cell-action {display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#seguimiento .attendance-actions .comment-cell-action .material-symbols-rounded {font-size:18px}
-#seguimiento .attendance-actions .comment-cell-action:disabled {cursor:not-allowed;opacity:.65}
 #seguimiento .cell-comments-popover {
   position:fixed;
   inset:auto;
@@ -1296,6 +1247,5 @@
 }
 
 @media (max-width:600px) {
-  #seguimiento .attendance-actions .comment-target-label {grid-column:1/-1;max-width:none}
   #seguimiento .cell-comments-popover {padding:14px}
 }
