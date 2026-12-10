@@ -196,7 +196,8 @@ assert.match(attendanceCss, /#seguimiento \.incidence-table td \.incidence-retar
 assert.match(attendanceCss, /#seguimiento \.incidence-table td \.incidence-retards input\.has-retards\s*\{color:var\(--text-danger\)\}/);
 assert.equal($("#van").classList.contains("ok"), true);
 assert.equal($("#falt").classList.contains("wn"), true);
-assert.equal($("#est").closest(".kp") !== null, true);
+assert.equal($("#est").closest(".kp"), null);
+assert.equal($("#est").getAttribute("aria-live"), "polite");
 assert.equal($("#seguimiento [data-act='nuevaSem']").closest(".ctl") !== null, true);
 assert($("#seguimiento [data-act='nuevaSem']").classList.contains("pri"));
 assert.equal($("#comment-cell-action").closest(".attendance-table-toolbar") !== null, true);
@@ -459,7 +460,7 @@ $("#seguimiento [data-act='nuevaSem']").click();
 for (let i = 0; i < 5; i++) await wait();
 assert.equal($('tr th.s3[title="Zzz Baja esta semana"]'), null);
 await new Promise((resolve) => setTimeout(resolve, 4100));
-assert($("#est").classList.contains("status-expired"));
+assert.equal($("#est").hidden, false);
 assert.match($("#est").textContent, /Semana .* creada con el personal vigente/);
 
 $("#seguimiento").innerHTML = "";

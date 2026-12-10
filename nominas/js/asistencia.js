@@ -29,14 +29,13 @@ let bonosEjecutivos = new Map();
 let comentariosSemana = [], comentarioCeldaSeleccionada = null, errorComentarios = "", comentariosCargando = false, usuarioActualComentarioId = "";
 let reposicionarComentario = null, temporizadorAperturaComentario = 0, temporizadorCierreComentario = 0, ignorarFocusComentario = null;
 let celdaBajoPunteroComentario = null, popoverBajoPunteroComentario = false;
-let estadoTimer = 0, estadoVersion = 0;
 let temporizadorGuardadoAutomatico = 0;
 let guardadoEnCurso = false;
 let revisionEdicion = 0;
 
 function marcar(v) {
   sucio = v;
-  mostrarEstado(v ? "Cambios sin guardar" : "", v ? "unsaved" : "", v ? 4000 : 0);
+  mostrarEstado(v ? "Cambios sin guardar" : "", v ? "unsaved" : "");
   if (v) {
     revisionEdicion++;
     programarGuardadoAutomatico();
@@ -45,18 +44,12 @@ function marcar(v) {
   }
 }
 
-function mostrarEstado(mensaje, tipo, duracion = 4000) {
+function mostrarEstado(mensaje, tipo) {
   const estado = $("est");
   if (!estado) return;
-  window.clearTimeout(estadoTimer);
-  const version = ++estadoVersion;
   estado.textContent = mensaje;
+  estado.hidden = !mensaje;
   ["saved", "unsaved", "pending", "error"].forEach(clase => estado.classList.toggle(clase, clase === tipo));
-  estado.classList.toggle("status-expired", !mensaje);
-  if (!mensaje || tipo === "pending" || duracion <= 0) return;
-  estadoTimer = window.setTimeout(() => {
-    if (version === estadoVersion) estado.classList.add("status-expired");
-  }, duracion);
 }
 
 function iniciarAccion(boton, mensaje) {
@@ -701,8 +694,9 @@ function render() {
       <button type="button" class="week-nav-button" data-week-step="1" aria-label="Semana siguiente" ${indiceSemanaActual < 0 || indiceSemanaActual >= semanasOrdenadas.length - 1 ? "disabled" : ""}><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
     </div></div>
     <label>Meta<input type="number" min="0" data-w="meta" value="${W.meta}"></label>
-    <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress"><span>Avance de la meta</span><span class="bar"><i id="bar"></i></span><span id="est" class="status-expired" role="status"></span></div>
+    <div class="big">Van<b id="van"></b></div><div class="big">Faltan<b id="falt"></b></div><div class="big">% de aprobaci&oacute;n<b id="pg"></b></div><div class="goal-progress"><span>Avance de la meta</span><span class="bar"><i id="bar"></i></span></div>
   </div>
+  <div id="est" class="attendance-status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <div class="card attendance-table-card">
     <div class="attendance-table-toolbar">
       <span class="attendance-table-title">Asistencia y actividad semanal por empleado · ${esc(rango(W.inicio))}</span>

@@ -165,9 +165,9 @@
   min-width:0;
 }
 #seguimiento .attendance-table-toolbar {
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  justify-content:space-between;
   gap:12px;
   min-height:44px;
   margin:0 0 8px;
@@ -179,9 +179,9 @@
   line-height:1.35;
 }
 #seguimiento .attendance-table-actions {
-  display:flex;
+  display:grid;
+  grid-template-columns:auto minmax(0,220px);
   align-items:center;
-  justify-content:flex-end;
   gap:8px;
   min-width:0;
 }
@@ -189,13 +189,15 @@
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:6px;
-  min-block-size:44px;
+  gap:4px;
+  min-block-size:38px;
   margin:0;
-  padding:8px 14px;
+  padding:6px 10px;
   border:1px solid var(--border-accent);
   background:var(--field);
   color:var(--text-accent);
+  font-size:.76rem;
+  line-height:1.2;
   white-space:nowrap;
   box-sizing:border-box;
 }
@@ -207,7 +209,7 @@
   cursor:not-allowed;
 }
 #seguimiento .attendance-table-actions .comment-cell-action .material-symbols-rounded {
-  font-size:18px;
+  font-size:16px;
 }
 #seguimiento .attendance-table-actions .comment-target-label {
   max-width:220px;
@@ -224,27 +226,33 @@
 #seguimiento .ctl label select {width:100%;min-height:44px;margin:0}
 #seguimiento .ctl button {min-height:44px;margin:0;padding:8px 18px;white-space:nowrap}
 #seguimiento #est {
-  box-sizing:border-box;padding:8px 16px;
-  border-radius:9999px;
-  font-size:.78rem;font-weight:700;line-height:1.35;text-align:left;
-  white-space:normal;overflow-wrap:anywhere;
+  position:fixed;
+  inset-inline-start:50%;
+  inset-block-end:16px;
+  z-index:90;
+  box-sizing:border-box;
+  width:min(900px,calc(100vw - 32px));
+  max-height:20dvh;
+  overflow:auto;
+  padding:12px 18px;
+  transform:translateX(-50%);
+  border:1px solid var(--border-color);
+  border-radius:16px;
+  background:var(--pn);
+  color:var(--tx);
+  box-shadow:0 8px 28px rgba(0,0,0,.16);
+  font-size:.82rem;
+  font-weight:700;
+  line-height:1.4;
+  text-align:start;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 #seguimiento #est.saved {color:var(--text-success);background:var(--surface-success)}
 #seguimiento #est.unsaved {color:var(--text-danger);background:var(--surface-danger)}
 #seguimiento #est.pending {color:var(--text-accent);background:var(--surface-info)}
 #seguimiento #est.error {color:var(--text-danger);background:var(--surface-danger)}
-#seguimiento #est.status-expired {
-  width:1px;
-  min-width:1px;
-  height:1px;
-  margin:0;
-  padding:0;
-  overflow:hidden;
-  clip:rect(0,0,0,0);
-  clip-path:inset(50%);
-  white-space:nowrap;
-  border:0;
-}
+#seguimiento #est[hidden] {display:none}
 #seguimiento .kp {display:grid;grid-template-columns:minmax(150px,1.35fr) minmax(105px,.8fr) repeat(3,minmax(90px,.7fr)) minmax(200px,2fr);align-items:center;gap:18px;padding:22px}
 #seguimiento .kp > * {min-width:0;margin:0}
 #seguimiento .kp label,
@@ -257,13 +265,6 @@
 #seguimiento .kp .big b.bd {color:var(--text-danger)}
 #seguimiento .week-summary {gap:6px}
 #seguimiento .goal-progress {display:flex;flex-direction:column;gap:9px;min-width:0;color:var(--t2);font-size:.82rem}
-#seguimiento .goal-progress #est:not(.status-expired) {
-  align-self:stretch;
-  min-width:0;
-  margin-top:2px;
-  padding:7px 10px;
-  text-align:center;
-}
 #seguimiento .goal-progress .bar {margin:0}
 @media (min-width:641px) and (max-width:899px) {
   #seguimiento .kp {grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -279,15 +280,18 @@
   #seguimiento .kp .goal-progress {grid-column:1/-1;min-width:0}
 }
 
-#seguimiento {position:relative;display:flex;flex:0 0 auto;flex-direction:column;width:100%;height:auto;min-width:0;min-height:0;max-width:none;margin:0;padding:16px 20px 20px}
+#seguimiento {position:relative;display:flex;flex:0 0 auto;flex-direction:column;width:100%;height:auto;min-width:0;min-height:0;max-width:none;margin:0;padding:16px 20px 90px}
 #seguimiento .top,#seguimiento .kp {flex:0 0 auto}
 #seguimiento .attendance-table-card {display:flex;flex:0 0 auto;flex-direction:column;min-width:0;min-height:0;margin:0}
 #seguimiento .attendance-table-card .wrap {flex:0 0 auto;width:100%;height:auto;min-height:0;max-height:none;max-block-size:none}
 #seguimiento .attendance-table-card .hint {flex:0 0 auto}
 @media (max-width:640px) {
-  #seguimiento {padding:10px 10px 14px}
+  #seguimiento {padding:10px 10px 140px}
   #seguimiento .attendance-table-card {padding:12px}
   #seguimiento .attendance-table-card .wrap {max-height:none;max-block-size:none}
+}
+@media (min-width:641px) and (max-width:899px) {
+  #seguimiento {padding-bottom:140px}
 }
 
 #seguimiento .attendance-table-card .wrap:focus-visible {outline:2px solid var(--ac);outline-offset:2px}
@@ -644,9 +648,17 @@
 @media (max-width:640px) {
   #seguimiento .top {align-items:stretch}
   #seguimiento .top > div:first-child {flex-basis:auto}
-  #seguimiento .ctl {width:100%;grid-template-columns:minmax(0,1fr)}
+  #seguimiento .ctl {width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:end}
   #seguimiento .year-select,#seguimiento .month-select {display:none}
-  #seguimiento .week-select {grid-column:1/-1}
+  #seguimiento .week-select {grid-column:auto}
+  #seguimiento .ctl > button[data-act="nuevaSem"] {
+    grid-column:auto;
+    justify-self:stretch;
+    width:auto;
+    min-width:0;
+    padding-inline:12px;
+    white-space:nowrap;
+  }
   #seguimiento .period-select {min-width:0}
   #seguimiento .period-select .dropdown-trigger {min-height:44px;padding:6px 10px;font-size:.78rem}
   #seguimiento .week-select .dropdown-trigger {min-height:44px}
@@ -743,6 +755,7 @@
 }
 
 @media (pointer:coarse) {
+  #seguimiento .attendance-table-actions .comment-cell-action {min-block-size:44px}
   #seguimiento .ctl button,
   #seguimiento .period-select .dropdown-trigger,
   #seguimiento .week-select .dropdown-trigger,
@@ -839,25 +852,25 @@
 }
 
 @media (max-width:600px) {
-  #seguimiento {padding:8px 6px 24px}
+  #seguimiento {padding:8px 6px 140px}
   #seguimiento .top {gap:8px;margin-bottom:10px}
   #seguimiento .attendance-table-toolbar {
-    align-items:flex-start;
-    flex-wrap:wrap;
+    grid-template-columns:minmax(0,1fr);
   }
   #seguimiento .attendance-table-actions {
     width:100%;
+    grid-template-columns:auto minmax(0,1fr);
   }
   #seguimiento .attendance-table-actions .comment-cell-action {
-    min-block-size:40px;
-    padding:7px 12px;
-    font-size:.78rem;
+    min-block-size:44px;
+    padding:6px 10px;
+    font-size:.75rem;
   }
   #seguimiento h1 {font-size:1.15rem}
   #seguimiento .ctl {gap:8px}
   #seguimiento .ctl .dropdown-trigger,
   #seguimiento .ctl > button[data-act] {width:100%;padding:8px 10px;font-size:.78rem}
-  #seguimiento .ctl > button[data-act="nuevaSem"] {min-height:44px;padding:8px 14px}
+  #seguimiento .ctl > button[data-act="nuevaSem"] {width:auto;min-height:44px;padding:8px 12px;white-space:nowrap}
   #seguimiento .period-select .dropdown-trigger,
   #seguimiento .week-select .dropdown-trigger {padding:5px 7px;font-size:.74rem}
   #seguimiento .kp {gap:8px;padding:14px}
@@ -881,6 +894,9 @@
   #seguimiento .incidence-table tbody tr[data-incidence-row] > td {gap:4px;padding:6px}
   #seguimiento .incidence-day {column-gap:4px;row-gap:3px}
   #seguimiento .incidence-controls {gap:2px}
+}
+@media (max-width:899px) {
+  #seguimiento #est {inset-block-end:calc(76px + env(safe-area-inset-bottom))}
 }
 
 @media (max-width:600px) and (pointer:coarse) {
@@ -933,8 +949,8 @@
 
   :root[data-theme="dark"] #seguimiento tr.grp td,
   :root[data-theme="dark"] #seguimiento tr.grp th {
-    background: var(--field);
-    color: var(--tx);
+    background: var(--surface-info);
+    color: var(--text-accent);
   }
 
   :root[data-theme="dark"] #seguimiento tr.grp .sg,
