@@ -192,8 +192,9 @@ const attendanceCss = fs.readFileSync(path.join(root, "css", "asistencia.css"), 
 assert.match(attendanceCss, /#seguimiento \.comment-cell\.has-comments::after\s*\{[^}]*position:absolute/s);
 assert.match(attendanceCss, /#seguimiento \.attendance-cell \.dropdown-caret\s*\{\s*display:none\s*\}/);
 assert.match(attendanceCss, /#seguimiento #incidence-general-retardos\.has-retards,\s*#seguimiento \.incidence-total\[data-incidence-total="retardos"\] \[data-incidence-value\]\.has-retards\s*\{color:var\(--text-danger\)\}/);
-assert.match(attendanceCss, /#seguimiento \.incidence-table td \.incidence-retards input\s*\{[^}]*color:var\(--tx\)/s);
-assert.match(attendanceCss, /#seguimiento \.incidence-table td \.incidence-retards input\.has-retards\s*\{color:var\(--text-danger\)\}/);
+assert.match(attendanceCss, /#seguimiento \.incidence-retards input\s*\{[^}]*accent-color:var\(--ac\)/s);
+assert.match(attendanceCss, /#seguimiento \.incidence-retards input:checked\s*\{accent-color:var\(--text-danger\)\}/);
+assert.match(attendanceCss, /#seguimiento \.incidence-table td \.incidence-retards input:disabled\s*\{[^}]*cursor:not-allowed/s);
 assert.equal($("#van").classList.contains("ok"), true);
 assert.equal($("#falt").classList.contains("wn"), true);
 assert.equal($("#est").closest(".kp"), null);
@@ -338,16 +339,21 @@ const anaRow = $('[data-incidence-row]');
 assert.equal(anaRow.hidden, false);
 assert.equal(anaRow.querySelector('[data-incidence="bonos"]').value, "100");
 assert.equal(anaRow.querySelector('[data-incidence="justificada"]').closest("label").querySelector("span").textContent, "Justificar");
-assert.equal(anaRow.querySelector('[data-incidence="retardos"]').closest("label").querySelector("span").textContent, "Retardos");
-assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="0"]').classList.contains("has-retards"), false);
-assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').classList.contains("has-retards"), true);
+assert.equal(anaRow.querySelector('[data-incidence="retardos"]').type, "checkbox");
+assert.equal(anaRow.querySelector('[data-incidence="retardos"]').closest("label").querySelector("span").textContent, "Retardo");
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="0"]').checked, false);
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').disabled, true);
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').checked, false);
+assert.equal(anaRow.querySelector(".incidence-sanction"), null);
+assert.equal($("#seguimiento .incidence-current-day"), null);
+assert($("#seguimiento .incidence-table thead th[data-incidence-day='0'] .incidence-column-date").textContent);
 const retardosCount = (row) => row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]');
-assert.equal(retardosCount(anaRow).classList.contains("has-retards"), true);
+assert.equal(retardosCount(anaRow).classList.contains("has-retards"), false);
 assert.equal(retardosCount($('[data-incidence-row][data-incidence-executive="e2"]')).classList.contains("has-retards"), false);
-assert.equal($("#incidence-general-retardos").classList.contains("has-retards"), true);
+assert.equal($("#incidence-general-retardos").classList.contains("has-retards"), false);
 assert.match($(".incidence-rules p").textContent, /asistencia del día se elige en la tabla superior/i);
 assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
-assert.equal($("#incidence-selected-discount").textContent, "-$250");
+assert.equal($("#incidence-selected-discount").textContent, "-$200");
 $(".incidence-step[data-incidence-step='1']").click();
 assert.equal(incidenceExecutive.value, "e2");
 assert.equal($('[data-incidence-row][data-incidence-executive="e2"]').hidden, false);
@@ -359,7 +365,7 @@ assert.deepEqual(
   ["Sin captura", "Asistió", "Falta", "Festivo"],
 );
 const totals = () => [...anaRow.querySelectorAll("[data-incidence-total] [data-incidence-value]")].map((cell) => Number(cell.textContent));
-assert.deepEqual(totals(), [1, 1, 1]);
+assert.deepEqual(totals(), [1, 1, 0]);
 const justifiedDay = anaRow.querySelector('[data-incidence="justificada"][data-d="1"]');
 assert.equal(justifiedDay.checked, true);
 const anaReason = $('[data-incidence="motivo"][data-ie="0"][data-ia="0"][data-d="1"]');
@@ -369,17 +375,20 @@ assert.equal(anaReason.closest("[data-incidence-reasons]").hidden, false);
 const attendanceDay = $('tr[data-e="0"][data-a="0"] [data-f="a"][data-d="1"]');
 attendanceDay.value = "A";
 attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').disabled, false);
 assert.equal(justifiedDay.disabled, true);
 assert.equal(anaReason.closest(".incidence-reason-item").hidden, true);
 attendanceDay.value = "F";
 attendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').disabled, true);
+assert.equal(anaRow.querySelector('[data-incidence="retardos"][data-d="1"]').checked, false);
 assert.equal(justifiedDay.checked, false);
 assert.equal(justifiedDay.disabled, false);
 justifiedDay.checked = true;
 justifiedDay.dispatchEvent(new window.Event("change", { bubbles: true }));
 anaReason.value = "Consulta médica";
 anaReason.dispatchEvent(new window.Event("input", { bubbles: true }));
-assert.deepEqual(totals(), [1, 1, 1]);
+assert.deepEqual(totals(), [1, 1, 0]);
 
 incidenceExecutive.value = "e2";
 incidenceExecutive.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -388,17 +397,26 @@ assert.equal(anaRow.hidden, true);
 assert.equal(betoRow.hidden, false);
 assert.equal([...window.document.querySelectorAll("[data-incidence-row]")].filter((row) => !row.hidden).length, 1);
 const betoRetardos = $('[data-incidence="retardos"][data-ie="0"][data-ia="1"][data-d="0"]');
-const attendanceWritesBeforeInvalid = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
-betoRetardos.value = "-1";
-betoRetardos.dispatchEvent(new window.Event("input", { bubbles: true }));
-assert.equal(retardosCount(betoRow).classList.contains("has-retards"), false);
-assert.equal(betoRetardos.classList.contains("has-retards"), false);
-await waitFor(1000);
-assert.equal(calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length, attendanceWritesBeforeInvalid);
-betoRetardos.value = "2";
-betoRetardos.dispatchEvent(new window.Event("input", { bubbles: true }));
+assert.equal(betoRetardos.type, "checkbox");
+assert.equal(betoRetardos.disabled, true);
+betoRetardos.checked = true;
+betoRetardos.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(betoRetardos.checked, false);
+const betoAttendanceDay = $('tr[data-e="0"][data-a="1"] [data-f="a"][data-d="0"]');
+betoAttendanceDay.value = "A";
+betoAttendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(betoRetardos.disabled, false);
+betoRetardos.checked = true;
+betoRetardos.dispatchEvent(new window.Event("change", { bubbles: true }));
 assert.equal(retardosCount(betoRow).classList.contains("has-retards"), true);
-assert.equal(betoRetardos.classList.contains("has-retards"), true);
+assert.equal(betoRetardos.checked, true);
+assert.equal(retardosCount(betoRow).textContent, "1");
+betoRetardos.checked = false;
+betoRetardos.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(retardosCount(betoRow).classList.contains("has-retards"), false);
+betoRetardos.checked = true;
+betoRetardos.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(retardosCount(betoRow).classList.contains("has-retards"), true);
 const betoBonus = $('[data-incidence="bonos"][data-ie="0"][data-ia="1"]');
 assert.equal(betoBonus.value, "50");
 const attendanceWritesBeforeInvalidBonus = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length;
@@ -408,9 +426,10 @@ await waitFor(1000);
 assert.equal(calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").length, attendanceWritesBeforeInvalidBonus);
 betoBonus.value = "125.5";
 betoBonus.dispatchEvent(new window.Event("input", { bubbles: true }));
-const betoAttendanceDay = $('tr[data-e="0"][data-a="1"] [data-f="a"][data-d="0"]');
 betoAttendanceDay.value = "F";
 betoAttendanceDay.dispatchEvent(new window.Event("change", { bubbles: true }));
+assert.equal(betoRetardos.disabled, true);
+assert.equal(betoRetardos.checked, false);
 const betoJustified = $('[data-incidence="justificada"][data-ie="0"][data-ia="1"][data-d="0"]');
 assert.equal(betoJustified.disabled, false);
 betoJustified.checked = true;
@@ -427,7 +446,7 @@ assert.equal(betoReason.closest(".incidence-reason-item").querySelector(".incide
 await waitFor(1200);
 const attendanceWrite = calls.filter((call) => call.type === "upsert" && call.table === "asistencia_registros").slice(-1)[0];
 assert.equal(attendanceWrite.rows[0].dias[1].j, true);
-assert.equal(attendanceWrite.rows[0].dias[1].r, 1);
+assert.equal(attendanceWrite.rows[0].dias[1].r, 0);
 assert.equal(attendanceWrite.rows.find((row) => row.empleado_id === "e1").dias[1].motivo_justificacion, "Consulta médica");
 assert.deepEqual(
   JSON.parse(JSON.stringify(attendanceWrite.rows.find((row) => row.empleado_id === "a-archived").dias.map((day) => day.a))),
@@ -436,7 +455,7 @@ assert.deepEqual(
 const betoAttendanceWrite = attendanceWrite.rows.find((row) => row.empleado_id === "e2");
 assert.equal(betoAttendanceWrite.dias[0].j, true);
 assert.equal(betoAttendanceWrite.dias[0].motivo_justificacion, "Consulta médica");
-assert.equal(betoAttendanceWrite.dias[0].r, 2);
+assert.equal(betoAttendanceWrite.dias[0].r, 0);
 const bonusWrite = calls.filter((call) => call.type === "upsert" && call.table === "mov_ejecutivos").slice(-1)[0];
 assert.equal(bonusWrite.rows.find((row) => row.ejecutivo_id === "e2").bonos, 125.5);
 assert.match($("#est").textContent, /Asistencia registrada y cambios subidos a nómina/);
@@ -446,8 +465,8 @@ const payrollRows = calls.filter((call) => call.type === "upsert" && call.table 
 const archivedAdminSales = calls.filter((call) => call.type === "upsert" && call.table === "mov_administrativos").slice(-1)[0].rows;
 assert.equal(archivedAdminSales.find((row) => row.admin_id === "a-archived").ventas, 5);
 assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, faltas, retardos }) => ({ ejecutivo_id, faltas, retardos })))), [
-  { ejecutivo_id: "e1", faltas: 1, retardos: 1 },
-  { ejecutivo_id: "e2", faltas: 0, retardos: 2 },
+  { ejecutivo_id: "e1", faltas: 1, retardos: 0 },
+  { ejecutivo_id: "e2", faltas: 0, retardos: 0 },
 ]);
 assert.deepEqual(JSON.parse(JSON.stringify(payrollRows.map(({ ejecutivo_id, bonos }) => ({ ejecutivo_id, bonos })))), [
   { ejecutivo_id: "e1", bonos: 100 },

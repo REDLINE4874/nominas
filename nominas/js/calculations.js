@@ -10,7 +10,7 @@ const resumenIncidencias = (dias = []) => dias.reduce((resumen, dia) => {
     if (dia.j === true) resumen.justificadas++;
     else resumen.faltas++;
   }
-  if (dia.a !== "B") resumen.retardos += Number(dia.r) || 0;
+  if (dia.a === "A" && Number(dia.r) > 0) resumen.retardos++;
   return resumen;
 }, { faltas: 0, justificadas: 0, retardos: 0 });
 const tarifaBase = (v) =>

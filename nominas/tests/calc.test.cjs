@@ -16,8 +16,9 @@ as.strictEqual(a({ventas:4,salario_base:1500,bonos:75,diasBaja:2}).pago,2675);
 as.deepStrictEqual(resumenIncidencias([
   {a:'F',j:true,r:1},
   {a:'F',j:false,r:2},
-  {a:'A',r:1},
-]),{faltas:1,justificadas:1,retardos:4});
+  {a:'A',r:3},
+]),{faltas:1,justificadas:1,retardos:1});
+as.deepStrictEqual(resumenIncidencias([{a:'A',r:4}]),{faltas:0,justificadas:0,retardos:1});
 as.deepStrictEqual(resumenIncidencias([{a:'F'},{a:'F',j:true},{a:'A'}]),{faltas:1,justificadas:1,retardos:0});
-as.deepStrictEqual(resumenIncidencias([{a:'B',r:8},{a:'F',r:1}]),{faltas:1,justificadas:0,retardos:1});
+as.deepStrictEqual(resumenIncidencias([{a:'B',r:8},{a:'F',r:1}]),{faltas:1,justificadas:0,retardos:0});
 console.log('calc OK');

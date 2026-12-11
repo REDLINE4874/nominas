@@ -22,6 +22,8 @@ const fmt = v => v === null ? "\u2014" : (v * 100).toFixed(1).replace(".0", "") 
 const tone = v => v === null ? "na" : v >= .5 ? "ok" : v >= .3 ? "wn" : "bd";
 const f2 = d => new Date(+d.slice(0,4), +d.slice(5,7) - 1, +d.slice(8,10));
 const fechaISO = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const fechaDiaSemana = (inicio, desplazamiento) => { const date = f2(inicio); date.setDate(date.getDate() + desplazamiento); return fechaISO(date); };
+const etiquetaFechaCorta = fecha => f2(fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
 const rango = ini => { if (!ini) return "Sin fecha"; const a = f2(ini), b = new Date(a); b.setDate(a.getDate() + 5); const o = { day: "numeric", month: "short" }; return a.toLocaleDateString("es-MX", o) + " \u2013 " + b.toLocaleDateString("es-MX", o); };
 
 let ALL = [], W = null, sucio = false, PERSONAL = [], filtroMes = "", filtroAnio = "", selectedIncidenceExecutiveId = "", inicioSemanaActual = "", asistenciaBajaPendiente = false;
@@ -615,16 +617,18 @@ function render() {
   selectedIncidenceExecutiveId = seleccionado ? String(seleccionado.agente.empleado_id) : "";
   const opcionesIncidencias = ejecutivos.map(({ agente }) => `
     <option value="${esc(agente.empleado_id)}" ${String(agente.empleado_id) === selectedIncidenceExecutiveId ? "selected" : ""}>${esc(nombreVisible(agente.nombre))}</option>`).join("");
+  const fechaActual = new Date();
+  const fechaActualISO = fechaISO(fechaActual);
   const filasIncidencias = ejecutivos.map(({ agente, ei, ai }) => `
     <tr data-incidence-row data-incidence-executive="${esc(agente.empleado_id)}" data-ie="${ei}" data-ia="${ai}" ${String(agente.empleado_id) === selectedIncidenceExecutiveId ? "" : "hidden"}>
       <th scope="row">${esc(nombreVisible(agente.nombre))}</th>
       ${agente.dias.map((d, i) => `
-        <td><div class="incidence-day">
+        <td data-incidence-day="${i}" class="${fechaDiaSemana(W.inicio, i) === fechaActualISO ? "incidence-today-column" : ""}"><div class="incidence-day">
           <span class="incidence-day-label" aria-hidden="true">${DIAS[i]}</span>
           <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : d.a === "B" ? "Baja" : "Sin captura"}</span>
           <div class="incidence-controls">
             <label class="incidence-justified" title="Marcar esta falta como justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span>Justificar</span></label>
-            <label class="incidence-retards"><span>Retardos</span><input type="number" min="0" step="1" inputmode="numeric" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardos de ${esc(agente.nombre)}, ${DIAS[i]}${d.a === "B" ? ": Baja, no editable" : ""}" value="${esc(d.r ?? 0)}" ${d.a === "B" ? "disabled" : ""}></label>
+            <label class="incidence-retards"><input type="checkbox" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardo de ${esc(agente.nombre)}, ${DIAS[i]}${d.a !== "A" ? ": requiere asistencia registrada" : ""}" ${d.a === "A" && Number(d.r) > 0 ? "checked" : ""} ${d.a === "A" ? "" : "disabled"}><span>Retardo</span></label>
           </div>
         </div></td>`).join("")}
       <td class="incidence-total" data-incidence-total="faltas"><span class="incidence-total-label" aria-hidden="true">Faltas sin justificar</span><b data-incidence-value>0</b></td>
@@ -763,9 +767,9 @@ function render() {
     </form>
   </dialog>
   <section class="card incidence-card" aria-labelledby="incidence-heading">
-    <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos de ejecutivos</h2>
+    <h2 id="incidence-heading" class="incidence-title">Incidencias y bonos</h2>
     <div class="incidence-overview">
-      <span class="incidence-team-label">Resumen del equipo · ${ejecutivos.length} ejecutivos</span>
+      <span class="incidence-team-label">Equipo · ${ejecutivos.length} ejecutivos</span>
       <div class="incidence-general" aria-label="Contadores generales de incidencias">
         <div class="incidence-general-item"><span>Faltas</span><b id="incidence-general-faltas">0</b></div>
         <div class="incidence-general-item"><span>Justificadas</span><b id="incidence-general-justificadas">0</b></div>
@@ -773,7 +777,7 @@ function render() {
       </div>
     </div>
     <details class="incidence-editor" ${incidenceEditorOpen ? "open" : ""}>
-      <summary class="incidence-summary"><span>Editar incidencias y bonos semanales</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--expand" aria-hidden="true">add</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--collapse" aria-hidden="true">remove</span></summary>
+      <summary class="incidence-summary"><span>Abrir captura semanal</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--expand" aria-hidden="true">add</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--collapse" aria-hidden="true">remove</span></summary>
       <div class="incidence-toolbar">
         <div class="incidence-executive-picker">
           <label class="incidence-executive-label" for="incidence-executive">Ejecutivo</label>
@@ -790,7 +794,7 @@ function render() {
         </div>
         <details class="incidence-rules">
           <summary><span>Reglas de descuento</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--expand" aria-hidden="true">add</span><span class="material-symbols-rounded disclosure-icon disclosure-icon--collapse" aria-hidden="true">remove</span></summary>
-          <p>La asistencia del día se elige en la tabla superior. Cuando un día está marcado como falta, activa «Justificar» si corresponde; aparecerá un campo obligatorio para explicar el motivo. Captura también el número de retardos de cada día. Cada falta sin justificar descuenta $200 y cada retardo $50. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
+          <p>La asistencia del día se elige en la tabla superior. Marca «Retardo» una sola vez por día y únicamente cuando la asistencia esté como «Asistió»; una falta o un día sin captura no admite retardos. Cuando un día está marcado como falta, activa «Justificar» si corresponde y explica el motivo. Cada falta sin justificar descuenta $200 y cada retardo $50; el descuento total aparece en el resumen semanal. Captura aquí los bonos semanales y guarda los cambios con Guardar asistencia.</p>
         </details>
         <div class="incidence-discount" aria-live="polite">
           <span>Descuento semanal</span>
@@ -800,7 +804,7 @@ function render() {
       <div class="incidence-wrap" tabindex="0" role="region" aria-label="Incidencias de ejecutivos por día">
         <table class="incidence-table">
           <caption>Incidencias de ejecutivos para la semana ${esc(rango(W.inicio))}</caption>
-          <thead><tr><th scope="col">Ejecutivo</th>${DIAS.map(d => `<th scope="col">${d}</th>`).join("")}<th scope="col">Faltas sin justificar</th><th scope="col">Faltas justificadas</th><th scope="col">Retardos</th><th scope="col">Bonos</th></tr></thead>
+          <thead><tr><th scope="col">Ejecutivo</th>${DIAS.map((d, i) => `<th scope="col" data-incidence-day="${i}" class="${fechaDiaSemana(W.inicio, i) === fechaActualISO ? "incidence-today-column" : ""}"><span class="incidence-column-heading">${d}<span class="incidence-column-date">${etiquetaFechaCorta(fechaDiaSemana(W.inicio, i))}</span>${fechaDiaSemana(W.inicio, i) === fechaActualISO ? '<span class="incidence-today-badge">HOY</span>' : ""}</span></th>`).join("")}<th scope="col">Faltas sin justificar</th><th scope="col">Faltas justificadas</th><th scope="col">Retardos</th><th scope="col">Bonos</th></tr></thead>
           <tbody>${filasIncidencias || '<tr><td colspan="11">No hay ejecutivos disponibles para esta semana.</td></tr>'}</tbody>
         </table>
       </div>
@@ -1010,6 +1014,7 @@ function calc() {
 
 function actualizarIncidencias() {
   const general = { faltas: 0, justificadas: 0, retardos: 0 };
+  let retardosNormalizados = false;
   W.equipos.forEach(equipo => {
     equipo.agentes.forEach(agente => {
       if (agente.tipo !== "EJECUTIVO" || esSoloVentas(agente.nombre)) return;
@@ -1057,13 +1062,21 @@ function actualizarIncidencias() {
       const estado = row.querySelector(`[data-incidence-state="${index}"]`);
       estado.textContent = dia.a === "F" ? dia.j === true ? "Falta justificada" : "Falta sin justificar" : dia.a === "A" ? "Asistió" : dia.a === "H" ? "Festivo" : "Sin captura";
       estado.dataset.state = dia.a === "F" ? dia.j === true ? "justified" : "unjustified" : dia.a === "A" ? "present" : dia.a === "H" ? "holiday" : "empty";
-      row.querySelector(`[data-incidence="retardos"][data-d="${index}"]`).classList.toggle("has-retards", Number(dia.r) >= 1);
+      const retardoInput = row.querySelector(`[data-incidence="retardos"][data-d="${index}"]`);
+      const retardoRegistrado = dia.a === "A" && Number(dia.r) > 0 ? 1 : 0;
+      if (Number(dia.r) !== retardoRegistrado) {
+        dia.r = retardoRegistrado;
+        retardosNormalizados = true;
+      }
+      retardoInput.disabled = dia.a !== "A";
+      retardoInput.checked = retardoRegistrado === 1;
     });
     if (panel) {
       panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
         || !agente.dias.some(dia => dia.a === "F" && dia.j === true);
     }
   });
+  if (retardosNormalizados) marcar(true);
   actualizarDescuentoIncidencia();
 }
 
@@ -1077,13 +1090,11 @@ function actualizarDescuentoIncidencia() {
 }
 
 function validarIncidencias(automatico = false) {
-  const input = $("seguimiento").querySelector('[data-incidence="retardos"]:invalid, [data-incidence="bonos"]:invalid');
+  const input = $("seguimiento").querySelector('[data-incidence="bonos"]:invalid');
   if (input) {
     if (!automatico) marcar(true);
     if (!automatico) window.clearTimeout(temporizadorGuardadoAutomatico);
-    mostrarEstado(input.dataset.incidence === "bonos"
-      ? `${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`
-      : `${input.getAttribute("aria-label")} debe ser un entero no negativo.`, "error");
+    mostrarEstado(`${input.getAttribute("aria-label")} debe ser un importe no negativo con hasta dos decimales.`, "error");
     if (!automatico) {
       input.closest("details")?.setAttribute("open", "");
       input.setAttribute("aria-invalid", "true");
@@ -1393,13 +1404,6 @@ document.addEventListener("input", e => {
     marcar(true);
     return;
   }
-  if (t.dataset.incidence === "retardos") {
-    const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
-    agente.dias[Number(t.dataset.d)].r = t.value === "" ? 0 : Number(t.value);
-    t.removeAttribute("aria-invalid");
-    t.removeAttribute("aria-describedby");
-    marcar(true); calc(); return;
-  }
   if (t.dataset.incidence === "motivo") {
     const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
     agente.dias[Number(t.dataset.d)].motivo_justificacion = t.value;
@@ -1430,6 +1434,19 @@ document.addEventListener("change", e => {
     if (!t.checked) diaCapturado.motivo_justificacion = "";
     marcar(true); calc(); return;
   }
+  if (t.dataset.incidence === "retardos" && W) {
+    const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
+    const diaCapturado = agente.dias[Number(t.dataset.d)];
+    if (diaCapturado.a !== "A") {
+      diaCapturado.r = 0;
+      t.checked = false;
+      t.disabled = true;
+      calc();
+      return;
+    }
+    diaCapturado.r = t.checked ? 1 : 0;
+    marcar(true); calc(); return;
+  }
   if (t.dataset.f !== "a" || t.dataset.d === undefined) return;
   const tr = t.closest("tr[data-a]");
   if (!tr || !W) return;
@@ -1440,6 +1457,7 @@ document.addEventListener("change", e => {
     dia.motivo_justificacion = "";
   }
   dia.a = t.value;
+  if (dia.a !== "A") dia.r = 0;
   const trigger = t.closest("[data-dropdown]")?.querySelector(".dropdown-trigger");
   trigger?.classList.toggle("attendance-present", t.value === "A");
   trigger?.classList.toggle("attendance-absent", t.value === "F");

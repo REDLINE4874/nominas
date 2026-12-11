@@ -12,7 +12,7 @@ Cada persona puede eliminar solo sus propios comentarios; eliminar un comentario
    El tipo de empleado se asigna al agregarlo a Ejecutivos o Administrativos.
 4. Local: `npx serve .` (o `python3 -m http.server`) y abre http://localhost:3000. Para PWA en móvil se requiere HTTPS.
 5. Android: Chrome > menú > Instalar app. iPhone/iPad: abrir en **Safari** > Compartir > Agregar a pantalla de inicio.
-En Asistencia, abre **Incidencias de ejecutivos** para justificar faltas y capturar retardos por fecha; las faltas justificadas no se descuentan y las demás incidencias se transfieren a nómina al registrar las ventas. La captura manual de faltas y retardos ya no está en Capturar nómina.
+En Asistencia, abre **Incidencias de ejecutivos** para justificar faltas y marcar como máximo un retardo por día. Solo se permiten retardos cuando la asistencia del día está registrada como **Asistió**; las faltas justificadas no se descuentan. La tabla muestra las fechas y señala el día actual; los descuentos se reflejan en el resumen semanal. Las incidencias se transfieren a nómina al registrar las ventas. La captura manual de faltas y retardos ya no está en Capturar nómina.
 Cuando una persona se da de baja durante la semana en curso, sus días desde la fecha de baja se marcan automáticamente con **B** y quedan bloqueados; guarda la asistencia antes de registrar las ventas. Los días B no generan productividad ni comisión y reducen el sueldo base semanal en una sexta parte por día (semana laboral de lunes a sábado). Los bonos semanales se conservan completos.
 Limitaciones: sin conexión solo carga la interfaz; no se guardan ni generan datos offline. En iOS las notificaciones push no están implementadas.
 
