@@ -1144,14 +1144,14 @@
   z-index:1000;
   display:none;
   box-sizing:border-box;
-  inline-size:min(360px,calc(100vw - 24px));
+  inline-size:min(400px,calc(100vw - 24px));
   max-inline-size:calc(100vw - 24px);
   max-block-size:min(70vh,520px);
   margin:0;
   overflow:auto;
-  padding:16px;
+  padding:20px 23px;
   border:1px solid var(--border-color);
-  border-radius:20px;
+  border-radius:22px;
   background:var(--pn);
   color:var(--tx);
   box-shadow:0 16px 48px rgba(0,0,0,.2);
@@ -1165,16 +1165,32 @@
   flex-direction:row;
   flex-wrap:nowrap;
   align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:0 0 12px;
-  padding:0;
+  gap:12px;
+  margin:0 0 15px;
+  padding:0 0 12px;
+  border-bottom:1px solid var(--border-color);
   background:transparent;
   color:inherit;
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-#seguimiento .cell-comments-header h2 {flex:1 1 auto;min-width:0;margin:0;font-size:.98rem;line-height:1.35;overflow-wrap:anywhere}
+#seguimiento .cell-comments-header h2 {
+  flex:0 1 auto;
+  min-width:0;
+  max-width:75%;
+  margin:0;
+  padding:4px 10px;
+  border:1px solid var(--border-accent);
+  border-radius:999px;
+  background:var(--field);
+  color:var(--text-accent);
+  font-size:.78rem;
+  line-height:1.25;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  overflow-wrap:anywhere;
+}
+#seguimiento .cell-comments-reference {margin-inline-start:auto;color:var(--t2);font-size:.76rem;white-space:nowrap}
 #seguimiento .cell-comments-header .cell-comments-close {
   display:grid;
   flex:0 0 36px;
@@ -1186,19 +1202,19 @@
   margin:0;
   padding:0!important;
   border-radius:50%;
-  background:var(--field);
-  color:var(--tx);
+  background:transparent;
+  color:var(--text-accent);
 }
 #seguimiento .cell-comments-close .material-symbols-rounded {margin:0;color:inherit;font-size:20px;line-height:1}
-#seguimiento .cell-comment-list {display:grid;gap:10px;max-block-size:30vh;overflow:auto}
+#seguimiento .cell-comment-list {display:grid;gap:12px;max-block-size:min(45vh,360px);overflow:auto}
 #seguimiento .cell-comment-thread {display:grid;gap:8px}
-#seguimiento .cell-comment-message {padding:10px 12px;border:1px solid var(--border-color);border-radius:14px;background:var(--field)}
+#seguimiento .cell-comment-message {padding:0;border:0;border-radius:0;background:transparent}
 #seguimiento .cell-comment-message header {
   display:flex;
-  flex-wrap:wrap;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:4px 8px;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
   margin:0;
   padding:0;
   background:transparent;
@@ -1206,36 +1222,120 @@
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
 }
-#seguimiento .cell-comment-message strong {min-width:0;font-size:.78rem;overflow-wrap:anywhere}
-#seguimiento .cell-comment-message time {margin-inline-start:auto;color:var(--t2);font-size:.68rem;white-space:nowrap}
+#seguimiento .cell-comment-avatar {
+  display:grid;
+  flex:0 0 42px;
+  place-items:center;
+  inline-size:42px;
+  block-size:42px;
+  border-radius:50%;
+  background:var(--text-accent);
+  color:var(--on);
+  font-size:.78rem;
+  font-weight:750;
+}
+#seguimiento .cell-comment-author {display:grid;min-width:0;gap:1px}
+#seguimiento .cell-comment-message strong {min-width:0;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
+#seguimiento .cell-comment-message time {color:var(--t2);font-size:.72rem;white-space:nowrap}
+#seguimiento .cell-comment-actions {position:relative;flex:0 0 auto;margin-inline-start:auto}
+#seguimiento .cell-comment-actions summary {
+  display:grid;
+  place-items:center;
+  inline-size:32px;
+  block-size:32px;
+  border-radius:50%;
+  color:var(--t2);
+  cursor:pointer;
+  list-style:none;
+}
+#seguimiento .cell-comment-actions summary::-webkit-details-marker {display:none}
+#seguimiento .cell-comment-actions summary:hover {background:var(--field);color:var(--tx)}
+#seguimiento .cell-comment-actions summary .material-symbols-rounded {font-size:20px}
+#seguimiento .cell-comment-actions-menu {
+  position:absolute;
+  z-index:1;
+  inset-block-start:calc(100% + 4px);
+  inset-inline-end:0;
+  min-inline-size:180px;
+  padding:5px;
+  border:1px solid var(--border-color);
+  border-radius:12px;
+  background:var(--pn);
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
 #seguimiento .cell-comment-delete {
   display:inline-flex;
-  flex:0 0 auto;
+  width:100%;
+  min-width:0;
   align-items:center;
   gap:4px;
-  min-block-size:28px;
-  margin-inline-start:auto;
-  padding:4px 7px;
+  min-block-size:36px;
+  margin:0;
+  padding:6px 9px;
   border:0;
-  border-radius:999px;
+  border-radius:8px!important;
   background:transparent!important;
   color:var(--text-danger);
   font-size:.7rem;
+  text-align:start;
   cursor:pointer;
 }
 #seguimiento .cell-comment-delete:hover {background:var(--field)!important}
 #seguimiento .cell-comment-delete .material-symbols-rounded {font-size:16px}
 #seguimiento .cell-comment-delete:disabled {cursor:wait;opacity:.65}
-#seguimiento .cell-comment-message p {margin:6px 0 0;font-size:.82rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#seguimiento .cell-comment-message p {margin:12px 0 17px;font-size:.92rem;font-weight:600;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 #seguimiento .cell-comment-replies {margin-inline-start:16px;padding-inline-start:10px;border-inline-start:2px solid var(--border-accent)}
 #seguimiento .cell-comment-empty {margin:0;padding:12px;border-radius:12px;background:var(--field);color:var(--t2);font-size:.8rem}
-#seguimiento .cell-comment-form {display:grid;gap:8px;margin-top:12px}
-#seguimiento .cell-comment-form label {font-size:.8rem;font-weight:650}
-#seguimiento .cell-comment-form textarea {box-sizing:border-box;width:100%;min-height:76px;padding:9px 11px;border:1px solid var(--border-color);border-radius:12px;background:var(--field);resize:vertical;font-size:.82rem}
+#seguimiento .cell-comment-form {display:grid;gap:7px;margin-top:0}
+#seguimiento .cell-comment-form label {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+#seguimiento .cell-comment-composer {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 7px 4px 18px;
+  border:1px solid var(--border-color);
+  border-radius:999px;
+  background:var(--field);
+}
+#seguimiento .cell-comment-form textarea {
+  box-sizing:border-box;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:40px;
+  max-height:120px;
+  padding:10px 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  resize:vertical;
+  font-size:.86rem;
+}
+#seguimiento .cell-comment-form textarea::placeholder {color:var(--t2);opacity:1}
+#seguimiento .cell-comment-form textarea:focus-visible {outline:none}
+#seguimiento .cell-comment-send {
+  display:grid;
+  flex:0 0 34px;
+  place-items:center;
+  inline-size:34px;
+  block-size:34px;
+  min-width:34px!important;
+  min-height:34px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  background:var(--ac)!important;
+  color:var(--on)!important;
+}
+#seguimiento .cell-comment-send .material-symbols-rounded {font-size:18px}
 #seguimiento .cell-comment-status {min-height:1em;color:var(--text-danger);font-size:.76rem;overflow-wrap:anywhere}
 #seguimiento .cell-comment-status[data-state="pending"] {color:var(--text-accent)}
 #seguimiento .cell-comment-status[data-state="success"] {color:var(--text-success)}
-#seguimiento .cell-comment-form button {justify-self:end;width:auto;min-width:0;max-width:100%;min-height:40px;padding:8px 16px;font-size:.78rem}
 #seguimiento .cell-comment-form button:disabled {cursor:wait;opacity:.7}
 #seguimiento #cell-comment-confirm {
   box-sizing:border-box;
@@ -1266,5 +1366,8 @@
 }
 
 @media (max-width:600px) {
-  #seguimiento .cell-comments-popover {padding:14px}
+  #seguimiento .cell-comments-popover {padding:16px}
+  #seguimiento .cell-comments-header {gap:8px}
+  #seguimiento .cell-comments-header h2 {max-width:70%;font-size:.7rem}
+  #seguimiento .cell-comments-reference {font-size:.7rem}
 }

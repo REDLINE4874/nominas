@@ -348,9 +348,21 @@ function comentariosDeCelda(celda) {
 
 function fechaComentario(fecha) {
   const timestamp = Date.parse(fecha);
-  return Number.isFinite(timestamp)
-    ? new Date(timestamp).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })
-    : "Fecha desconocida";
+  if (!Number.isFinite(timestamp)) return "Fecha desconocida";
+  const date = new Date(timestamp);
+  const hoy = new Date();
+  const esHoy = date.getFullYear() === hoy.getFullYear()
+    && date.getMonth() === hoy.getMonth()
+    && date.getDate() === hoy.getDate();
+  const hora = date.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+  const dia = esHoy ? "Hoy" : date.toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+  return `${hora} · ${dia}`;
+}
+
+function inicialesComentario(nombre) {
+  const partes = String(nombre || "Usuario").trim().split(/\s+/).filter(Boolean);
+  if (partes.length > 1) return `${partes[0][0]}${partes[partes.length - 1][0]}`.toLocaleUpperCase("es-MX");
+  return (partes[0] || "U").slice(0, 2).toLocaleUpperCase("es-MX");
 }
 
 function mostrarHiloComentarios(celda) {
@@ -360,7 +372,7 @@ function mostrarHiloComentarios(celda) {
   const raices = comentarios.filter(comentario => !comentario.responde_a);
   if (!raices.length) {
     hilo.innerHTML = '<p class="cell-comment-empty">Todavía no hay comentarios para esta celda.</p>';
-    $("cell-comment-submit").textContent = "Publicar comentario";
+    $("cell-comment-submit").setAttribute("aria-label", "Publicar comentario");
     return;
   }
   hilo.innerHTML = raices.map(raiz => {
@@ -368,17 +380,29 @@ function mostrarHiloComentarios(celda) {
     const entrada = comentario => {
       const autor = comentario.autor_nombre || "Usuario";
       const eliminar = comentario.autor_id === usuarioActualComentarioId
-        ? `<button type="button" class="cell-comment-delete" data-comment-delete="${esc(comentario.id)}" aria-label="Eliminar comentario de ${esc(autor)}"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Eliminar</span></button>`
+        ? `<details class="cell-comment-actions">
+            <summary aria-label="Más opciones para el comentario de ${esc(autor)}"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span></summary>
+            <div class="cell-comment-actions-menu">
+              <button type="button" class="cell-comment-delete" data-comment-delete="${esc(comentario.id)}"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Eliminar comentario</span></button>
+            </div>
+          </details>`
         : "";
       return `
       <article class="cell-comment-message">
-        <header><strong>${esc(autor)}</strong><time>${esc(fechaComentario(comentario.created_at))}</time>${eliminar}</header>
+        <header>
+          <span class="cell-comment-avatar" aria-hidden="true">${esc(inicialesComentario(autor))}</span>
+          <div class="cell-comment-author">
+            <strong>${esc(autor)}</strong>
+            <time datetime="${esc(comentario.created_at)}">${esc(fechaComentario(comentario.created_at))}</time>
+          </div>
+          ${eliminar}
+        </header>
         <p>${esc(comentario.contenido)}</p>
       </article>`;
     };
     return `<section class="cell-comment-thread">${entrada(raiz)}${respuestas.map(respuesta => `<div class="cell-comment-replies">${entrada(respuesta)}</div>`).join("")}</section>`;
   }).join("");
-  $("cell-comment-submit").textContent = "Responder";
+  $("cell-comment-submit").setAttribute("aria-label", "Responder al comentario");
 }
 
 function actualizarMarcaComentarioCelda(celda) {
@@ -529,11 +553,11 @@ function abrirPopoverComentario(enfocar = true) {
   if (!panel) return;
   const yaAbierto = panel.classList.contains("is-open")
     && panel.commentAnchorElement === comentarioCeldaSeleccionada.elemento;
-  panel.querySelector("h2").textContent = `Comentarios · ${comentarioCeldaSeleccionada.etiqueta}`;
+  $("cell-comment-context").textContent = comentarioCeldaSeleccionada.etiqueta;
   mostrarHiloComentarios(comentarioCeldaSeleccionada);
   const form = $("cell-comment-form");
   const raiz = comentariosDeCelda(comentarioCeldaSeleccionada).find(comentario => !comentario.responde_a);
-  $("cell-comment-submit").textContent = raiz ? "Responder" : "Publicar comentario";
+  $("cell-comment-submit").setAttribute("aria-label", raiz ? "Responder al comentario" : "Publicar comentario");
   const textarea = form.querySelector("textarea");
   if (!yaAbierto) {
     $("cell-comment-status").textContent = "";
@@ -745,15 +769,18 @@ function render() {
   <p class="hint">Desliza la tabla para ver todas las columnas. A = Asisti&oacute; · F = Falta · H = Festivo · — = Sin captura. AU = Tr&aacute;mites exitosos · PRE = Preasignadas.</p></div>
   <aside class="cell-comments-popover" id="cell-comments-popover" popover="auto" aria-labelledby="cell-comments-title">
     <header class="cell-comments-header">
-      <h2 id="cell-comments-title">Comentarios de celda</h2>
-      <button type="button" class="cell-comments-close" data-comment-close aria-label="Cerrar comentarios"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+      <h2 id="cell-comments-title"><span id="cell-comment-context">Comentarios de celda</span></h2>
+      <span class="cell-comments-reference">Celda</span>
+      <button type="button" class="cell-comments-close" data-comment-close aria-label="Listo, cerrar comentarios"><span class="material-symbols-rounded" aria-hidden="true">check</span></button>
     </header>
     <div id="cell-comment-thread" class="cell-comment-list" aria-live="polite"></div>
     <form id="cell-comment-form" class="cell-comment-form">
-      <label for="cell-comment-input">Escribe un comentario</label>
-      <textarea id="cell-comment-input" name="comentario" rows="3" maxlength="1000" required></textarea>
+      <label for="cell-comment-input">Responde o agrega a otros con @</label>
+      <div class="cell-comment-composer">
+        <textarea id="cell-comment-input" name="comentario" rows="1" maxlength="1000" placeholder="Responde o agrega a otros con @" required></textarea>
+        <button type="submit" id="cell-comment-submit" class="cell-comment-send" aria-label="Publicar comentario"><span class="material-symbols-rounded" aria-hidden="true">send</span></button>
+      </div>
       <span id="cell-comment-status" class="cell-comment-status" role="status"></span>
-      <button type="submit" id="cell-comment-submit" class="pri">Publicar comentario</button>
     </form>
   </aside>
   <dialog id="cell-comment-confirm" aria-labelledby="cell-comment-confirm-title" aria-describedby="cell-comment-confirm-message">
