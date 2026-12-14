@@ -804,13 +804,12 @@ function render() {
     <header class="cell-comments-header">
       <h2 id="cell-comments-title"><span id="cell-comment-context">Comentarios de celda</span></h2>
       <span class="cell-comments-reference">Celda</span>
-      <button type="button" class="cell-comments-close" data-comment-close aria-label="Listo, cerrar comentarios"><span class="material-symbols-rounded" aria-hidden="true">check</span></button>
     </header>
     <div id="cell-comment-thread" class="cell-comment-list" aria-live="polite"></div>
     <form id="cell-comment-form" class="cell-comment-form">
       <label for="cell-comment-input">Responde o agrega a otros con @</label>
       <div class="cell-comment-composer">
-        <textarea id="cell-comment-input" name="comentario" rows="1" maxlength="1000" placeholder="Responde o agrega con @" required></textarea>
+        <textarea id="cell-comment-input" name="comentario" rows="1" maxlength="1000" placeholder="Responde al comentario" required></textarea>
         <button type="submit" id="cell-comment-submit" class="cell-comment-send" aria-label="Publicar comentario"><span class="material-symbols-rounded" aria-hidden="true">send</span></button>
       </div>
       <span id="cell-comment-status" class="cell-comment-status" role="status"></span>
@@ -1285,11 +1284,6 @@ window._attendanceCommentClick = event => {
   const eliminar = event.target.closest("#seguimiento [data-comment-delete]");
   if (eliminar) {
     eliminarComentario(eliminar.dataset.commentDelete);
-    return;
-  }
-  const cerrar = event.target.closest("#seguimiento [data-comment-close]");
-  if (cerrar) {
-    cerrarPopoverComentario(true);
     return;
   }
   const celda = event.target.closest("#seguimiento [data-comment-cell]");

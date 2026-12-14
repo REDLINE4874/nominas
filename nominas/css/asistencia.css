@@ -1194,21 +1194,6 @@
   overflow-wrap:anywhere;
 }
 #seguimiento .cell-comments-reference {margin-inline-start:auto;color:var(--t2);font-size:.76rem;white-space:nowrap}
-#seguimiento .cell-comments-header .cell-comments-close {
-  display:grid;
-  flex:0 0 32px;
-  place-items:center;
-  width:32px;
-  min-width:32px;
-  height:32px;
-  min-height:32px;
-  margin:0;
-  padding:0!important;
-  border-radius:50%;
-  background:transparent;
-  color:var(--text-accent);
-}
-#seguimiento .cell-comments-close .material-symbols-rounded {margin:0;color:inherit;font-size:20px;line-height:1}
 #seguimiento .cell-comment-list {display:grid;gap:10px;max-block-size:min(40vh,320px);overflow:auto}
 #seguimiento .cell-comment-thread {display:grid;gap:8px}
 #seguimiento .cell-comment-message {padding:0;border:0;border-radius:0;background:transparent}

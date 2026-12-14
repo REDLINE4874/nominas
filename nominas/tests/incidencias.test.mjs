@@ -226,7 +226,8 @@ await wait();
 assert($("#cell-comments-popover").classList.contains("is-open"));
 assert.match($("#cell-comment-context").textContent, /Ana · LUNES · AU/);
 assert.equal($(".cell-comments-reference").textContent, "Celda");
-assert.equal($("#cell-comment-input").placeholder, "Responde o agrega con @");
+assert.equal($("#cell-comments-popover [data-comment-close]"), null);
+assert.equal($("#cell-comment-input").placeholder, "Responde al comentario");
 const textarea = $("#cell-comment-input");
 let alturaTexto = 48;
 Object.defineProperty(textarea, "scrollHeight", { configurable: true, get: () => alturaTexto });
@@ -282,7 +283,8 @@ $("#cell-comment-form").dispatchEvent(new window.Event("submit", { bubbles: true
 await wait();
 assert.equal(commentInserts().length, 3);
 $("#cell-comment-input").blur();
-$("#cell-comments-popover [data-comment-close]").click();
+$("#cell-comment-input").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+assert.equal($("#cell-comments-popover").classList.contains("is-open"), false);
 commentCell.blur();
 commentCell.dispatchEvent(new window.MouseEvent("pointerover", { bubbles: true }));
 await waitFor(320);
@@ -336,7 +338,7 @@ assert.equal(commentInserts().length, 4);
 assert.equal(commentInserts()[3].rows.fila_id, "encabezado");
 assert.equal(commentInserts()[3].rows.columna_id, "nombre");
 assert.equal(headerCell.classList.contains("has-comments"), true);
-$("#cell-comments-popover [data-comment-close]").click();
+$("#cell-comment-input").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
 
 assert($(".attendance-mobile-summary-total--attendance"));
 assert($(".attendance-mobile-summary-total--successes"));
