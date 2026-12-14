@@ -1144,14 +1144,14 @@
   z-index:1000;
   display:none;
   box-sizing:border-box;
-  inline-size:min(400px,calc(100vw - 24px));
+  inline-size:min(300px,calc(100vw - 24px));
   max-inline-size:calc(100vw - 24px);
-  max-block-size:min(70vh,520px);
+  max-block-size:min(65vh,460px);
   margin:0;
   overflow:auto;
-  padding:20px 23px;
+  padding:16px 18px;
   border:1px solid var(--border-color);
-  border-radius:22px;
+  border-radius:20px;
   background:var(--pn);
   color:var(--tx);
   box-shadow:0 16px 48px rgba(0,0,0,.2);
@@ -1166,8 +1166,8 @@
   flex-wrap:nowrap;
   align-items:center;
   gap:12px;
-  margin:0 0 15px;
-  padding:0 0 12px;
+  margin:0 0 12px;
+  padding:0 0 10px;
   border-bottom:1px solid var(--border-color);
   background:transparent;
   color:inherit;
@@ -1177,7 +1177,7 @@
 #seguimiento .cell-comments-header h2 {
   flex:0 1 auto;
   min-width:0;
-  max-width:75%;
+  max-width:70%;
   margin:0;
   padding:4px 10px;
   border:1px solid var(--border-accent);
@@ -1188,17 +1188,20 @@
   line-height:1.25;
   text-transform:uppercase;
   letter-spacing:.02em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
   overflow-wrap:anywhere;
 }
 #seguimiento .cell-comments-reference {margin-inline-start:auto;color:var(--t2);font-size:.76rem;white-space:nowrap}
 #seguimiento .cell-comments-header .cell-comments-close {
   display:grid;
-  flex:0 0 36px;
+  flex:0 0 32px;
   place-items:center;
-  width:36px;
-  min-width:36px;
-  height:36px;
-  min-height:36px;
+  width:32px;
+  min-width:32px;
+  height:32px;
+  min-height:32px;
   margin:0;
   padding:0!important;
   border-radius:50%;
@@ -1206,7 +1209,7 @@
   color:var(--text-accent);
 }
 #seguimiento .cell-comments-close .material-symbols-rounded {margin:0;color:inherit;font-size:20px;line-height:1}
-#seguimiento .cell-comment-list {display:grid;gap:12px;max-block-size:min(45vh,360px);overflow:auto}
+#seguimiento .cell-comment-list {display:grid;gap:10px;max-block-size:min(40vh,320px);overflow:auto}
 #seguimiento .cell-comment-thread {display:grid;gap:8px}
 #seguimiento .cell-comment-message {padding:0;border:0;border-radius:0;background:transparent}
 #seguimiento .cell-comment-message header {
@@ -1224,10 +1227,10 @@
 }
 #seguimiento .cell-comment-avatar {
   display:grid;
-  flex:0 0 42px;
+  flex:0 0 36px;
   place-items:center;
-  inline-size:42px;
-  block-size:42px;
+  inline-size:36px;
+  block-size:36px;
   border-radius:50%;
   background:var(--text-accent);
   color:var(--on);
@@ -1235,33 +1238,45 @@
   font-weight:750;
 }
 #seguimiento .cell-comment-author {display:grid;min-width:0;gap:1px}
-#seguimiento .cell-comment-message strong {min-width:0;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
+#seguimiento .cell-comment-message strong {min-width:0;overflow:hidden;font-size:.82rem;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
 #seguimiento .cell-comment-message time {color:var(--t2);font-size:.72rem;white-space:nowrap}
 #seguimiento .cell-comment-actions {position:relative;flex:0 0 auto;margin-inline-start:auto}
-#seguimiento .cell-comment-actions summary {
+#seguimiento .cell-comment-actions-trigger {
   display:grid;
   place-items:center;
   inline-size:32px;
   block-size:32px;
   border-radius:50%;
+  padding:0!important;
+  background:transparent!important;
   color:var(--t2);
   cursor:pointer;
-  list-style:none;
 }
-#seguimiento .cell-comment-actions summary::-webkit-details-marker {display:none}
-#seguimiento .cell-comment-actions summary:hover {background:var(--field);color:var(--tx)}
-#seguimiento .cell-comment-actions summary .material-symbols-rounded {font-size:20px}
+#seguimiento .cell-comment-actions-trigger:hover {background:var(--field)!important;color:var(--tx)}
+#seguimiento .cell-comment-actions-trigger .material-symbols-rounded {font-size:20px}
 #seguimiento .cell-comment-actions-menu {
-  position:absolute;
-  z-index:1;
-  inset-block-start:calc(100% + 4px);
-  inset-inline-end:0;
-  min-inline-size:180px;
+  position:fixed;
+  inset:auto;
+  z-index:1100;
+  display:none;
+  box-sizing:border-box;
+  min-inline-size:min(180px,calc(100vw - 16px));
+  max-inline-size:calc(100vw - 16px);
+  margin:0;
   padding:5px;
   border:1px solid var(--border-color);
   border-radius:12px;
   background:var(--pn);
   box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+#seguimiento .cell-comment-actions-menu:popover-open,
+#seguimiento .cell-comment-actions-menu.is-open {display:block}
+@supports (position-area:inline-end) and (anchor-name:--comment-actions) {
+  #seguimiento .cell-comment-actions-menu:popover-open {
+    position-area:inline-end span-block-end;
+    position-try-fallbacks:flip-inline,flip-block;
+    inset:auto;
+  }
 }
 #seguimiento .cell-comment-delete {
   display:inline-flex;
@@ -1283,7 +1298,7 @@
 #seguimiento .cell-comment-delete:hover {background:var(--field)!important}
 #seguimiento .cell-comment-delete .material-symbols-rounded {font-size:16px}
 #seguimiento .cell-comment-delete:disabled {cursor:wait;opacity:.65}
-#seguimiento .cell-comment-message p {margin:12px 0 17px;font-size:.92rem;font-weight:600;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#seguimiento .cell-comment-message p {margin:9px 0 12px;font-size:.88rem;font-weight:600;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
 #seguimiento .cell-comment-replies {margin-inline-start:16px;padding-inline-start:10px;border-inline-start:2px solid var(--border-accent)}
 #seguimiento .cell-comment-empty {margin:0;padding:12px;border-radius:12px;background:var(--field);color:var(--t2);font-size:.8rem}
 #seguimiento .cell-comment-form {display:grid;gap:7px;margin-top:0}
@@ -1306,16 +1321,19 @@
 }
 #seguimiento .cell-comment-form textarea {
   box-sizing:border-box;
-  flex:1 1 auto;
+  flex:1 1 0;
   min-width:0;
+  width:100%;
   min-height:40px;
   max-height:120px;
-  padding:10px 0;
+  padding:8px 0;
   border:0;
   border-radius:0;
   background:transparent;
-  resize:vertical;
-  font-size:.86rem;
+  resize:none;
+  overflow-y:hidden;
+  line-height:1.35;
+  font-size:.78rem;
 }
 #seguimiento .cell-comment-form textarea::placeholder {color:var(--t2);opacity:1}
 #seguimiento .cell-comment-form textarea:focus-visible {outline:none}

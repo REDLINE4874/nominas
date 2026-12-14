@@ -365,6 +365,17 @@ function inicialesComentario(nombre) {
   return (partes[0] || "U").slice(0, 2).toLocaleUpperCase("es-MX");
 }
 
+function ajustarAlturaComentario(textarea) {
+  textarea.style.height = "auto";
+  const estilo = window.getComputedStyle(textarea);
+  const alturaMaxima = Number.parseFloat(estilo.maxHeight);
+  const alturaMinima = Number.parseFloat(estilo.minHeight) || 0;
+  const alturaContenido = Math.max(textarea.scrollHeight, alturaMinima);
+  const altura = Number.isFinite(alturaMaxima) ? Math.min(alturaContenido, alturaMaxima) : alturaContenido;
+  textarea.style.height = `${altura}px`;
+  textarea.style.overflowY = Number.isFinite(alturaMaxima) && textarea.scrollHeight > alturaMaxima ? "auto" : "hidden";
+}
+
 function mostrarHiloComentarios(celda) {
   const hilo = $("cell-comment-thread");
   if (!hilo) return;
@@ -379,20 +390,22 @@ function mostrarHiloComentarios(celda) {
     const respuestas = comentarios.filter(comentario => comentario.responde_a === raiz.id);
     const entrada = comentario => {
       const autor = comentario.autor_nombre || "Usuario";
+      const menuId = `cell-comment-actions-${esc(comentario.id)}`;
+      const triggerId = `cell-comment-actions-trigger-${esc(comentario.id)}`;
       const eliminar = comentario.autor_id === usuarioActualComentarioId
-        ? `<details class="cell-comment-actions">
-            <summary aria-label="Más opciones para el comentario de ${esc(autor)}"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span></summary>
-            <div class="cell-comment-actions-menu">
+        ? `<div class="cell-comment-actions">
+            <button type="button" id="${triggerId}" class="cell-comment-actions-trigger" popovertarget="${menuId}" data-comment-menu-trigger aria-label="Más opciones para el comentario de ${esc(autor)}"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span></button>
+            <div id="${menuId}" class="cell-comment-actions-menu" popover="auto" aria-labelledby="${triggerId}">
               <button type="button" class="cell-comment-delete" data-comment-delete="${esc(comentario.id)}"><span class="material-symbols-rounded" aria-hidden="true">delete</span><span>Eliminar comentario</span></button>
             </div>
-          </details>`
+          </div>`
         : "";
       return `
       <article class="cell-comment-message">
         <header>
           <span class="cell-comment-avatar" aria-hidden="true">${esc(inicialesComentario(autor))}</span>
           <div class="cell-comment-author">
-            <strong>${esc(autor)}</strong>
+            <strong title="${esc(autor)}">${esc(autor)}</strong>
             <time datetime="${esc(comentario.created_at)}">${esc(fechaComentario(comentario.created_at))}</time>
           </div>
           ${eliminar}
@@ -504,6 +517,21 @@ function colocarPopoverComentario() {
   panel.style.top = `${top}px`;
 }
 
+function colocarFlyoutAccionesComentario(trigger, flyout) {
+  const rect = trigger.getBoundingClientRect();
+  const margen = 8;
+  const ancho = flyout.offsetWidth;
+  const alto = flyout.offsetHeight;
+  let left = rect.right + 4;
+  if (left + ancho > window.innerWidth - margen) left = rect.left - ancho - 4;
+  let top = rect.top;
+  if (top + alto > window.innerHeight - margen) top = rect.bottom - alto;
+  left = Math.max(margen, Math.min(left, window.innerWidth - ancho - margen));
+  top = Math.max(margen, Math.min(top, window.innerHeight - alto - margen));
+  flyout.style.left = `${left}px`;
+  flyout.style.top = `${top}px`;
+}
+
 function cerrarPopoverComentario(devolverFoco = false) {
   const panel = $("cell-comments-popover");
   const celda = comentarioCeldaSeleccionada?.elemento;
@@ -515,6 +543,7 @@ function cerrarPopoverComentario(devolverFoco = false) {
   popoverBajoPunteroComentario = false;
   celda?.classList.remove("comment-anchor");
   if (!panel) return;
+  panel.querySelectorAll(".cell-comment-actions-menu.is-open").forEach(menu => menu.classList.remove("is-open"));
   if (typeof panel.hidePopover === "function" && panel.matches(":popover-open")) panel.hidePopover();
   panel.classList.remove("is-open");
   panel.commentAnchorElement = null;
@@ -563,10 +592,14 @@ function abrirPopoverComentario(enfocar = true) {
     $("cell-comment-status").textContent = "";
     $("cell-comment-status").dataset.state = "";
     textarea.value = "";
-    textarea.oninput = () => textarea.setCustomValidity("");
+    textarea.oninput = () => {
+      textarea.setCustomValidity("");
+      ajustarAlturaComentario(textarea);
+    };
   }
   panel.classList.add("is-open");
   if (typeof panel.showPopover === "function" && !panel.matches(":popover-open")) panel.showPopover();
+  ajustarAlturaComentario(textarea);
   const soportaAnclaje = typeof CSS !== "undefined"
     && CSS.supports("anchor-name: --comment-cell")
     && CSS.supports("position-area: block-end");
@@ -777,7 +810,7 @@ function render() {
     <form id="cell-comment-form" class="cell-comment-form">
       <label for="cell-comment-input">Responde o agrega a otros con @</label>
       <div class="cell-comment-composer">
-        <textarea id="cell-comment-input" name="comentario" rows="1" maxlength="1000" placeholder="Responde o agrega a otros con @" required></textarea>
+        <textarea id="cell-comment-input" name="comentario" rows="1" maxlength="1000" placeholder="Responde o agrega con @" required></textarea>
         <button type="submit" id="cell-comment-submit" class="cell-comment-send" aria-label="Publicar comentario"><span class="material-symbols-rounded" aria-hidden="true">send</span></button>
       </div>
       <span id="cell-comment-status" class="cell-comment-status" role="status"></span>
@@ -1229,6 +1262,26 @@ function programarGuardadoAutomatico(retraso = 900) {
 
 if (window._attendanceCommentClick) document.removeEventListener("click", window._attendanceCommentClick);
 window._attendanceCommentClick = event => {
+  const menuTrigger = event.target.closest("#seguimiento [data-comment-menu-trigger]");
+  if (menuTrigger) {
+    const menu = document.getElementById(menuTrigger.getAttribute("popovertarget"));
+    if (!menu) return;
+    if (typeof menu.showPopover !== "function") {
+      event.preventDefault();
+      const abierto = menu.classList.contains("is-open");
+      document.querySelectorAll("#seguimiento .cell-comment-actions-menu.is-open")
+        .forEach(elemento => elemento.classList.remove("is-open"));
+      if (!abierto) {
+        menu.classList.add("is-open");
+        colocarFlyoutAccionesComentario(menuTrigger, menu);
+      }
+    } else if (typeof CSS === "undefined" || !CSS.supports("position-area: inline-end")) {
+      requestAnimationFrame(() => {
+        if (menu.matches(":popover-open")) colocarFlyoutAccionesComentario(menuTrigger, menu);
+      });
+    }
+    return;
+  }
   const eliminar = event.target.closest("#seguimiento [data-comment-delete]");
   if (eliminar) {
     eliminarComentario(eliminar.dataset.commentDelete);
@@ -1403,6 +1456,7 @@ window._attendanceCommentSubmit = async event => {
       estado.textContent = "Comentario publicado.";
       estado.dataset.state = "success";
       textarea.value = "";
+      ajustarAlturaComentario(textarea);
     } else {
       mostrarEstado(`Comentario publicado en ${celda.etiqueta}.`, "success");
     }
