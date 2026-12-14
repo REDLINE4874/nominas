@@ -32,6 +32,7 @@ let comentariosSemana = [], comentarioCeldaSeleccionada = null, errorComentarios
 let reposicionarComentario = null, temporizadorAperturaComentario = 0, temporizadorCierreComentario = 0, ignorarFocusComentario = null;
 let celdaBajoPunteroComentario = null, popoverBajoPunteroComentario = false;
 let temporizadorGuardadoAutomatico = 0;
+let temporizadorEstado = 0;
 let guardadoEnCurso = false;
 let revisionEdicion = 0;
 
@@ -49,9 +50,19 @@ function marcar(v) {
 function mostrarEstado(mensaje, tipo) {
   const estado = $("est");
   if (!estado) return;
+  window.clearTimeout(temporizadorEstado);
+  temporizadorEstado = 0;
   estado.textContent = mensaje;
   estado.hidden = !mensaje;
-  ["saved", "unsaved", "pending", "error"].forEach(clase => estado.classList.toggle(clase, clase === tipo));
+  ["saved", "success", "unsaved", "pending", "error"].forEach(clase => estado.classList.toggle(clase, clase === tipo));
+  if (mensaje && (tipo === "saved" || tipo === "success")) {
+    temporizadorEstado = window.setTimeout(() => {
+      temporizadorEstado = 0;
+      estado.textContent = "";
+      estado.hidden = true;
+      ["saved", "success", "unsaved", "pending", "error"].forEach(clase => estado.classList.remove(clase));
+    }, 3500);
+  }
 }
 
 function iniciarAccion(boton, mensaje) {

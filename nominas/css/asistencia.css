@@ -249,6 +249,7 @@
   overflow-wrap:anywhere;
 }
 #seguimiento #est.saved {color:var(--text-success);background:var(--surface-success)}
+#seguimiento #est.success {color:var(--text-success);background:var(--surface-success)}
 #seguimiento #est.unsaved {color:var(--text-danger);background:var(--surface-danger)}
 #seguimiento #est.pending {color:var(--text-accent);background:var(--surface-info)}
 #seguimiento #est.error {color:var(--text-danger);background:var(--surface-danger)}
