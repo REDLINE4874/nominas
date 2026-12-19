@@ -35,6 +35,7 @@ let temporizadorGuardadoAutomatico = 0;
 let temporizadorEstado = 0;
 let guardadoEnCurso = false;
 let revisionEdicion = 0;
+let faltaEnEdicion = null;
 
 function marcar(v) {
   sucio = v;
@@ -696,6 +697,7 @@ function render() {
           <span class="incidence-state" data-incidence-state="${i}">${d.a === "F" ? d.j ? "Falta justificada" : "Falta sin justificar" : d.a === "A" ? "Asistió" : d.a === "H" ? "Festivo" : d.a === "B" ? "Baja" : "Sin captura"}</span>
           <div class="incidence-controls">
             <label class="incidence-justified" title="Marcar esta falta como justificada"><input type="checkbox" aria-label="Falta justificada de ${esc(agente.nombre)}, ${DIAS[i]}" data-incidence="justificada" data-ie="${ei}" data-ia="${ai}" data-d="${i}" ${d.a === "F" ? "" : "disabled"} ${d.j === true ? "checked" : ""}><span>Justificar</span></label>
+            ${d.j === true ? `<button type="button" class="incidence-edit-reason" data-incidence-edit-reason data-ie="${ei}" data-ia="${ai}" data-d="${i}">Ver motivo</button>` : ""}
             <label class="incidence-retards"><input type="checkbox" data-incidence="retardos" data-ie="${ei}" data-ia="${ai}" data-d="${i}" aria-label="Retardo de ${esc(agente.nombre)}, ${DIAS[i]}${d.a !== "A" ? ": requiere asistencia registrada" : ""}" ${d.a === "A" && Number(d.r) > 0 ? "checked" : ""} ${d.a === "A" ? "" : "disabled"}><span>Retardo</span></label>
           </div>
         </div></td>`).join("")}
@@ -704,21 +706,6 @@ function render() {
       <td class="incidence-total" data-incidence-total="retardos"><span class="incidence-total-label" aria-hidden="true">Retardos</span><b data-incidence-value>0</b></td>
       <td class="incidence-bonus"><span class="incidence-total-label" aria-hidden="true">Bonos semanales</span><label><span>Bonos semanales</span><input type="number" name="bonos-${esc(agente.empleado_id)}" min="0" step="0.01" inputmode="decimal" data-incidence="bonos" data-ie="${ei}" data-ia="${ai}" aria-label="Bonos de ${esc(agente.nombre)}" value="${esc(bonosEjecutivos.get(agente.empleado_id) ?? 0)}"></label></td>
     </tr>`).join("");
-  const motivosIncidencias = ejecutivos.map(({ agente, ei, ai }) => `
-    <section class="incidence-reasons" data-incidence-reasons="${esc(agente.empleado_id)}" data-ie="${ei}" data-ia="${ai}" hidden>
-      <h3>Motivos de faltas justificadas</h3>
-      <p>Escribe un motivo para cada falta que marques como justificada.</p>
-      <div class="incidence-reasons-grid">
-        ${agente.dias.map((d, index) => `
-          <div class="incidence-reason-item" data-incidence-reason-item="${index}" hidden>
-            <label>
-              <span>${DIAS[index]} · Motivo de la falta (obligatorio)</span>
-              <textarea name="motivo-${esc(agente.empleado_id)}-${index}" rows="2" maxlength="240" data-incidence="motivo" data-ie="${ei}" data-ia="${ai}" data-d="${index}" aria-invalid="false">${esc(d.motivo_justificacion ?? "")}</textarea>
-            </label>
-            <span class="incidence-reason-error" id="incidence-reason-error-${ei}-${ai}-${index}" hidden>Describe brevemente el motivo para guardar.</span>
-          </div>`).join("")}
-      </div>
-    </section>`).join("");
   const semanasOrdenadas = ALL.slice().sort((a, b) => a.inicio.localeCompare(b.inicio));
   const indiceSemanaActual = semanasOrdenadas.findIndex(semana => semana.id === W.id);
   const filaEmpleadoComentario = agente => `empleado:${agente.tipo}:${agente.empleado_id}`;
@@ -878,7 +865,19 @@ function render() {
           <tbody>${filasIncidencias || '<tr><td colspan="11">No hay ejecutivos disponibles para esta semana.</td></tr>'}</tbody>
         </table>
       </div>
-      ${motivosIncidencias}
+      <dialog class="incidence-reason-dialog" id="incidence-reason-dialog" aria-labelledby="incidence-reason-title">
+        <form id="incidence-reason-form">
+          <h2 id="incidence-reason-title">Motivo de falta justificada</h2>
+          <p id="incidence-reason-context"></p>
+          <label for="incidence-reason-input">Describe brevemente el motivo</label>
+          <textarea id="incidence-reason-input" rows="4" maxlength="240" required></textarea>
+          <span id="incidence-reason-error" class="incidence-reason-error" hidden>Escribe un motivo para justificar la falta.</span>
+          <div class="incidence-reason-actions">
+            <button type="button" data-incidence-reason-cancel>Cancelar</button>
+            <button type="submit" class="pri">Guardar motivo</button>
+          </div>
+        </form>
+      </dialog>
     </details>
   </section>
   `;
@@ -910,10 +909,6 @@ function render() {
     selectedIncidenceExecutiveId = event.target.value;
     document.querySelectorAll("#seguimiento [data-incidence-row]").forEach(row => {
       row.hidden = row.dataset.incidenceExecutive !== selectedIncidenceExecutiveId;
-    });
-    document.querySelectorAll("#seguimiento [data-incidence-reasons]").forEach(panel => {
-      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
-        || !panel.querySelector(".incidence-reason-item:not([hidden])");
     });
     actualizarDescuentoIncidencia();
   };
@@ -1108,27 +1103,27 @@ function actualizarIncidencias() {
     const retardosTotal = row.querySelector('[data-incidence-total="retardos"] [data-incidence-value]');
     retardosTotal.textContent = resumen.retardos;
     retardosTotal.classList.toggle("has-retards", resumen.retardos >= 1);
-    const panel = document.querySelector(`#seguimiento [data-incidence-reasons][data-ie="${row.dataset.ie}"][data-ia="${row.dataset.ia}"]`);
     agente.dias.forEach((dia, index) => {
       const justificadas = row.querySelector(`[data-incidence="justificada"][data-d="${index}"]`);
       justificadas.checked = dia.a === "F" && dia.j === true;
       justificadas.disabled = dia.a !== "F";
-      const item = panel?.querySelector(`[data-incidence-reason-item="${index}"]`);
-      const motivo = item?.querySelector('[data-incidence="motivo"]');
-      if (item && motivo) {
-        const requiereMotivo = dia.a === "F" && dia.j === true;
-        item.hidden = !requiereMotivo;
-        motivo.required = requiereMotivo;
-        if (requiereMotivo) {
-          if (motivo.value !== dia.motivo_justificacion) motivo.value = dia.motivo_justificacion;
-        } else {
-          dia.motivo_justificacion = "";
-          motivo.value = "";
-          motivo.removeAttribute("aria-invalid");
-          motivo.removeAttribute("aria-describedby");
-          item.querySelector(".incidence-reason-error").hidden = true;
-        }
+      const controls = justificadas.closest(".incidence-controls");
+      let editButton = controls.querySelector("[data-incidence-edit-reason]");
+      if (dia.a === "F" && dia.j === true && !editButton) {
+        editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "incidence-edit-reason";
+        editButton.dataset.incidenceEditReason = "";
+        editButton.dataset.ie = row.dataset.ie;
+        editButton.dataset.ia = row.dataset.ia;
+        editButton.dataset.d = String(index);
+        editButton.textContent = "Ver motivo";
+        editButton.onclick = () => abrirFormularioMotivo(Number(row.dataset.ie), Number(row.dataset.ia), index);
+        controls.append(editButton);
+      } else if ((!dia.j || dia.a !== "F") && editButton) {
+        editButton.remove();
       }
+      if (editButton) editButton.onclick = () => abrirFormularioMotivo(Number(row.dataset.ie), Number(row.dataset.ia), index);
       const estado = row.querySelector(`[data-incidence-state="${index}"]`);
       estado.textContent = dia.a === "F" ? dia.j === true ? "Falta justificada" : "Falta sin justificar" : dia.a === "A" ? "Asistió" : dia.a === "H" ? "Festivo" : "Sin captura";
       estado.dataset.state = dia.a === "F" ? dia.j === true ? "justified" : "unjustified" : dia.a === "A" ? "present" : dia.a === "H" ? "holiday" : "empty";
@@ -1141,13 +1136,23 @@ function actualizarIncidencias() {
       retardoInput.disabled = dia.a !== "A";
       retardoInput.checked = retardoRegistrado === 1;
     });
-    if (panel) {
-      panel.hidden = panel.dataset.incidenceReasons !== selectedIncidenceExecutiveId
-        || !agente.dias.some(dia => dia.a === "F" && dia.j === true);
-    }
   });
   if (retardosNormalizados) marcar(true);
   actualizarDescuentoIncidencia();
+}
+
+function abrirFormularioMotivo(ei, ai, indice) {
+  if (!W) return;
+  const agente = W.equipos[ei].agentes[ai];
+  const checkbox = document.querySelector(`[data-incidence="justificada"][data-ie="${ei}"][data-ia="${ai}"][data-d="${indice}"]`);
+  faltaEnEdicion = { ei, ai, dia: indice, checkbox };
+  $("incidence-reason-context").textContent = `${agente.nombre} · ${DIAS[indice]} ${etiquetaFechaCorta(fechaDiaSemana(W.inicio, indice))}`;
+  $("incidence-reason-input").value = agente.dias[indice].motivo_justificacion || "";
+  $("incidence-reason-form").querySelector('[type="submit"]').textContent = agente.dias[indice].j ? "Guardar cambios" : "Guardar motivo";
+  $("incidence-reason-error").hidden = true;
+  const dialogo = $("incidence-reason-dialog");
+  if (dialogo.showModal) dialogo.showModal(); else dialogo.open = true;
+  $("incidence-reason-input").focus();
 }
 
 function actualizarDescuentoIncidencia() {
@@ -1186,12 +1191,11 @@ function validarIncidencias(automatico = false) {
     selector.value = selectedIncidenceExecutiveId;
     selector.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  const motivo = document.querySelector(`[data-incidence="motivo"][data-ie="${causaFaltante.ei}"][data-ia="${causaFaltante.ai}"][data-d="${causaFaltante.index}"]`);
-  const item = motivo.closest(".incidence-reason-item");
-  const error = item.querySelector(".incidence-reason-error");
-  error.hidden = false;
-  motivo.setAttribute("aria-invalid", "true");
-  motivo.setAttribute("aria-describedby", error.id);
+  const checkbox = document.querySelector(`[data-incidence="justificada"][data-ie="${causaFaltante.ei}"][data-ia="${causaFaltante.ai}"][data-d="${causaFaltante.index}"]`);
+  faltaEnEdicion = { ei: causaFaltante.ei, ai: causaFaltante.ai, dia: causaFaltante.index, checkbox };
+  $("incidence-reason-context").textContent = `${causaFaltante.agente.nombre} · ${DIAS[causaFaltante.index]} ${etiquetaFechaCorta(fechaDiaSemana(W.inicio, causaFaltante.index))}`;
+  $("incidence-reason-input").value = "";
+  $("incidence-reason-error").hidden = false;
   if (!automatico) {
     marcar(true);
     window.clearTimeout(temporizadorGuardadoAutomatico);
@@ -1199,7 +1203,9 @@ function validarIncidencias(automatico = false) {
   mostrarEstado(`Escribe el motivo de ${DIAS[causaFaltante.index]} para guardar la falta justificada.`, "error");
   if (!automatico) {
     $("seguimiento").querySelector(".incidence-card details")?.setAttribute("open", "");
-    motivo.focus();
+    const dialogo = $("incidence-reason-dialog");
+    dialogo.showModal ? dialogo.showModal() : (dialogo.open = true);
+    $("incidence-reason-input").focus();
   }
   return false;
 }
@@ -1482,6 +1488,10 @@ document.addEventListener("submit", window._attendanceCommentSubmit);
 document.addEventListener("input", e => {
   if (!e.target.closest("#seguimiento")) return;
   const t = e.target; if (!W) return;
+  if (t.id === "incidence-reason-input") {
+    if (t.value.trim()) $("incidence-reason-error").hidden = true;
+    return;
+  }
   if (t.dataset.incidence === "bonos") {
     const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
     bonosEjecutivos.set(agente.empleado_id, t.value === "" ? 0 : Number(t.value));
@@ -1489,16 +1499,6 @@ document.addEventListener("input", e => {
     t.removeAttribute("aria-describedby");
     marcar(true);
     return;
-  }
-  if (t.dataset.incidence === "motivo") {
-    const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
-    agente.dias[Number(t.dataset.d)].motivo_justificacion = t.value;
-    if (t.value.trim()) {
-      t.setAttribute("aria-invalid", "false");
-      t.removeAttribute("aria-describedby");
-      t.closest(".incidence-reason-item").querySelector(".incidence-reason-error").hidden = true;
-    }
-    marcar(true); return;
   }
   if (t.dataset.w === "meta") W.meta = num(t.value);
   else if (t.dataset.f) {
@@ -1510,14 +1510,60 @@ document.addEventListener("input", e => {
   marcar(true); calc();
 });
 
+document.addEventListener("submit", event => {
+  if (event.target.id !== "incidence-reason-form") return;
+  event.preventDefault();
+  if (!faltaEnEdicion || !W) return;
+  const textarea = $("incidence-reason-input");
+  const motivo = textarea.value.trim();
+  if (!motivo) {
+    $("incidence-reason-error").hidden = false;
+    textarea.focus();
+    return;
+  }
+  const { ei, ai, dia: indice, checkbox } = faltaEnEdicion;
+  const diaCapturado = W.equipos[ei].agentes[ai].dias[indice];
+  diaCapturado.j = true;
+  diaCapturado.motivo_justificacion = motivo;
+  checkbox.checked = true;
+  faltaEnEdicion = null;
+  const dialogo = $("incidence-reason-dialog");
+  if (dialogo.close) dialogo.close(); else dialogo.open = false;
+  marcar(true);
+  calc();
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest("[data-incidence-reason-cancel]")) return;
+  const dialogo = $("incidence-reason-dialog");
+  if (dialogo.close) dialogo.close(); else dialogo.open = false;
+  faltaEnEdicion = null;
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && event.target.closest("#incidence-reason-dialog")) faltaEnEdicion = null;
+});
+
 document.addEventListener("change", e => {
   if (!e.target.closest("#seguimiento")) return;
   const t = e.target;
   if (t.dataset.incidence === "justificada" && W) {
     const agente = W.equipos[Number(t.dataset.ie)].agentes[Number(t.dataset.ia)];
     const diaCapturado = agente.dias[Number(t.dataset.d)];
-    diaCapturado.j = t.checked;
-    if (!t.checked) diaCapturado.motivo_justificacion = "";
+    if (t.checked) {
+      faltaEnEdicion = { ei: Number(t.dataset.ie), ai: Number(t.dataset.ia), dia: Number(t.dataset.d), checkbox: t };
+      t.checked = false;
+      const dialogo = $("incidence-reason-dialog");
+      const textarea = $("incidence-reason-input");
+      const fecha = fechaDiaSemana(W.inicio, faltaEnEdicion.dia);
+      $("incidence-reason-context").textContent = `${agente.nombre} · ${DIAS[faltaEnEdicion.dia]} ${etiquetaFechaCorta(fecha)}`;
+      textarea.value = diaCapturado.motivo_justificacion || "";
+      $("incidence-reason-form").querySelector('[type="submit"]').textContent = "Guardar motivo";
+      $("incidence-reason-error").hidden = true;
+      dialogo.showModal ? dialogo.showModal() : (dialogo.open = true);
+      textarea.focus();
+      return;
+    }
+    diaCapturado.j = false;
+    diaCapturado.motivo_justificacion = "";
     marcar(true); calc(); return;
   }
   if (t.dataset.incidence === "retardos" && W) {

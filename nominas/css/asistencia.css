@@ -522,27 +522,25 @@
 #seguimiento .incidence-total {font-weight:700}
 #seguimiento .incidence-day-label,
 #seguimiento .incidence-total-label {display:none}
-#seguimiento .incidence-reasons {
-  margin-block-start:12px;
-  padding:16px;
+#seguimiento .incidence-edit-reason {padding:2px 6px;font-size:.72rem;white-space:nowrap}
+#seguimiento .incidence-reason-dialog {
+  width:min(30rem,calc(100vw - 32px));
+  padding:22px;
+  border:1px solid var(--border-color);
   border-radius:20px;
-  background:var(--field)
+  background:var(--pn);
+  color:var(--tx);
+  box-shadow:0 20px 60px #0005
 }
-#seguimiento .incidence-reasons[hidden],
-#seguimiento .incidence-reason-item[hidden] {display:none!important}
-#seguimiento .incidence-reasons h3 {margin:0 0 4px;font-size:.92rem}
-#seguimiento .incidence-reasons > p {margin:0 0 10px;color:var(--t2);font-size:.8rem;line-height:1.4}
-#seguimiento .incidence-reasons-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
-  gap:10px
-}
-#seguimiento .incidence-reason-item {min-width:0}
-#seguimiento .incidence-reason-item label {display:grid;gap:5px;margin:0;color:var(--t2);font-size:.8rem;font-weight:600}
-#seguimiento .incidence-reason-item textarea {
+#seguimiento .incidence-reason-dialog::backdrop {background:#0008}
+#seguimiento .incidence-reason-dialog form {display:grid;gap:10px}
+#seguimiento .incidence-reason-dialog h2 {margin:0;font-size:1.1rem}
+#seguimiento .incidence-reason-dialog p {margin:0;color:var(--t2)}
+#seguimiento .incidence-reason-dialog label {font-size:.85rem;font-weight:600}
+#seguimiento .incidence-reason-dialog textarea {
   box-sizing:border-box;
   width:100%;
-  min-height:68px;
+  min-height:110px;
   padding:10px 12px;
   border-radius:16px;
   background:var(--pn);
@@ -551,9 +549,10 @@
   line-height:1.4;
   resize:vertical
 }
-#seguimiento .incidence-reason-item textarea[aria-invalid="true"] {outline:2px solid var(--text-danger)}
-#seguimiento .incidence-reason-error {display:block;margin-block-start:4px;color:var(--text-danger);font-size:.76rem;line-height:1.35}
+#seguimiento .incidence-reason-dialog textarea:focus {outline:2px solid var(--border-accent)}
+#seguimiento .incidence-reason-error {color:var(--text-danger);font-size:.8rem;line-height:1.35}
 #seguimiento .incidence-reason-error[hidden] {display:none}
+#seguimiento .incidence-reason-actions {display:flex;justify-content:flex-end;gap:8px;margin-block-start:6px}
 
 /* Totales */
 #seguimiento tr[data-a] td.ta,
